@@ -1,0 +1,106 @@
+{
+  "chainId": 11155111,
+  "owner": "0x6A1eF9a9BEd3416FcECB75e0F7E6C210B2Ab493f",
+  "names": [
+    "caelivren-treasury.eth",
+    "caelivren-supplier.eth"
+  ],
+  "steps": {
+    "mintMockUsdc": {
+      "transactionHash": "0xd74367192159e89f14ce47bab9a193adddfc885e06220682eff3ff83714325b4",
+      "blockNumber": "12275598",
+      "to": "0x240b0316Df57887DBBE58b586508b19e633a14aa",
+      "selector": "0x40c10f19 mint(address,uint256)",
+      "status": "success",
+      "gasUsed": "140589",
+      "feeEth": "0.000000210772294101",
+      "transfer": "0x0 -> owner, 20 MockUSDC",
+      "ownerMockUsdcAfter": "20",
+      "note": "Free test token used by the official Sepolia ENS app; no real value.",
+      "result": "PASS",
+      "explorer": "https://sepolia.etherscan.io/tx/0xd74367192159e89f14ce47bab9a193adddfc885e06220682eff3ff83714325b4"
+    },
+    "mintByEnsApp": {
+      "transactionHash": "0x919f3e6e2fd093d5786061770460ae7cbf2b724f0056e91aed5d00bf229f160d",
+      "from": "0x3562f3c5c7b8921e156093c64f84911fe004db3b (ENS app funding wallet, via Multicall3)",
+      "effect": "1000 MockUSDC minted to owner by the official Sepolia ENS app ('Wallet funded successfully'); test token, no value"
+    },
+    "treasuryCommit": {
+      "transactionHash": "0x0ed69aec3410b1afc0f5d6c3df7b51be0e5925fb344735ebf3d964562787a1ce",
+      "blockNumber": "12275621",
+      "submittedBy": "relayer 0x46565eedb0bb948ae787dd105cce300f736da28e (not the owner)",
+      "ownerSignature": "EIP-2612 permit (MockUSDC nonce 0 -> 1) for exactly 23.626617 MockUSDC to 0x2d37A1fF590dcf9f544a4D660Db2415517Ebeb9A",
+      "hca": "0x2d37A1fF\u2026eb9A deployed by ENS HcaFactory 0x6Bad0176\u2026; owner() = owner 0x6A1e\u2026493f",
+      "effects": "permit consumed, owner->HCA 23.626617, relayer fee 0.017895, ETHRegistrar commitment event",
+      "note": "User signed in the ENS app before the agent reviewed the signature; verified afterwards from chain logs: exact amount, allowance now 0, test token only."
+    },
+    "treasuryRegister": {
+      "transactionHash": "0xfa38b3978deda07558d87b5486ce6ab0d84d8cfe0a5f99374ba3794b4bda3606",
+      "blockNumber": "12275625",
+      "submittedBy": "relayer 0x46565eed\u2026a28e",
+      "effects": "ETHRegistry TransferSingle 0x0 -> owner 0x6A1e\u2026493f (name token owned by the owner EOA); resolver set 0x8163665CF1226F43846001b3a7C35988750901Ce; HCA paid 8.005501 MockUSDC registration + 0.011829 relayer fee",
+      "result": "PASS",
+      "ownerOwnsToken": true
+    },
+    "treasuryAddr": {
+      "transactionHash": "0x451eb4274a5572f812b789860fbb409848dd35d0a048d78ce9505d880d332465",
+      "blockNumber": "12275641",
+      "from": "owner 0x6A1e\u2026493f (direct)",
+      "to": "resolver 0x8163665CF1226F43846001b3a7C35988750901Ce",
+      "status": "success",
+      "verifiedAtBlock": "12275643",
+      "addr": "0xd23036Ce512D177D03268aea8d35e1202B98494b",
+      "result": "PASS"
+    },
+    "supplierCommit": {
+      "transactionHash": "0x85e4021b1e4949fa9b76f81977cac2fb3a502a8f2d598014b997ae4cc3a13e96",
+      "blockNumber": "12275650",
+      "submittedBy": "ENS app relayer",
+      "effect": "owner permit consumed; 8.053969 MockUSDC owner -> owner's HCA 0x2d37\u2026eb9A; allowance back to 0"
+    },
+    "supplierRegister": {
+      "transactionHash": "0xf57375d44b8be3edf77bc7647a17c308a60cc636ba8c13aa2f4b0450a19fe474",
+      "blockNumber": "12275655",
+      "submittedBy": "relayer 0x46565eed\u2026a28e",
+      "effects": "ETHRegistry TransferSingle 0x0 -> owner 0x6A1e\u2026493f; resolver 0x8163\u202601Ce",
+      "result": "PASS"
+    },
+    "supplierAddr": {
+      "transactionHash": "0x61e8f530ebfbcac700d662cbbdcb09f7186905f4458ea8c3bbb6d9fc03884459",
+      "blockNumber": "12275658",
+      "from": "owner (direct)",
+      "to": "resolver 0x8163\u202601Ce",
+      "result": "PASS"
+    },
+    "supplierEndpointText": {
+      "transactionHash": "0xb2439780422aeb0e1c860c95435b62e01d8a7bcc354d3272da4b3fb89501f8ee",
+      "blockNumber": "12275667",
+      "from": "owner via MetaMask DelegationManager 0xdb9b\u202647db3",
+      "status": "success",
+      "result": "PASS"
+    }
+  },
+  "leftover": {
+    "hcaMockUsdc": "15.591392 (unused fee estimate, held by owner's HCA)",
+    "ownerMockUsdc": "996.373383"
+  },
+  "resolutionCheck": {
+    "block": "12275676",
+    "rpc": "publicnode Sepolia, viem 2.58.10 via Universal Resolver proxy 0xeEeE\u2026EeEe",
+    "caelivren-treasury.eth": {
+      "addr": "0xd23036Ce512D177D03268aea8d35e1202B98494b",
+      "expected": "governed account",
+      "resolver": "0x8163665CF1226F43846001b3a7C35988750901Ce",
+      "ok": true
+    },
+    "caelivren-supplier.eth": {
+      "addr": "0x5988851532b4f80751A94E39C7B48814e7bC25B2",
+      "expected": "Supplier signer",
+      "com.caelivren.endpoint": "http://127.0.0.1:3010/api/supplier/manifest",
+      "resolver": "0x8163665CF1226F43846001b3a7C35988750901Ce",
+      "ok": true
+    },
+    "ownership": "Both name tokens minted to owner EOA 0x6A1e\u2026493f (ETHRegistry TransferSingle). Demo arrangement: supplier does not control its own name (D012).",
+    "endpointNote": "Endpoint is a local-development URL; it is a discovery hint, not authority."
+  }
+}
