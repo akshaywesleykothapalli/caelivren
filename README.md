@@ -28,7 +28,8 @@ npm run dev -- --port 3010
 
 Open http://127.0.0.1:3010.
 - **Consent workspace** is a fixture: synthetic numbers, labelled SYNTHETIC/SIMULATED. No signatures and no transactions.
-- **Integration checks** is live Sepolia: reads, plus wallet-approved setup and settlement panels 03–05.
+- **Integration checks** is live Sepolia: reads, plus wallet-approved setup and settlement panels 03–05. Panel 05 uses `/api/v1`: the server discovers plans, and each authority signs on `/consent/<planHash>` in its own wallet.
+- **Intent lifecycle:** `/intents/<intentId>` shows plans, operations and the audit trail.
 
 Public configuration: `.env.example`. Only `SEPOLIA_RPC_URL` is optional; deployed addresses are read from `evidence/` and `src/setup/public-config.ts`. No secrets are needed or stored.
 
@@ -53,7 +54,7 @@ When submitting as broadcaster:
    ```sh
    npm test && npm run typecheck && npm run test:contracts && npm run test:parity && npm run build
    ```
-   Expected: 74 unit tests, 34 Foundry tests, 16 parity assertions, clean build.
+   Expected: 85 unit tests, 34 Foundry tests, 16 parity assertions, clean build.
 2. **Live read-only proofs (send nothing):**
    - `npx tsx scripts/check-live-refusals.ts evidence/live-refusals-recheck.json` → 10/10.
    - `npx tsx scripts/verify-ens.ts evidence/ensv2-resolution-recheck.json`
@@ -63,6 +64,7 @@ When submitting as broadcaster:
    - `npx tsx scripts/rehearse-swap.ts`
    - `npx tsx scripts/rehearse-revocation.ts`
    - `npx tsx scripts/rehearse-api.ts` (`/api/v1` flow, including an ENS endpoint change)
+   - `npm run build && npx tsx scripts/rehearse-http.ts` (multi-party consent over HTTP against `next start`; add `--hold` to keep it up and open the printed pages)
 4. **Live run:** Integration checks → panel 05 → **Start a new intent**, then steps 1–6. This makes new Sepolia writes and needs test ETH.
 5. **Demo:** [`DEMO.md`](DEMO.md).
 

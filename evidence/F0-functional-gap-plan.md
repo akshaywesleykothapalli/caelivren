@@ -13,12 +13,12 @@ Sources: docs/04 (FR-01…FR-20), docs/07 (data), docs/08 (API), docs/11 (agent)
 | FR-03 | Immutable bounded intent | Met | — |
 | FR-04 | Diagnose policies per candidate | Met in solver and panel | Not exposed through an API or export. |
 | FR-05/06 | Inclusion-minimal sets, bounded Pareto, candidate manifest export | Solver met | No candidate-manifest export. |
-| FR-07 | Exact-plan signing review | Partial | The Treasury signs in the owner's browser. Plans and consents live in that browser's localStorage, so no separate party or device can review and sign. |
+| FR-07 | Exact-plan signing review | Met locally (F3) | `/consent/<planHash>`: the authority reviews and signs in its own browser; checks run before signing; the server verifies. A live MetaMask run on Sepolia is still to do (evidence/F3-consent-flow-report.md). |
 | FR-08…11, 17 | Consent verification, binding, policy/timing, single settlement, atomicity | Met (contract plus live proof) | — |
 | FR-12 | Genuine Uniswap settlement | Met | — |
 | FR-13 | Governed execution, denial | Met | — |
 | FR-14 | Cancel intent / burn nonce | Contract and tests only | No governed cancel path and no live burnNonce. `cancelIntent` has no guard or role permission on the account. |
-| FR-15 | Audit lifecycle; restart/retry never duplicates payment | Missing | No server persistence, operation ledger, chain-event reconciliation or lifecycle view. |
+| FR-15 | Audit lifecycle; restart/retry never duplicates payment | Partial (F1, F3) | Persistence, operation ledger, idempotent prepare and the `/intents/<id>` lifecycle view exist. Chain-event reconciliation (F5) is missing. |
 | FR-16 | Truthful modes | Met | Check again for new API responses (`mode` field). |
 | FR-18/19 | LLM tool-calling, local model | Deferred (P1, docs/23) | Optional. Do it only if the user asks. |
 | FR-20 | Fresh-checkout reproducibility | Not run | Clone into a gitignored folder and run every check. |

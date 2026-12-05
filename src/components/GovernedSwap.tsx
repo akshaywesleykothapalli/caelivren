@@ -1,25 +1,33 @@
 'use client';
 /**
- * Governed swap panel (P3). Funds the governed account, registers an intent, approves the executor for exactly the
- * plan input, builds a fresh deterministic plan, collects the Treasury's plan-bound consent, checks refusals by eth_call,
- * then settles through an owner-signed, broadcaster-submitted meta-transaction. Every write is a MetaMask request.
- * Public data (addresses, hashes, plan fields, the single-use consent signature) is kept in localStorage.
+ * Governed swap panel (P3, on /api/v1 since F3). The panel:
+ *  - funds the governed account;
+ *  - registers an intent;
+ *  - approves the executor for exactly the plan input.
+ * The server then discovers plans (ENS manifest, pinned quotes, solver) and stores them. Each authority signs its
+ * plan-bound consent on /consent/<planHash> in its own browser and wallet. The server prepares the exact settle
+ * call (Idempotency-Key), the owner signs it as a governed meta-transaction and the broadcaster submits it.
+ * The operation is CONFIRMED only when IntentSettled names the plan. Every write is a MetaMask request.
+ * Only public identifiers (tx hashes, intentId, planHash, operationId, prepared calldata) are kept in localStorage.
  */
 import {useCallback,useEffect,useState} from 'react';
-import {createPublicClient,createWalletClient,custom,formatEther,formatUnits,parseAbi,recoverTypedDataAddress,type Abi,type Address,type Hex,type PublicClient,type WalletClient} from 'viem';
+import {createPublicClient,createWalletClient,custom,decodeFunctionData,formatEther,formatUnits,parseAbi,type Abi,type Address,type Hex,type PublicClient,type WalletClient} from 'viem';
 import {sepolia} from 'viem/chains';
 import type {MetaTransaction} from '@bloxchain/sdk';
 import {callRequest,signRequest,submitSigned,confirmGoverned,OUTER_GAS_LIMIT,type SetupConfig,type MetaRequest} from '@/src/setup/governed';
-import {readPolicies,pools,buildHard,intentIdFor,candidates,select,deltaFor,simulateSettle,SWAP} from '@/src/swap/live';
-import {domain,hashPlan,policyId} from '@/src/protocol/hashes';
-import {signingTypes} from '@/src/protocol/signing-types';
-import type {ConsentDelta,EvaluatedCandidate,HardConstraints} from '@/src/protocol/types';
+import {pools,buildHard,intentIdFor,SWAP} from '@/src/swap/live';
+import {hashPlan} from '@/src/protocol/hashes';
+import type {HardConstraints,RequiredAtom,SettlementPlan} from '@/src/protocol/types';
+import {api,KIND_LABEL} from '@/src/client/api';
+import type {PlanView} from './ConsentReview';
 import {resolveProvider} from '@/src/ens/resolve';
 import {ENS_NAMES} from '@/src/ens/config';
 import {isProtectedWallet,SEPOLIA_CHAIN_HEX,type Provider} from '@/src/wallet/testnet';
 
 type Served={account:Address;owner:Address;broadcaster:Address;signers:[Address,Address,Address];tokenIn:Address;tokenOut:Address;guardDefinitions:Address;rbacDefinitions:Address;uniswapFactory:Address;uniswapRouter:Address;uniswapQuoter:Address;registry:Address;executor:Address;artifacts:{registry:{abi:Abi};executor:{abi:Abi}};error?:string};
-type Rec={fundDepositTx?:Hex;fundTransferTx?:Hex;hard?:HardConstraints;intentId?:Hex;intentTx?:Hex;approveTx?:Hex;chosen?:EvaluatedCandidate;evaluated?:EvaluatedCandidate[];delta?:ConsentDelta;deltaSig?:Hex;refusals?:Record<string,string>;settleTx?:Hex};
+type Rec={fundDepositTx?:Hex;fundTransferTx?:Hex;hard?:HardConstraints;intentId?:Hex;intentTx?:Hex;approveTx?:Hex;planHash?:Hex;snapshotId?:string;settleKey?:string;operationId?:string;prepared?:Hex;settleTx?:Hex};
+type Summary={planHash:Hex;title:string;fee:number;quotedAmountOut:bigint;minAmountOut:bigint;paretoStatus:string;hardRejections:string[];required:RequiredAtom[]};
+type Discovery={snapshotId:string;sourceBlock:bigint;selectedPlanHash:Hex|null;plans:Summary[];manifest:{url:string;digest:Hex;universe:{fees:number[];excluded:string[]}};ens:{block:string|null}};
 const KEY='caelivren.governedSwap.v1';
 const enc=(v:unknown)=>JSON.stringify(v,(_k,x)=>typeof x==='bigint'?{$b:x.toString()}:x);
 const dec=(s:string)=>JSON.parse(s,(_k,x)=>x&&typeof x==='object'&&'$b' in x?BigInt(x.$b):x);
@@ -33,6 +41,7 @@ export default function GovernedSwap(){
  const [signed,setSigned]=useState<Partial<Record<MetaRequest['id'],MetaTransaction>>>({});
  const [st,setSt]=useState<{accountWeth?:bigint;allowance?:bigint;status?:number;supplierUsdc?:bigint;ens?:string}>({});
  const [busy,setBusy]=useState('');const [msg,setMsg]=useState('');
+ const [disc,setDisc]=useState<Discovery|null>(null);const [pv,setPv]=useState<PlanView|null>(null);const [pf,setPf]=useState<{ready:boolean;result:string;checkedBlock:bigint}|null>(null);const [op,setOp]=useState<{status:string;txHash:Hex|null;detail:Record<string,unknown>}|null>(null);
  useEffect(()=>{fetch('/api/setup/swap-config').then(r=>r.json()).then(setCfgS).catch(()=>setMsg('Swap configuration unavailable.'));try{const s=localStorage.getItem(KEY);if(s)setRec(dec(s));}catch{}},[]);
  useEffect(()=>{const e=eth();if(!e?.on)return;const acc=(a:unknown)=>setConnected(((a as string[])[0]||'').toLowerCase());e.on('accountsChanged',acc);e.request({method:'eth_accounts'}).then(a=>acc(a)).catch(()=>{});return()=>{e.removeListener?.('accountsChanged',acc);};},[]);
  const save=(p:Rec)=>setRec(prev=>{const n={...prev,...p};localStorage.setItem(KEY,enc(n));return n;});
@@ -44,6 +53,9 @@ export default function GovernedSwap(){
   const [accountWeth,allowance,supplierUsdc]=await Promise.all([c.readContract({address:cfgS.tokenIn,abi:weth,functionName:'balanceOf',args:[cfgS.account]}),c.readContract({address:cfgS.tokenIn,abi:weth,functionName:'allowance',args:[cfgS.account,cfgS.executor]}),c.readContract({address:cfgS.tokenOut,abi:usdc,functionName:'balanceOf',args:[cfgS.signers[1]]})]);
   const status=rec.intentId?Number(await c.readContract({address:cfgS.executor,abi:cfgS.artifacts.executor.abi,functionName:'status',args:[rec.intentId]})):undefined;setSt(p=>({...p,accountWeth,allowance,supplierUsdc,status}));},[cfgS,pc,rec.intentId]);
  useEffect(()=>{refresh().catch(()=>{});},[refresh]);
+ const loadPlan=useCallback(async()=>{if(!rec.planHash)return setPv(null);try{setPv(await api<PlanView>(`/plans/${rec.planHash}`));}catch(e){setMsg(`Plan: ${(e as Error).message}`);}},[rec.planHash]);
+ useEffect(()=>{loadPlan();},[loadPlan]);
+ useEffect(()=>{if(rec.operationId)api<{status:string;txHash:Hex|null;detail:Record<string,unknown>}>(`/operations/${rec.operationId}`).then(setOp).catch(()=>{});},[rec.operationId,rec.settleTx]);
 
  const role=!cfgS||!connected?'none':connected===cfgS.owner.toLowerCase()?'owner':connected===cfgS.broadcaster.toLowerCase()?'broadcaster':connected===cfgS.signers[0].toLowerCase()?'treasury':isProtectedWallet(connected)?'protected':'other';
  async function run(label:string,need:'owner'|'broadcaster'|'treasury'|'any',fn:()=>Promise<void>){
@@ -53,20 +65,25 @@ export default function GovernedSwap(){
   if(want&&(a||'').toLowerCase()!==want.toLowerCase())return setMsg(`Select ${need==='owner'?'Caelivren Test (owner)':need==='broadcaster'?'Caelivren Broadcaster':'Caelivren Treasury'} ${want} in MetaMask. Nothing was requested.`);
   setBusy(label);try{await fn();await refresh();}catch(err){setMsg(`${label}: ${String((err as {shortMessage?:string}).shortMessage??(err as Error).message).slice(0,400)}`);}finally{setBusy('');}
  }
- const refs=()=>[1,2,3].map(d=>({policyId:policyId(cfgS!.account,d),version:1n}));
+ /** Decodes the server-prepared settle calldata and checks it is settle() for exactly rec.planHash on this account. */
+ const settleArgs=():readonly unknown[]|null=>{if(!rec.prepared||!rec.planHash||!exAbi||!cfgS)return null;try{const d=decodeFunctionData({abi:exAbi,data:rec.prepared});if(d.functionName!=='settle')return null;const p=(d.args as unknown[])[0] as SettlementPlan;
+  if(hashPlan(p,11155111,cfgS.executor)!==rec.planHash.toLowerCase()||p.account.toLowerCase()!==cfgS.account.toLowerCase()||p.intentId!==rec.intentId)return null;return d.args as readonly unknown[];}catch{return null;}};
  const requests=(): Partial<Record<MetaRequest['id'],MetaRequest>>=>{if(!cfgS||!exAbi)return {};const r:Partial<Record<MetaRequest['id'],MetaRequest>>={};
   if(rec.hard)r.registerIntent=callRequest('registerIntent','Register the intent (immutable bounds)',cfgS.executor,exAbi,'registerIntent',[rec.hard],[`recipient ${rec.hard.recipient} (caelivren-supplier.eth)`,`tokenIn WETH, absolute max ${formatEther(rec.hard.absoluteMaxInput)} WETH`,`output floor ${formatUnits(rec.hard.outputs[0].minAmount,6)} USDC`,`fees ${rec.hard.fees.join(', ')} · pools ${rec.hard.pools.join(', ')}`,`deadline ${new Date(Number(rec.hard.deadline)*1000).toLocaleString()}`]);
   r.approve=callRequest('approve','Approve the executor for exactly the plan input',cfgS.tokenIn,weth as Abi,'approve',[cfgS.executor,SWAP.amountIn],[`WETH.approve(${cfgS.executor}, ${SWAP.amountIn} wei = ${formatEther(SWAP.amountIn)} WETH)`]);
-  if(rec.chosen&&rec.delta&&rec.deltaSig)r.settle=callRequest('settle','Settle the approved plan',cfgS.executor,exAbi,'settle',[rec.chosen.plan,refs(),rec.chosen.quote,[{delta:rec.delta,signature:rec.deltaSig}]],[`plan ${hashPlan(rec.chosen.plan,11155111,cfgS.executor).slice(0,18)}…`,`${formatEther(rec.chosen.plan.amountIn)} WETH → ≥ ${formatUnits(rec.chosen.plan.minAmountOut,6)} USDC to ${rec.chosen.plan.recipient}`,`fee ${rec.chosen.plan.fee}, deadline ${new Date(Number(rec.chosen.plan.deadline)*1000).toLocaleTimeString()}`,'1 Treasury consent attached']);
+  const st6=settleArgs();if(st6){const p=st6[0] as SettlementPlan;r.settle=callRequest('settle','Settle the approved plan',cfgS.executor,exAbi,'settle',st6,[`plan ${rec.planHash!.slice(0,18)}… (prepared by the server, decoded and re-hashed here)`,`${formatEther(p.amountIn)} WETH → ≥ ${formatUnits(p.minAmountOut,6)} USDC to ${p.recipient}`,`fee ${p.fee}, deadline ${new Date(Number(p.deadline)*1000).toLocaleTimeString()}`,`${(st6[3] as unknown[]).length} plan-bound consent(s) attached`]);}
   return r;};
  const sign=(id:'registerIntent'|'approve'|'settle')=>run(`Sign ${id}`,'owner',async()=>{const r=requests()[id];if(!r)throw new Error('Not ready.');
-  if(id==='settle'){const s=await simulateSettle(pc(),cfgS!.executor,exAbi!,cfgS!.account,[rec.chosen!.plan,refs(),rec.chosen!.quote,[{delta:rec.delta!,signature:rec.deltaSig!}]]);if(s!=='OK')throw new Error(`Settle simulation returned ${s}; not signing.`);}
+  if(id==='settle'){const f=await api<{ready:boolean;result:string;checkedBlock:bigint}>(`/plans/${rec.planHash}/preflight`,{method:'POST',body:{}});setPf(f);if(!f.ready)throw new Error(`Server preflight returned ${f.result}; not signing.`);}
   if(id==='registerIntent'){const n=await pc().readContract({address:cfgS!.executor,abi:exAbi!,functionName:'accountIntentNonce',args:[cfgS!.account]}) as bigint;save({intentId:intentIdFor(11155111,cfgS!.executor,cfgS!.account,n)});}
   const m=await signRequest(pc(),wallet(),cfg!,r);setSigned(p=>({...p,[id]:m}));setMsg(`Owner signed “${r.label}”. Switch to Caelivren Broadcaster to submit.`);});
  const submit=(id:'registerIntent'|'approve'|'settle',key:'intentTx'|'approveTx'|'settleTx')=>run(`Submit ${id}`,'broadcaster',async()=>{const r=requests()[id];const m=signed[id];if(!r||!m)throw new Error('Owner signature missing.');
   const h=await submitSigned(pc(),wallet(),cfg!,r,m);setSigned(p=>{const n={...p};delete n[id];return n;});
+  if(id==='settle'&&rec.operationId){save({settleTx:h});await api(`/operations/${rec.operationId}/submitted`,{method:'POST',body:{txHash:h}}).catch(()=>{});}
   try{await confirmGoverned(pc(),cfg!,h,[regAbi!,exAbi!]);}catch(err){const used=(await pc().getTransaction({hash:h})).gas;throw new Error(`${h} did not complete (gas limit ${used}${used<OUTER_GAS_LIMIT?`, below ${OUTER_GAS_LIMIT}; untick Added protection and set the gas limit`:''}): ${String((err as Error).message).slice(0,160)}. Sign again before resubmitting.`);}
-  save({[key]:h});setMsg(`${r.label}: confirmed.`);});
+  save({[key]:h});
+  if(id==='settle'&&rec.operationId){const o=await api<{status:string;txHash:Hex|null;detail:Record<string,unknown>}>(`/operations/${rec.operationId}`);setOp(o);setMsg(`Settlement operation ${o.status}.`);return;}
+  setMsg(`${r.label}: confirmed.`);});
 
  if(!cfgS)return <section className="panel setup-panel"><div className="section-kicker">05 / GOVERNED UNISWAP SETTLEMENT</div><p>Loading…</p></section>;
  if(cfgS.error)return <section className="panel setup-panel"><div className="section-kicker">05 / GOVERNED UNISWAP SETTLEMENT</div><p className="notice">{cfgS.error}</p></section>;
@@ -88,27 +105,31 @@ export default function GovernedSwap(){
   {step('3','Approve the executor for exactly the plan input',approved||settled,<>
    <ul className="setup-list">{requests().approve?.summary.map(x=><li key={x}><code>{x}</code></li>)}</ul>
    {!approved&&!settled&&<div className="setup-actions"><button className="button compact" disabled={busyAny||role!=='owner'||!rec.intentTx||!funded} onClick={()=>sign('approve')}>{signed.approve?'✓ Signed — re-sign':'Sign as owner'}</button><button className="button compact primary" disabled={busyAny||role!=='broadcaster'||!signed.approve} onClick={()=>submit('approve','approveTx')}>Submit as broadcaster</button></div>}{tx(rec.approveTx)}</>)}
-  {step('4','Fresh quote, candidates and selected plan',!!rec.chosen,<>
-   {!settled&&<div className="setup-actions"><button className="button compact" disabled={busyAny||!approved||!rec.intentId||!rec.hard} onClick={()=>run('Quote','any',async()=>{const c=pc();const b=await c.getBlock();const {policies,root}=await readPolicies(c,cfgS.registry,regAbi!,cfgS.account,b.number!);const pf=await pools(c,cfgS.uniswapFactory,cfgS.tokenIn,cfgS.tokenOut,b.number!);
-    const {evaluated}=await candidates(c,{chainId:11155111,executor:cfgS.executor,router:cfgS.uniswapRouter,quoter:cfgS.uniswapQuoter,intentId:rec.intentId!,hard:rec.hard!,policies,root,poolByFee:pf,tokenOut:cfgS.tokenOut});const chosen=select(evaluated);if(!chosen)throw new Error('No eligible candidate (output floor or bounds not met). Nothing to sign.');
-    const onchain=await c.readContract({address:cfgS.executor,abi:exAbi!,functionName:'preview',args:[chosen.plan,refs(),chosen.quote]}) as {kind:number;authority:Address;newValue:bigint}[];
-    if(onchain.length!==chosen.required.length||onchain.some((a,i)=>a.kind!==chosen.required[i].kind||a.authority.toLowerCase()!==chosen.required[i].authority.toLowerCase()||a.newValue!==chosen.required[i].newValue))throw new Error('On-chain preview disagrees with the solver. Stop.');
-    save({evaluated,chosen,delta:undefined,deltaSig:undefined,refusals:undefined});})}>{rec.chosen?'Re-quote (invalidates consent)':'Quote and plan'}</button></div>}
-   {rec.evaluated&&<table className="setup-table"><thead><tr><th>Candidate</th><th>Quoted USDC</th><th>Min USDC</th><th>Consent needed</th><th>Status</th></tr></thead><tbody>{rec.evaluated.map(c=><tr key={c.id}><td>{c.title}</td><td>{formatUnits(c.quote.quotedAmountOut,6)}</td><td>{formatUnits(c.plan.minAmountOut,6)}</td><td>{c.required.map(r=>['','Treasury: max input','Supplier: accept asset','Security: pool fee'][r.kind]).join(' + ')||'none'}</td><td>{c.paretoStatus}{c.hardRejections.length?` (${c.hardRejections.join(', ')})`:''}{c.id===rec.chosen?.id?' · selected':''}</td></tr>)}</tbody></table>}
-   {rec.chosen&&<p className="muted">Plan deadline {new Date(Number(rec.chosen.plan.deadline)*1000).toLocaleTimeString()} · quote block {rec.chosen.quote.blockNumber.toString()} · plan hash <code>{hashPlan(rec.chosen.plan,11155111,cfgS.executor).slice(0,18)}…</code></p>}</>)}
-  {step('5','Treasury signs the exact plan-bound consent',!!rec.deltaSig,<>
-   {rec.chosen&&rec.chosen.required.length===1&&<ul className="setup-list"><li><code>Treasury max input {formatEther(rec.chosen.required[0].oldValue)} → {formatEther(rec.chosen.required[0].newValue)} WETH, this plan only, valid ≤ 14 min, single-use nonce</code></li></ul>}
-   {rec.chosen&&!rec.deltaSig&&<div className="setup-actions"><button className="button compact primary" disabled={busyAny||role!=='treasury'||rec.chosen.required.length!==1} onClick={()=>run('Treasury consent','treasury',async()=>{const c=pc();const now=(await c.getBlock()).timestamp;const nonce=BigInt(Date.now());
-    const d=deltaFor(rec.chosen!.required[0],rec.chosen!.plan,11155111,cfgS.executor,now,nonce);
-    const sig=await wallet().signTypedData({account:connected as Address,domain:domain(11155111,cfgS.executor),types:{ConsentDelta:signingTypes.ConsentDelta},primaryType:'ConsentDelta',message:d});
-    const who=await recoverTypedDataAddress({domain:domain(11155111,cfgS.executor),types:{ConsentDelta:signingTypes.ConsentDelta},primaryType:'ConsentDelta',message:d,signature:sig});if(who.toLowerCase()!==cfgS.signers[0].toLowerCase())throw new Error('Signature does not recover to the Treasury signer.');
-    const ex=cfgS.executor,args=(p:typeof rec.chosen.plan,ds:unknown[])=>[p,refs(),rec.chosen!.quote,ds];
-    const refusals={noConsent:await simulateSettle(c,ex,exAbi!,cfgS.account,args(rec.chosen!.plan,[])),otherPlanSameConsent:await simulateSettle(c,ex,exAbi!,cfgS.account,args({...rec.chosen!.plan,planNonce:('0x'+'11'.repeat(32)) as Hex},[{delta:d,signature:sig}])),widenedConsent:await simulateSettle(c,ex,exAbi!,cfgS.account,args(rec.chosen!.plan,[{delta:{...d,newValue:d.newValue+1n},signature:sig}])),exactPlan:await simulateSettle(c,ex,exAbi!,cfgS.account,args(rec.chosen!.plan,[{delta:d,signature:sig}]))};
-    save({delta:d,deltaSig:sig,refusals});})}>Sign consent as Treasury</button></div>}
-   {rec.refusals&&<p className="muted">eth_call checks: no consent → <code>{rec.refusals.noConsent}</code> · different plan, same consent → <code>{rec.refusals.otherPlanSameConsent}</code> · widened consent → <code>{rec.refusals.widenedConsent}</code> · exact plan → <code>{rec.refusals.exactPlan}</code></p>}</>)}
+  {step('4','Server discovery: ENS manifest, pinned quotes, solver',!!rec.planHash,<>
+   {!settled&&<div className="setup-actions"><button className="button compact" disabled={busyAny||!approved||!rec.intentId} onClick={()=>run('Discover','any',async()=>{
+    const r=await api<Discovery>(`/intents/${rec.intentId}/discover`,{method:'POST',body:{supplierName:ENS_NAMES[1].name}});setDisc(r);
+    if(!r.selectedPlanHash)throw new Error('No eligible plan (output floor or bounds not met). Nothing to sign.');
+    save({planHash:r.selectedPlanHash,snapshotId:r.snapshotId,settleKey:undefined,operationId:undefined,prepared:undefined});setPf(null);setOp(null);})}>{rec.planHash?'Rediscover (needs new consent)':'Discover plans'}</button></div>}
+   {disc&&<p className="muted">Snapshot {disc.snapshotId.slice(0,8)} at block {disc.sourceBlock.toString()} · manifest <code>{disc.manifest.url}</code> digest <code>{disc.manifest.digest.slice(0,12)}…</code> · fees in universe {disc.manifest.universe.fees.join(', ')}{disc.manifest.universe.excluded.length?` · excluded: ${disc.manifest.universe.excluded.join('; ')}`:''}</p>}
+   {disc&&<table className="setup-table"><thead><tr><th>Candidate</th><th>Quoted USDC</th><th>Min USDC</th><th>Consent needed</th><th>Status</th></tr></thead><tbody>{disc.plans.map(c=><tr key={c.planHash}><td>{c.title}</td><td>{formatUnits(c.quotedAmountOut,6)}</td><td>{formatUnits(c.minAmountOut,6)}</td><td>{c.required.map(x=>KIND_LABEL[x.kind]).join(' + ')||'none'}</td><td>{c.paretoStatus}{c.hardRejections.length?` (${c.hardRejections.join(', ')})`:''}{c.planHash===disc.selectedPlanHash?' · selected':''}</td></tr>)}</tbody></table>}
+   {pv&&<p className="muted">Selected plan <code>{pv.planHash.slice(0,18)}…</code> · {pv.title} · status {pv.status} · deadline {new Date(Number(pv.plan.deadline)*1000).toLocaleTimeString()}</p>}</>)}
+  {step('5','Each authority signs its exact plan-bound consent in its own wallet',!!pv&&pv.requirements.every(x=>x.consent),<>
+   {pv&&pv.requirements.length===0&&<p className="muted">This plan needs no exception.</p>}
+   {pv&&pv.requirements.length>0&&<ul className="setup-list">{pv.requirements.map(x=><li key={x.index}><code>{KIND_LABEL[x.atom.kind]} · {x.atom.authority} · {x.consent?`✓ ${x.consentStatus==='CONSUMED'?'used in settlement':'stored'} ${x.consent.slice(0,10)}…`:'waiting'}</code></li>)}</ul>}
+   {pv&&<div className="setup-actions"><a className="button compact" href={`/consent/${pv.planHash}`} target="_blank" rel="noreferrer">Open consent page ↗</a><button className="button compact" disabled={busyAny} onClick={()=>{navigator.clipboard?.writeText(`${location.origin}/consent/${pv.planHash}`);setMsg('Consent link copied. Open it where the authority\'s wallet is.');}}>Copy link</button><button className="button compact" disabled={busyAny} onClick={()=>loadPlan()}>Refresh consent status</button></div>}
+   <p className="muted">The authority reviews the whole plan and signs only its own exception. The server checks the signature against the enrolled on-chain signer before storing it.</p></>)}
   {step('6','Settle through the governed account',settled,<>
+   {!settled&&pv&&<div className="setup-actions"><button className="button compact" disabled={busyAny} onClick={()=>run('Preflight','any',async()=>{setPf(await api(`/plans/${rec.planHash}/preflight`,{method:'POST',body:{}}));})}>Preflight (eth_call settle)</button>
+    <button className="button compact" disabled={busyAny||!pf?.ready||!!rec.prepared} onClick={()=>run('Prepare settlement','any',async()=>{const key=rec.settleKey??crypto.randomUUID();save({settleKey:key});
+     const prep=await api<{operationId:string;calldata:Hex;target:Address;account:Address}>(`/plans/${rec.planHash}/settle`,{method:'POST',body:{},idempotencyKey:key});
+     if(prep.target.toLowerCase()!==cfgS.executor.toLowerCase()||prep.account.toLowerCase()!==cfgS.account.toLowerCase())throw new Error('Prepared call targets an unexpected contract or account. Stop.');
+     save({operationId:prep.operationId,prepared:prep.calldata});})}>Prepare exact settle call</button></div>}
+   {pf&&<p className="muted">Preflight at block {pf.checkedBlock.toString()}: <code>{pf.result}</code>{pf.ready?' (ready)':''}</p>}
+   {rec.prepared&&!settleArgs()&&<p className="notice">The prepared calldata does not decode to settle() for this plan. Do not sign; rediscover.</p>}
    <ul className="setup-list">{requests().settle?.summary.map(x=><li key={x}><code>{x}</code></li>)}</ul>
-   {!settled&&<div className="setup-actions"><button className="button compact" disabled={busyAny||role!=='owner'||!rec.deltaSig||rec.refusals?.exactPlan!=='OK'} onClick={()=>sign('settle')}>{signed.settle?'✓ Signed — re-sign':'Sign as owner'}</button><button className="button compact primary" disabled={busyAny||role!=='broadcaster'||!signed.settle} onClick={()=>submit('settle','settleTx')}>Submit as broadcaster</button></div>}{tx(rec.settleTx)}</>)}
+   {!settled&&<div className="setup-actions"><button className="button compact" disabled={busyAny||role!=='owner'||!requests().settle} onClick={()=>sign('settle')}>{signed.settle?'✓ Signed — re-sign':'Sign as owner'}</button><button className="button compact primary" disabled={busyAny||role!=='broadcaster'||!signed.settle} onClick={()=>submit('settle','settleTx')}>Submit as broadcaster</button></div>}{tx(rec.settleTx)}
+   {op&&<p className="muted">Operation <code>{rec.operationId?.slice(0,8)}</code>: <strong>{op.status}</strong>{op.detail?.amountOut!==undefined?` · ${formatUnits(BigInt(String(op.detail.amountOut)),6)} USDC to ${String(op.detail.recipient)}`:''}</p>}
+   {rec.intentId&&<p className="muted"><a href={`/intents/${rec.intentId}`} target="_blank" rel="noreferrer">Intent lifecycle and audit ↗</a></p>}</>)}
   {settled&&rec.settleTx&&<div className="setup-actions"><span className="muted">This intent is settled and cannot settle again. A new run needs a new intent, new funding/approval, a fresh quote and a new Treasury consent (all new Sepolia writes).</span><button className="button compact" disabled={busyAny} onClick={()=>{const h=JSON.parse(localStorage.getItem(KEY+'.history')||'[]');h.push(localStorage.getItem(KEY));localStorage.setItem(KEY+'.history',JSON.stringify(h));localStorage.removeItem(KEY);setRec({});setSigned({});setMsg('Previous run archived in this browser. The settled intent stays on Sepolia.');}}>Start a new intent</button></div>}
   {busy&&<p className="notice">{busy}… confirm in MetaMask.</p>}{msg&&<p className="notice">{msg}</p>}
  </section>;

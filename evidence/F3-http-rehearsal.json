@@ -1,0 +1,108 @@
+{
+  "mode": "local-sepolia-fork HTTP rehearsal against `next start` (impersonated account, rotated Treasury key on fork; not public evidence)",
+  "sourceBlock": "12276751",
+  "checkedAt": "2026-12-05T15:37:30.030Z",
+  "app": "http://127.0.0.1:3011",
+  "steps": [
+    {
+      "name": "Fork-only setup: Treasury key rotated, intent registered, account funded/approved, ENS endpoint → this server",
+      "intentId": "0x368f5d36ecb91caf894642296c0800478fe52723f153992579068be4e3d7f00c",
+      "treasury": "0x5801a16f0729305e4A0EA2274bCcc59fC436C8c1"
+    },
+    {
+      "name": "next start (production build) serving /api/v1 against the fork",
+      "health": 200
+    },
+    {
+      "name": "POST discover: manifest from this server (via ENS), plans persisted, selected plan returned",
+      "selected": "0x363c72a30587840c0bd6bf48139b4ef4ff790ec11036837debcebec19b48d4d5",
+      "plans": [
+        {
+          "planHash": "0x5604cc0edb94a4aae950f0d829a31e350db554d368a3fe5cf25cab236c8fac67",
+          "fee": 500,
+          "atoms": 2
+        },
+        {
+          "planHash": "0x363c72a30587840c0bd6bf48139b4ef4ff790ec11036837debcebec19b48d4d5",
+          "fee": 3000,
+          "atoms": 1
+        }
+      ],
+      "manifest": {
+        "url": "http://127.0.0.1:3011/api/supplier/manifest",
+        "digest": "0xe4b87424abc79ca173e8b8f3f9bdfe261d52d764c27848587860b95eeefc95f4",
+        "bytes": 335,
+        "fetchedAt": "2026-12-05T15:37:56.119Z",
+        "ensBlock": "12276756",
+        "manifest": {
+          "schema": "caelivren.supplier-manifest.v1",
+          "name": "caelivren-supplier.eth",
+          "supplier": "0x5988851532b4f80751A94E39C7B48814e7bC25B2",
+          "chainId": 11155111,
+          "acceptedOutputTokens": [
+            "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238"
+          ],
+          "acceptedFeeTiers": [
+            500,
+            3000
+          ],
+          "note": "Discovery hint only; settlement is bounded by the enrolled on-chain policy."
+        },
+        "universe": {
+          "outputs": [
+            "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238"
+          ],
+          "fees": [
+            500,
+            3000
+          ],
+          "excluded": []
+        }
+      }
+    },
+    {
+      "name": "Authority opens /consent/<planHash>: page 200, plan re-hashed locally to the link, one Treasury exception listed",
+      "atom": {
+        "kind": 1,
+        "oldValue": "100000000000000",
+        "newValue": "150000000000000"
+      }
+    },
+    {
+      "name": "Consent over HTTP: request checked before signing; stranger → 403, other plan → 409; stored 201; repeat 200; public read redacts the signature",
+      "digest": "0x7ea98d04af9a60894314f876dee2eeed4bbc899392f5e661cbbbfdc38a0a2cf5"
+    },
+    {
+      "name": "Preflight ready; settle without Idempotency-Key → 400; prepared 202 (same key → same operation); calldata decodes to settle() for exactly this plan",
+      "operationId": "2b5c59c1-1756-49f8-a014-8e85da052ecf"
+    },
+    {
+      "name": "Prepared call sent as the account (fork impersonation); tx recorded; operation CONFIRMED from IntentSettled",
+      "txHash": "0xd6ebeb3435dd5e81333222921085030effda5ad76ede584ca5be8fbce4e21a72",
+      "detail": {
+        "blockNumber": "12276757",
+        "gasUsed": "326242",
+        "receipt": "success",
+        "innerSettled": true,
+        "amountOut": "7014236",
+        "recipient": "0x5988851532b4f80751A94E39C7B48814e7bC25B2"
+      }
+    },
+    {
+      "name": "After settlement: new prepare 409; consent submission no longer stores",
+      "prepare": "ALREADY_SETTLED",
+      "consent": 409
+    },
+    {
+      "name": "Lifecycle: intent SETTLED, plan CONFIRMED, operation CONFIRMED; plan shows its consent CONSUMED; audit has discover/consent/settle-prepared/operation-submitted/operation; /intents page 200",
+      "audit": [
+        "discover",
+        "consent",
+        "settle-prepared",
+        "operation-submitted",
+        "operation"
+      ]
+    }
+  ],
+  "status": "PASS"
+}

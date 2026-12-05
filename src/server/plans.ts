@@ -8,7 +8,7 @@ import {solve} from '../protocol/solver';
 import type {ConsentDelta,EvaluatedCandidate,PolicySnapshot,QuoteEvidence,RequiredAtom,SettlementPlan} from '../protocol/types';
 import {resolveProvider,type Resolution} from '../ens/resolve';
 import {fetchManifest,localEndpointsAllowed,universeFor} from '../ens/manifest';
-import {candidates as quoteCandidates,readPolicies,simulateSettle,SWAP} from '../swap/live';
+import {candidates as quoteCandidates,readPolicies,select,simulateSettle,SWAP} from '../swap/live';
 import {ctx,rpc,CHAIN_ID} from './context';
 import {getDb,now,tx} from './db';
 import {ApiError,type Code} from './errors';
@@ -20,6 +20,7 @@ const factoryAbi=parseAbi(['function getPool(address,address,uint24) view return
 type Envelope={plan:SettlementPlan;quote:QuoteEvidence;refs:{policyId:Hex;version:bigint}[];title:string;candidateId:string;required:RequiredAtom[];inclusionMinimalSets:RequiredAtom[][];hardRejections:string[];paretoStatus:EvaluatedCandidate['paretoStatus'];policySnapshotId:string;discoverySnapshotId:string;sourceBlock:bigint;sourceBlockHash:Hex};
 const audit=(category:string,data:unknown,ids:{intentId?:string;planHash?:string;requestId?:string}={})=>getDb().prepare('INSERT INTO audit_entries(entry_id,request_id,intent_id,plan_hash,category,sanitized_json,created_at) VALUES(?,?,?,?,?,?,?)').run(randomUUID(),ids.requestId??null,ids.intentId??null,ids.planHash??null,category,stringify(data),now());
 const lc=(a:string)=>a.toLowerCase();
+const intentOf=(planHash:string)=>(getDb().prepare('SELECT intent_id FROM plans WHERE plan_hash=?').get(planHash) as {intent_id:string}|undefined)?.intent_id;
 
 /** Maps a decoded executor custom error to the API code (docs/08). */
 export function codeFor(err:string):Code{
@@ -79,7 +80,8 @@ export async function discover(intentId:Hex,o:{supplierName:string;amountIn?:big
   }
   audit('discover',{snapshotId:dsId,block:block.number,manifest:{url:mf.url,digest:mf.digest,fees:uni.fees,outputs:uni.outputs.map(x=>x.token)},candidates:plans.map(p=>({planHash:p.hash,id:p.e.id,status:p.e.paretoStatus,atoms:p.e.required.length})),failures},{intentId:intent.intentId,requestId});
  });
- return {snapshotId:dsId,policySnapshotId:psId,sourceBlock:block.number,sourceBlockHash:block.hash,complete:failures.length===0,failures,ens,manifest:manifestEvidence,plans:plans.map(p=>summary(p.hash,p.e))};
+ const sel=select(evaluated);const selectedPlanHash=sel?plans.find(p=>p.e===sel)!.hash:null;
+ return {snapshotId:dsId,policySnapshotId:psId,sourceBlock:block.number,sourceBlockHash:block.hash,complete:failures.length===0,failures,ens,manifest:manifestEvidence,selectedPlanHash,plans:plans.map(p=>summary(p.hash,p.e))};
 }
 const summary=(hash:Hex,e:EvaluatedCandidate)=>({planHash:hash,candidateId:e.id,title:e.title,tokenOut:e.plan.tokenOut,fee:e.plan.fee,amountIn:e.plan.amountIn,quotedAmountOut:e.quote.quotedAmountOut,minAmountOut:e.plan.minAmountOut,paretoStatus:e.paretoStatus,hardRejections:e.hardRejections,required:e.required,deadline:e.plan.deadline});
 
@@ -107,8 +109,9 @@ export async function consentRequest(planHash:Hex,atomIndex:number){
 }
 export async function getPlan(planHash:Hex){
  const {row,env}=loadPlan(planHash);const intent=await getIntent(env.plan.intentId);
- const consents=consentsFor(planHash);
- const atoms=env.required.map((a,i)=>({index:i,atom:a,consent:consents.find(x=>matchesAtom(x.delta,a))?.digest??null}));
+ // Show stored and consumed consents (consumed = used by the confirmed settlement); stale ones are omitted.
+ const consents=(getDb().prepare("SELECT delta_digest,delta_json,status FROM consents WHERE plan_hash=? AND status IN ('STORED','CONSUMED') ORDER BY created_at DESC").all(lc(planHash)) as Record<string,string>[]).map(r=>({digest:r.delta_digest,status:r.status,delta:fromWire<ConsentDelta>(JSON.parse(r.delta_json))}));
+ const atoms=env.required.map((a,i)=>{const x=consents.find(k=>matchesAtom(k.delta,a));return {index:i,atom:a,consent:x?.digest??null,consentStatus:x?.status??null};});
  return {planHash:lc(planHash),status:row.status,intent:{intentId:intent.intentId,status:intent.status,hard:intent.hard,hardHash:intent.hardHash,registrationTx:intent.registrationTx},plan:env.plan,quote:env.quote,policyRefs:env.refs,title:env.title,paretoStatus:env.paretoStatus,hardRejections:env.hardRejections,inclusionMinimalSets:env.inclusionMinimalSets,requirements:atoms,sourceBlock:env.sourceBlock,sourceBlockHash:env.sourceBlockHash,executor:ctx().executor,chainId:CHAIN_ID};
 }
 const matchesAtom=(d:ConsentDelta,a:RequiredAtom)=>lc(d.policyId)===lc(a.policyId)&&d.policyVersion===a.policyVersion&&lc(d.authority)===lc(a.authority)&&d.kind===a.kind&&lc(d.asset)===lc(a.asset)&&d.oldValue===a.oldValue&&d.newValue===a.newValue;
@@ -176,7 +179,8 @@ export function markSubmitted(operationId:string,txHash:string){
  const op=getDb().prepare('SELECT * FROM operations WHERE operation_id=?').get(operationId) as Record<string,string>|undefined;
  if(!op)throw new ApiError('NOT_FOUND','Unknown operation.');
  if(op.tx_hash&&lc(op.tx_hash)!==lc(txHash))throw new ApiError('IDEMPOTENCY_CONFLICT','Operation already has a different transaction.');
- getDb().prepare("UPDATE operations SET tx_hash=?,status=CASE WHEN status='PREPARED' THEN 'SUBMITTED' ELSE status END,updated_at=? WHERE operation_id=?").run(lc(txHash),now(),operationId);
+ tx(()=>{getDb().prepare("UPDATE operations SET tx_hash=?,status=CASE WHEN status='PREPARED' THEN 'SUBMITTED' ELSE status END,updated_at=? WHERE operation_id=?").run(lc(txHash),now(),operationId);
+  if(!op.tx_hash)audit('operation-submitted',{operationId,txHash:lc(txHash)},{planHash:op.plan_hash,intentId:intentOf(op.plan_hash)});});
  return getDb().prepare('SELECT * FROM operations WHERE operation_id=?').get(operationId);
 }
 /** Lifecycle: a receipt alone is not settlement; CONFIRMED needs IntentSettled for this exact plan hash. */
@@ -195,7 +199,7 @@ export async function getOperation(operationId:string){
    detail={blockNumber:rc.blockNumber,gasUsed:rc.gasUsed,receipt:rc.status,innerSettled:!!settled,amountOut:settled?.args.amountOut,recipient:settled?.args.recipient};
    tx(()=>{db.prepare('UPDATE operations SET status=?,updated_at=? WHERE operation_id=?').run(status,now(),operationId);
     if(status==='CONFIRMED'){db.prepare("UPDATE plans SET status='CONFIRMED',updated_at=? WHERE plan_hash=?").run(now(),op.plan_hash);db.prepare("UPDATE consents SET status='CONSUMED' WHERE plan_hash=? AND status='STORED'").run(op.plan_hash);}
-    audit('operation',{operationId,status,txHash:op.tx_hash,detail},{planHash:op.plan_hash});});
+    audit('operation',{operationId,status,txHash:op.tx_hash,detail},{planHash:op.plan_hash,intentId:intentOf(op.plan_hash)});});
   }
  }
  return {operationId,status,planHash:op.plan_hash,txHash:op.tx_hash??null,detail};
