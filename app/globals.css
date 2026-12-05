@@ -17,3 +17,4 @@
 .setup-actions{display:flex;gap:10px;flex-wrap:wrap}
 .setup-step-body .check-row{align-items:center;flex-wrap:wrap}
 .setup-step-body .check-row strong{flex:1;min-width:220px}
+.setup-table{width:100%;border-collapse:collapse;font-size:.85rem;margin:.5rem 0}.setup-table th,.setup-table td{text-align:left;padding:.35rem .5rem;border-bottom:1px solid rgba(0,0,0,.08)}

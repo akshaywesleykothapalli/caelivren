@@ -1,0 +1,290 @@
+{
+  "chainId": 11155111,
+  "account": "0xd23036Ce512D177D03268aea8d35e1202B98494b",
+  "steps": {
+    "fund": {
+      "transactions": [
+        {
+          "hash": "0x6fd06ffe9c39e98be7505750dd56f20296b40646064962199e4de50908efb8a6",
+          "block": "12276376",
+          "from": "0x6a1ef9a9bed3416fcecb75e0f7e6c210b2ab493f",
+          "to": "0xfff9976782d46cc05630d1f6ebab18b2324d6b14",
+          "selector": "0xd0e30db0",
+          "gasLimit": "201253",
+          "gasUsed": "133058",
+          "feeEth": "0.000000273988908802",
+          "status": "success",
+          "explorer": "https://sepolia.etherscan.io/tx/0x6fd06ffe9c39e98be7505750dd56f20296b40646064962199e4de50908efb8a6"
+        },
+        {
+          "hash": "0xdcafccec1a223c5860bf0309dfd60b55098c0e03aa50c8da4732d838b7a17f69",
+          "block": "12276380",
+          "from": "0x6a1ef9a9bed3416fcecb75e0f7e6c210b2ab493f",
+          "to": "0xfff9976782d46cc05630d1f6ebab18b2324d6b14",
+          "selector": "0xa9059cbb",
+          "gasLimit": "211989",
+          "gasUsed": "129186",
+          "feeEth": "0.000000255323727144",
+          "status": "success",
+          "explorer": "https://sepolia.etherscan.io/tx/0xdcafccec1a223c5860bf0309dfd60b55098c0e03aa50c8da4732d838b7a17f69"
+        }
+      ],
+      "checks": [
+        {
+          "name": "Deposit by owner",
+          "ok": true,
+          "detail": "0x6a1ef9a9bed3416fcecb75e0f7e6c210b2ab493f"
+        },
+        {
+          "name": "Deposit event 0.00015 WETH to owner",
+          "ok": true,
+          "detail": [
+            {
+              "eventName": "Deposit",
+              "args": {
+                "dst": "0x6A1eF9a9BEd3416FcECB75e0F7E6C210B2Ab493f",
+                "wad": "150000000000000"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Transfer by owner",
+          "ok": true,
+          "detail": "0x6a1ef9a9bed3416fcecb75e0f7e6c210b2ab493f"
+        },
+        {
+          "name": "Transfer event owner → account 0.00015 WETH",
+          "ok": true,
+          "detail": [
+            {
+              "eventName": "Transfer",
+              "args": {
+                "src": "0x6A1eF9a9BEd3416FcECB75e0F7E6C210B2Ab493f",
+                "dst": "0xd23036Ce512D177D03268aea8d35e1202B98494b",
+                "wad": "150000000000000"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Account WETH balance ≥ 0.00015",
+          "ok": true,
+          "detail": "0.00015"
+        }
+      ],
+      "status": "PASS",
+      "checkedAt": "2026-12-05T14:11:51.564Z"
+    },
+    "intent": {
+      "transactions": [
+        {
+          "hash": "0xdb81ed83448eb91595ad24b65ae6c711540526c9d82e88a6c45c2a794dccfb96",
+          "block": "12276395",
+          "from": "0x6e99df9334aea3988403ee53abb2327741652de6",
+          "to": "0xd23036ce512d177d03268aea8d35e1202b98494b",
+          "selector": "0xde0df793",
+          "gasLimit": "70000000",
+          "gasUsed": "5084858",
+          "feeEth": "0.000009257172128746",
+          "status": "success",
+          "explorer": "https://sepolia.etherscan.io/tx/0xdb81ed83448eb91595ad24b65ae6c711540526c9d82e88a6c45c2a794dccfb96"
+        }
+      ],
+      "checks": [
+        {
+          "name": "Sent by broadcaster",
+          "ok": true,
+          "detail": "0x6e99df9334aea3988403ee53abb2327741652de6"
+        },
+        {
+          "name": "Direct to governed account",
+          "ok": true,
+          "detail": "0xd23036ce512d177d03268aea8d35e1202b98494b"
+        },
+        {
+          "name": "Outer success and Bloxchain inner success",
+          "ok": true,
+          "detail": "success"
+        },
+        {
+          "name": "IntentRegistered for the account",
+          "ok": true,
+          "detail": {
+            "intentId": "0x6f74544f396d6720f4aea21afdce545e961136d600e538013486bda393ad3feb",
+            "account": "0xd23036Ce512D177D03268aea8d35e1202B98494b",
+            "hardHash": "0x2a235c7d3554cec30784e0bd323e8ab74baff6d4b523a8fb5ce8eb255deb2e92",
+            "deadline": "1796490744"
+          }
+        },
+        {
+          "name": "Intent ACTIVE",
+          "ok": true,
+          "detail": "status"
+        }
+      ],
+      "status": "PASS",
+      "checkedAt": "2026-12-05T14:14:44.495Z"
+    },
+    "approve": {
+      "transactions": [
+        {
+          "hash": "0x076a31f1c288a52cd0154c2ffd00c16950e25e5ce1a87efedc3877a27810d39e",
+          "block": "12276402",
+          "from": "0x6e99df9334aea3988403ee53abb2327741652de6",
+          "to": "0xd23036ce512d177d03268aea8d35e1202b98494b",
+          "selector": "0xde0df793",
+          "gasLimit": "70000000",
+          "gasUsed": "1626297",
+          "feeEth": "0.000003314004601017",
+          "status": "success",
+          "explorer": "https://sepolia.etherscan.io/tx/0x076a31f1c288a52cd0154c2ffd00c16950e25e5ce1a87efedc3877a27810d39e"
+        }
+      ],
+      "checks": [
+        {
+          "name": "Sent by broadcaster",
+          "ok": true,
+          "detail": "0x6e99df9334aea3988403ee53abb2327741652de6"
+        },
+        {
+          "name": "Direct to governed account",
+          "ok": true,
+          "detail": "0xd23036ce512d177d03268aea8d35e1202b98494b"
+        },
+        {
+          "name": "Outer success and Bloxchain inner success",
+          "ok": true,
+          "detail": "success"
+        },
+        {
+          "name": "Approval event account → executor exactly 0.00015 WETH",
+          "ok": true,
+          "detail": [
+            {
+              "eventName": "Approval",
+              "args": {
+                "src": "0xd23036Ce512D177D03268aea8d35e1202B98494b",
+                "guy": "0x40C7D1Cce7F76D5B168c90fe1B519EdaF78c7Af6",
+                "wad": "150000000000000"
+              }
+            }
+          ]
+        }
+      ],
+      "status": "PASS",
+      "checkedAt": "2026-12-05T14:16:09.720Z"
+    },
+    "settle": {
+      "transactions": [
+        {
+          "hash": "0xa7010ef91535393fbdf137b16a613c2d578e735988b820ae5dc3f4ce7ae79141",
+          "block": "12276420",
+          "from": "0x6e99df9334aea3988403ee53abb2327741652de6",
+          "to": "0xd23036ce512d177d03268aea8d35e1202b98494b",
+          "selector": "0xde0df793",
+          "gasLimit": "70000000",
+          "gasUsed": "7261957",
+          "feeEth": "0.000016669655268489",
+          "status": "success",
+          "explorer": "https://sepolia.etherscan.io/tx/0xa7010ef91535393fbdf137b16a613c2d578e735988b820ae5dc3f4ce7ae79141"
+        }
+      ],
+      "checks": [
+        {
+          "name": "Sent by broadcaster",
+          "ok": true,
+          "detail": "0x6e99df9334aea3988403ee53abb2327741652de6"
+        },
+        {
+          "name": "Direct to governed account",
+          "ok": true,
+          "detail": "0xd23036ce512d177d03268aea8d35e1202b98494b"
+        },
+        {
+          "name": "Outer success and Bloxchain inner success",
+          "ok": true,
+          "detail": "success"
+        },
+        {
+          "name": "IntentSettled",
+          "ok": true,
+          "detail": {
+            "intentId": "0x6f74544f396d6720f4aea21afdce545e961136d600e538013486bda393ad3feb",
+            "planHash": "0x014a7fbbcede6896ba311a6c49700561c1233f56b49001b7f2502b5961fc1204",
+            "account": "0xd23036Ce512D177D03268aea8d35e1202B98494b",
+            "recipient": "0x5988851532b4f80751A94E39C7B48814e7bC25B2",
+            "tokenIn": "0xfFf9976782d46CC05630D1f6eBAb18b2324d6B14",
+            "tokenOut": "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238",
+            "amountIn": "150000000000000",
+            "amountOut": "7014287",
+            "policyRoot": "0x3eea7ca472e581f1d225a157800833b95ba3e0a78c6d50d5bad518efc53015d0"
+          }
+        },
+        {
+          "name": "One Treasury consent consumed",
+          "ok": true,
+          "detail": [
+            {
+              "planHash": "0x014a7fbbcede6896ba311a6c49700561c1233f56b49001b7f2502b5961fc1204",
+              "deltaDigest": "0x2fbddadbcf1ae0dff12083750734f9cc576a7bc53def65ee7cbb6a91eac8dd50",
+              "policyId": "0x493240051703c4b6f0a873d72386177c55b6ecb334382a19079cc67d49bc3b56",
+              "authority": "0x5456b67FB48489665A82Dc6eC18ae7d94F552eD3",
+              "nonce": "1796480257068"
+            }
+          ]
+        },
+        {
+          "name": "Recipient is the ENS-resolved supplier",
+          "ok": true,
+          "detail": "0x5988851532b4f80751A94E39C7B48814e7bC25B2"
+        },
+        {
+          "name": "amountIn 0.00015 WETH",
+          "ok": true,
+          "detail": "150000000000000"
+        },
+        {
+          "name": "USDC Transfer to supplier equals amountOut and ≥ 6 USDC floor",
+          "ok": true,
+          "detail": "7.014287"
+        },
+        {
+          "name": "Intent SETTLED",
+          "ok": true,
+          "detail": "status"
+        },
+        {
+          "name": "Executor→router allowance reset to 0",
+          "ok": true,
+          "detail": "0"
+        },
+        {
+          "name": "Account→executor allowance consumed to 0",
+          "ok": true,
+          "detail": "0"
+        },
+        {
+          "name": "Executor holds no WETH",
+          "ok": true,
+          "detail": "0"
+        },
+        {
+          "name": "Uniswap V3 Swap event from the 0.30% pool 0x6Ce0…9b50",
+          "ok": true,
+          "detail": [
+            "0xa7010ef91535393fbdf137b16a613c2d578e735988b820ae5dc3f4ce7ae79141"
+          ]
+        },
+        {
+          "name": "Replay of the exact settle args after settlement (eth_call)",
+          "ok": true,
+          "detail": "IntentInactive"
+        }
+      ],
+      "status": "PASS",
+      "checkedAt": "2026-12-05T14:20:31.730Z"
+    }
+  },
+  "intentId": "0x6f74544f396d6720f4aea21afdce545e961136d600e538013486bda393ad3feb"
+}

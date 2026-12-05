@@ -59,7 +59,7 @@ export default function GovernedSetup(){
 
  const s=state;const funded=!!s?.broadcasterWei&&BigInt(s.broadcasterWei)>0n;
  const done={registry:!!s?.registryDeployed,executor:!!(s?.executorWiring as {ok?:boolean})?.ok,fund:funded,guard:!!s?.guardConfigured,role:!!rec.roleTx,mutated:!!rec.mutatedTx,ownerSubmit:!!rec.ownerSubmitTx,enroll:!!s?.enrolled,replay:!!rec.replayTx};
- const sign=(id:MetaRequest['id'])=>run(`Sign ${id}`,'owner',async()=>{const r=requests![id];const m=await signRequest(pc(),wallet(),cfg,r);setSigned(p=>({...p,[id]:m}));setMessage(`Owner signature for “${r.label}” recovered and matched. Switch MetaMask to the broadcaster to submit.`);});
+ const sign=(id:'guard'|'role'|'enroll')=>run(`Sign ${id}`,'owner',async()=>{const r=requests![id];const m=await signRequest(pc(),wallet(),cfg,r);setSigned(p=>({...p,[id]:m}));setMessage(`Owner signature for “${r.label}” recovered and matched. Switch MetaMask to the broadcaster to submit.`);});
  const submitOk=(id:'guard'|'role'|'enroll',key:'guardTx'|'roleTx'|'enrollTx')=>run(`Submit ${id}`,'broadcaster',async()=>{const r=requests![id];const m=signed[id];if(!m)throw new Error('Owner signature missing — sign first.');
   const h=await submitSigned(pc(),wallet(),cfg,r,m);
   // Once mined, the signed meta-tx is consumed even if its inner work failed: drop it so it is never resubmitted.

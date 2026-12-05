@@ -1,0 +1,115 @@
+{
+  "mode": "local-sepolia-fork rehearsal, impersonated account (not public evidence)",
+  "sourceBlock": "12276130",
+  "checkedAt": "2026-12-05T13:11:53.426Z",
+  "steps": [
+    {
+      "name": "Impersonated account wraps 0.0002 WETH (fork only)"
+    },
+    {
+      "name": "registerIntent with the live hard constraints",
+      "intentId": "0x6f74544f396d6720f4aea21afdce545e961136d600e538013486bda393ad3feb",
+      "hard": {
+        "account": "0xd23036Ce512D177D03268aea8d35e1202B98494b",
+        "recipient": "0x5988851532b4f80751A94E39C7B48814e7bC25B2",
+        "tokenIn": "0xfFf9976782d46CC05630D1f6eBAb18b2324d6B14",
+        "absoluteMaxInput": "200000000000000",
+        "deadline": "1796487110",
+        "outputs": [
+          {
+            "token": "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238",
+            "minAmount": "6000000"
+          }
+        ],
+        "fees": [
+          500,
+          3000
+        ],
+        "pools": [
+          "0x3289680dD4d6C10bb19b899729cda5eEF58AEfF1",
+          "0x6Ce0896eAE6D4BD668fDe41BB784548fb8F59b50"
+        ]
+      }
+    },
+    {
+      "name": "approve executor for exactly amountIn",
+      "amountIn": "150000000000000"
+    },
+    {
+      "name": "Deterministic candidates and frontier",
+      "block": "12276133",
+      "candidates": [
+        {
+          "id": "fee-500",
+          "quotedOut": "7007918",
+          "minOut": "6937838",
+          "status": "DOMINATED",
+          "hard": [],
+          "required": [
+            {
+              "kind": 1,
+              "authority": "0x5456b67FB48489665A82Dc6eC18ae7d94F552eD3",
+              "old": "100000000000000",
+              "new": "150000000000000"
+            },
+            {
+              "kind": 3,
+              "authority": "0x38Db7522Ab25f11f1529D781602fA5D26fbC38Ed",
+              "old": "0",
+              "new": "500"
+            }
+          ]
+        },
+        {
+          "id": "fee-3000",
+          "quotedOut": "7014631",
+          "minOut": "6944484",
+          "status": "NONDOMINATED",
+          "hard": [],
+          "required": [
+            {
+              "kind": 1,
+              "authority": "0x5456b67FB48489665A82Dc6eC18ae7d94F552eD3",
+              "old": "100000000000000",
+              "new": "150000000000000"
+            }
+          ]
+        }
+      ],
+      "selected": "fee-3000"
+    },
+    {
+      "name": "On-chain preview equals solver atoms",
+      "atoms": [
+        {
+          "policyId": "0x493240051703c4b6f0a873d72386177c55b6ecb334382a19079cc67d49bc3b56",
+          "policyVersion": "1",
+          "authority": "0x5456b67FB48489665A82Dc6eC18ae7d94F552eD3",
+          "kind": 1,
+          "asset": "0xfFf9976782d46CC05630D1f6eBAb18b2324d6B14",
+          "oldValue": "100000000000000",
+          "newValue": "150000000000000"
+        }
+      ]
+    },
+    {
+      "name": "Plan hash: TypeScript equals contract",
+      "planHash": "0x761c0775fdedf9c356240f9835683dab27b55b5f52754d8349ef6041f465a566"
+    },
+    {
+      "name": "Refusals before any consent",
+      "noDelta": "MissingDelta",
+      "wrongSigner": "InvalidSignature",
+      "mutatedPlanSameDelta": "InvalidPlan",
+      "mutatedDeltaValue": "InvalidDelta"
+    },
+    {
+      "name": "Zero-consent settle succeeds; replay refused",
+      "recipientUsdcDelta": "4676426",
+      "minOut": "4629661",
+      "gasUsed": "308228",
+      "replay": "IntentInactive"
+    }
+  ],
+  "status": "PASS"
+}

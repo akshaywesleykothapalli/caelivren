@@ -10,7 +10,7 @@ export type Artifact={abi:Abi;bytecode:Hex};
 export type SetupConfig={chain:Chain;account:Address;owner:Address;broadcaster:Address;guardDefinitions:Address;rbacDefinitions:Address;uniswapFactory:Address;uniswapRouter:Address;tokenIn:Address;tokenOut:Address;signers:readonly [Address,Address,Address]};
 export type Contracts={registry:Address;executor:Address};
 /** One owner-signed, broadcaster-submitted governed operation. */
-export type MetaRequest={id:'guard'|'role'|'enroll';label:string;kind:'guard'|'role'|'call';target:Address;executionSelector:Hex;executionParams:Hex;operation:Hex;handlerSelector:Hex;summary:string[]};
+export type MetaRequest={id:'guard'|'role'|'enroll'|'registerIntent'|'approve'|'settle';label:string;kind:'guard'|'role'|'call';target:Address;executionSelector:Hex;executionParams:Hex;operation:Hex;handlerSelector:Hex;summary:string[]};
 
 const labelHash=(s:string):Hex=>keccak256(stringToHex(s));
 // SDK 2.0.2 ROLES exports double-encode the label; derive canonical bytes32 hashes (as in fork-settlement.ts).
@@ -56,6 +56,11 @@ export function enrollRequest(cfg:SetupConfig,c:Contracts,registryAbi:Abi,maxInp
 }
 
 /** Owner signs (eth_signTypedData_v4). The SDK recovers the signer from the contract-computed digest and throws on mismatch. */
+/** Generic governed call (owner signs, broadcaster submits) to a whitelisted target/selector. */
+export function callRequest(id:'registerIntent'|'approve'|'settle',label:string,target:Address,abi:Abi,functionName:string,args:readonly unknown[],summary:string[]):MetaRequest{
+ const data=encodeFunctionData({abi,functionName,args:args as unknown[]});
+ return {id,label,kind:'call',target,executionSelector:data.slice(0,10) as Hex,executionParams:`0x${data.slice(10)}`,operation:CF_ACTION,handlerSelector:GS.REQUEST_AND_APPROVE_EXECUTION_SELECTOR as Hex,summary};
+}
 export async function signRequest(pc:PublicClient,ownerWallet:WalletClient,cfg:SetupConfig,req:MetaRequest):Promise<MetaTransaction>{
  const signer=ownerWallet.account?.address;if(!signer||signer.toLowerCase()!==cfg.owner.toLowerCase())throw new Error('Connect the owner (Caelivren Test) to sign.');
  const guard=new GuardController(pc,ownerWallet,cfg.account,cfg.chain);
