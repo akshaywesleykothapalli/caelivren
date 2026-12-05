@@ -35,3 +35,7 @@ Additional implementation decisions: advisory committed quote block metadata; tw
 ## User-selected rename
 
 User instruction: “rename our project to caelivren”. Active branding is Caelivren. The Desktop directory is now /Users/akshaywesley/Desktop/Caelivren. Prior evidence is preserved verbatim rather than rewriting historical test claims. The public brand rename does not change CF-1 signing identifiers. The user also explicitly prohibited using their real ETH; no real wallet transaction or approval was performed.
+
+## Separate test-account continuation
+
+The user asked to continue with a separate test wallet and replied “Not yet — guide me through it”. Guided user-controlled MetaMask account creation and Sepolia selection using current official documentation. Implemented application-level protected-address, network and exact creation-request checks; added local tests. No user wallet keys or recovery phrases were accessed. All user wallet and faucet actions remain unperformed by the agent.

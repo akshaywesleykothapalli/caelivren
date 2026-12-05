@@ -1,0 +1,5 @@
+
+> caelivren@0.1.0 test:api
+> tsx scripts/smoke-api.ts
+
+PASS: 12 API smoke assertions. No transaction sent.

@@ -38,13 +38,13 @@
     },
     {
       "path": "PROGRESS.md",
-      "bytes": 5033,
-      "sha256": "e85f7950ea9a5c06633213c71b3be7b295aeb22317e8f0e525a96bebc244471f"
+      "bytes": 5743,
+      "sha256": "9fd78d2616944e521bbe56b58b5071de3c1f1df437e561d29addf30a8ae1550d"
     },
     {
       "path": "README.md",
-      "bytes": 5452,
-      "sha256": "ec65971131e3ff413e5f81ecce7117ab85979c6098ed8d0975c074afd0e5fbe7"
+      "bytes": 6002,
+      "sha256": "5f63d9f83c4048d4b073505bdebba82fe74aba427fd99c3cbb64e7769355f3dd"
     },
     {
       "path": "app/api/account-receipt/route.ts",
@@ -258,13 +258,13 @@
     },
     {
       "path": "docs/24-Wallet-and-Live-Setup.md",
-      "bytes": 1875,
-      "sha256": "4d675d9eef013fe56beefcdefc7f3823f4f466905d390a39177532db66ceba2f"
+      "bytes": 4127,
+      "sha256": "57c56b553ab395297e02f4bb7b9349318c33b25de2c090a6c568b4f8bb117621"
     },
     {
       "path": "evidence/REQUEST-AND-PLAN.md",
-      "bytes": 4991,
-      "sha256": "c3bb66f6aff7a366052fec78a18d7af798da18db0c5ebbd5a3782e73ba0e664e"
+      "bytes": 5480,
+      "sha256": "f0081d502ff2ff64d667cfd2eaefa7f6fa8d70a2d1dbd7a29a9e76ed971c4795"
     },
     {
       "path": "evidence/VERIFICATION-STATUS.md",
@@ -278,8 +278,8 @@
     },
     {
       "path": "evidence/api-smoke.json",
-      "bytes": 963,
-      "sha256": "c8c2d43986a8b60ecf843910d394c731953b504422b21943fb96e7ddd14278b9"
+      "bytes": 1209,
+      "sha256": "e22351baade42552f09eacc0ecf426b3002f576697c5e26b1bd77e2053de8f79"
     },
     {
       "path": "evidence/bloxchain-fork-run.txt",
@@ -347,14 +347,29 @@
       "sha256": "cc0533f2f1ea00d1d6f310143015e39028bf1bfdc0f74f898d043b7c3dfee40a"
     },
     {
+      "path": "evidence/test-wallet-api.txt",
+      "bytes": 108,
+      "sha256": "373be939ef0d62173e31a71a4e9d2330dbdba00a196aa4bbc025c44fa54b2816"
+    },
+    {
+      "path": "evidence/test-wallet-build.txt",
+      "bytes": 776,
+      "sha256": "4d7b86fc46c7bb8e53cda9c21db76de1788ef03be5fbc89bbf98e1e42b2507d8"
+    },
+    {
+      "path": "evidence/test-wallet-setup.json",
+      "bytes": 1005,
+      "sha256": "2bc7980fa708f7ba492c3230875a8a17e929ed32dd50f6f41dbdf6f292b2c252"
+    },
+    {
       "path": "foundry.toml",
       "bytes": 327,
       "sha256": "9238a61b877239c78cdae8cd369bd64bed1eac11a056c1751e3701bfaba12e35"
     },
     {
       "path": "next-env.d.ts",
-      "bytes": 296,
-      "sha256": "0f70629890b72a0a82e91972cc032c04b658b26c265373cb711cf576bfbf8fcc"
+      "bytes": 288,
+      "sha256": "1862ac4bbbc5192d4bf562161df66ea547ed3e67173100656ab606ae9797db2b"
     },
     {
       "path": "next.config.ts",
@@ -398,8 +413,8 @@
     },
     {
       "path": "scripts/smoke-api.ts",
-      "bytes": 2229,
-      "sha256": "40e9937a684b31f1fa644411128cfd596909573b23a809911218f0fcabe9600a"
+      "bytes": 2584,
+      "sha256": "0eae6331746300dc9847cf883aa6475d48c6d477197565da9835e0aaabcc86aa"
     },
     {
       "path": "scripts/solc-wrapper.cjs",
@@ -458,8 +473,8 @@
     },
     {
       "path": "src/adapters/bloxchain.ts",
-      "bytes": 7959,
-      "sha256": "3cb67bcde000888a06a602bedebd6781787dc0dedcc1bcea27aed0fa88f9a467"
+      "bytes": 7915,
+      "sha256": "73c13ad5c8d2ae9486585d07a364a7e0d9369837dec03f706bda04e265a70235"
     },
     {
       "path": "src/adapters/uniswap.ts",
@@ -468,8 +483,8 @@
     },
     {
       "path": "src/components/Dashboard.tsx",
-      "bytes": 22166,
-      "sha256": "d6c57c47f73b02dc17a3d9babf5869a8710942bc408495176152b734fa0642c6"
+      "bytes": 23192,
+      "sha256": "054128746fdec7fac7209ec73ff7b55a28139ce330521ff6face81a6ac6b5dbc"
     },
     {
       "path": "src/protocol/fixtures.ts",
@@ -502,6 +517,11 @@
       "sha256": "571cb0555a67066c790414f9f53308d916bf0b08ab327bb764595315651c2006"
     },
     {
+      "path": "src/wallet/testnet.ts",
+      "bytes": 3900,
+      "sha256": "b76748e95962f46ada98b1d581a5e6e35c699f2108bfc616d1a5a00ce3a5832c"
+    },
+    {
       "path": "templates/AI-ASSISTANCE.md",
       "bytes": 1520,
       "sha256": "298b0fc96b5f30ace35af397286d05b43140ff868deff94227072ed56ff6f890"
@@ -530,6 +550,11 @@
       "path": "tests/solver.test.ts",
       "bytes": 2077,
       "sha256": "ca455f9809207baf875d99797193e6930a4abea424847d159765d16744b4ce62"
+    },
+    {
+      "path": "tests/testnet-wallet.test.ts",
+      "bytes": 3680,
+      "sha256": "4132c6079eebfcd3dd41b4feb20bcf5254f14ffe28beb15924e6e3309522a817"
     },
     {
       "path": "tsconfig.json",

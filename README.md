@@ -66,3 +66,7 @@ This implementation is AI-assisted. AI-ASSISTANCE.md records the actual scope an
 The project was renamed from ConsentFrontier to **Caelivren** on 5 December 2026. Its Desktop directory and npm package now use Caelivren. The experimental ENS text-record namespace is `com.caelivren.*`; no project records were previously registered.
 
 CF-1 retains EIP-712 domain name `ConsentFrontier`, version `1`, in both TypeScript and Solidity. This is a legacy signing identifier, not the displayed brand. Exact signed types, hashes, nonces and consent behavior have not changed. Any future domain migration requires explicit versioning and fresh cross-language vectors. Historical evidence and Git messages retain the name/path under which their checks actually ran.
+
+## Separate test wallet
+
+The user's existing real-funds address is read-only for this application and excluded from owner/broadcaster/recovery deployment roles. Create a separate user-controlled test-only account and use Ethereum Sepolia 11155111. The app blocks creation requests on all other networks, rechecks wallet selection, and validates the exact pinned factory/roles/zero-value calldata before requesting wallet confirmation. See docs/24-Wallet-and-Live-Setup.md. No faucet claim or user-wallet transaction has been performed by the agent.

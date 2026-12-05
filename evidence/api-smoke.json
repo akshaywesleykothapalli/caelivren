@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-05T07:59:32.859Z",
+  "checkedAt": "2026-12-05T08:34:13.414Z",
   "outcomes": [
     {
       "check": "/ -> 200",
@@ -23,6 +23,18 @@
     },
     {
       "check": "/api/account-request -> 403",
+      "result": "PASS"
+    },
+    {
+      "check": "/api/account-request -> 400",
+      "result": "PASS"
+    },
+    {
+      "check": "/api/account-request -> 400",
+      "result": "PASS"
+    },
+    {
+      "check": "/api/account-request -> 400",
       "result": "PASS"
     },
     {

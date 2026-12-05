@@ -1,3 +1,4 @@
+import {assertSeparateTestRoles} from '../wallet/testnet';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { assertNetworkIsOfficial, basicFactorySendGasLimit, getOfficialBasicMint, getOfficialAddress, inspectAccount, resolveOfficialNetwork } from '@bloxchain/sdk';
@@ -37,7 +38,7 @@ export async function integrationPreflight(account?:Address,ensName?:string){
  return report;
 }
 export async function prepareAccountRequest(owner:Address,broadcaster:Address,recovery:Address){
- if(new Set([owner,broadcaster,recovery].map(a=>a.toLowerCase())).size!==3)throw new Error('Use three distinct owner, broadcaster and recovery addresses.');
+ assertSeparateTestRoles(owner,broadcaster,recovery);
  const {mint,gas,catalog}=officialNetwork();
  const client=sepoliaClient();if(await client.getChainId()!==11155111)throw new Error('RPC chain mismatch.');const code=await client.getCode({address:mint.implementation});if(!code||!accountRuntimeMatches(code))throw new Error('The live account runtime does not match the linked installed artifact. Account creation is blocked pending verification.');
  return {mode:'live',chainId:11155111,from:owner,to:mint.factory,value:'0x0',gas:'0x'+gas.toString(16),data:encodeFunctionData({abi:basicFactoryAbi,functionName:'cloneBlox',args:[owner,broadcaster,recovery,86400n]}),catalogId:catalog.catalog.id,notice:'Creates an official Sepolia BasicAccount. Direct approvals have a one-day floor. Creating an account does not configure settlement permissions or pass the sponsor gate.'};
