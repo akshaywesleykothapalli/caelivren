@@ -109,6 +109,7 @@ export default function GovernedSwap(){
   {step('6','Settle through the governed account',settled,<>
    <ul className="setup-list">{requests().settle?.summary.map(x=><li key={x}><code>{x}</code></li>)}</ul>
    {!settled&&<div className="setup-actions"><button className="button compact" disabled={busyAny||role!=='owner'||!rec.deltaSig||rec.refusals?.exactPlan!=='OK'} onClick={()=>sign('settle')}>{signed.settle?'✓ Signed — re-sign':'Sign as owner'}</button><button className="button compact primary" disabled={busyAny||role!=='broadcaster'||!signed.settle} onClick={()=>submit('settle','settleTx')}>Submit as broadcaster</button></div>}{tx(rec.settleTx)}</>)}
+  {settled&&rec.settleTx&&<div className="setup-actions"><span className="muted">This intent is settled and cannot settle again. A new run needs a new intent, new funding/approval, a fresh quote and a new Treasury consent (all new Sepolia writes).</span><button className="button compact" disabled={busyAny} onClick={()=>{const h=JSON.parse(localStorage.getItem(KEY+'.history')||'[]');h.push(localStorage.getItem(KEY));localStorage.setItem(KEY+'.history',JSON.stringify(h));localStorage.removeItem(KEY);setRec({});setSigned({});setMsg('Previous run archived in this browser. The settled intent stays on Sepolia.');}}>Start a new intent</button></div>}
   {busy&&<p className="notice">{busy}… confirm in MetaMask.</p>}{msg&&<p className="notice">{msg}</p>}
  </section>;
 }

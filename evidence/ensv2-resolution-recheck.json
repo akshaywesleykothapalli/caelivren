@@ -1,0 +1,132 @@
+{
+  "checkedAt": "2026-12-05T15:04:18.172Z",
+  "chainId": 11155111,
+  "block": "12276610",
+  "adapter": "src/ens/resolve.ts",
+  "viaUniversalResolver": "0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe (ENSv2 proxy)",
+  "results": [
+    {
+      "case": "treasury resolves to governed account",
+      "name": "caelivren-treasury.eth",
+      "expect": {
+        "addr": "0xd23036Ce512D177D03268aea8d35e1202B98494b",
+        "endpointRequired": false
+      },
+      "want": "OK",
+      "got": "OK",
+      "pass": true,
+      "resolution": {
+        "status": "OK",
+        "name": "caelivren-treasury.eth",
+        "block": "12276610",
+        "blockHash": "0x302b8dea76af3286b52571f790a39bde5aee6398df7829c89a5d4c2d631d1ef0",
+        "addr": "0xd23036Ce512D177D03268aea8d35e1202B98494b",
+        "resolver": "0x8163665CF1226F43846001b3a7C35988750901Ce",
+        "endpoint": null
+      }
+    },
+    {
+      "case": "supplier resolves with endpoint",
+      "name": "caelivren-supplier.eth",
+      "expect": {
+        "addr": "0x5988851532b4f80751A94E39C7B48814e7bC25B2",
+        "endpointRequired": true
+      },
+      "want": "OK",
+      "got": "OK",
+      "pass": true,
+      "resolution": {
+        "status": "OK",
+        "name": "caelivren-supplier.eth",
+        "block": "12276610",
+        "blockHash": "0x302b8dea76af3286b52571f790a39bde5aee6398df7829c89a5d4c2d631d1ef0",
+        "addr": "0x5988851532b4f80751A94E39C7B48814e7bC25B2",
+        "resolver": "0x8163665CF1226F43846001b3a7C35988750901Ce",
+        "endpoint": "http://127.0.0.1:3010/api/supplier/manifest"
+      }
+    },
+    {
+      "case": "unregistered name fails closed",
+      "name": "caelivren-unregistered-check.eth",
+      "expect": {
+        "addr": "0x5988851532b4f80751A94E39C7B48814e7bC25B2",
+        "endpointRequired": true
+      },
+      "want": "NOT_FOUND",
+      "got": "NOT_FOUND",
+      "pass": true,
+      "resolution": {
+        "status": "NOT_FOUND",
+        "name": "caelivren-unregistered-check.eth",
+        "block": "12276610",
+        "blockHash": "0x302b8dea76af3286b52571f790a39bde5aee6398df7829c89a5d4c2d631d1ef0",
+        "addr": null,
+        "resolver": "0x0000000000000000000000000000000000000000",
+        "endpoint": null
+      }
+    },
+    {
+      "case": "wrong expected identity fails closed",
+      "name": "caelivren-treasury.eth",
+      "expect": {
+        "addr": "0x5988851532b4f80751A94E39C7B48814e7bC25B2",
+        "endpointRequired": false
+      },
+      "want": "ADDRESS_MISMATCH",
+      "got": "ADDRESS_MISMATCH",
+      "pass": true,
+      "resolution": {
+        "status": "ADDRESS_MISMATCH",
+        "name": "caelivren-treasury.eth",
+        "block": "12276610",
+        "blockHash": "0x302b8dea76af3286b52571f790a39bde5aee6398df7829c89a5d4c2d631d1ef0",
+        "addr": "0xd23036Ce512D177D03268aea8d35e1202B98494b",
+        "resolver": "0x8163665CF1226F43846001b3a7C35988750901Ce",
+        "endpoint": null,
+        "detail": "resolved 0xd23036Ce512D177D03268aea8d35e1202B98494b, expected 0x5988851532b4f80751A94E39C7B48814e7bC25B2"
+      }
+    },
+    {
+      "case": "name without endpoint record fails closed when endpoint required",
+      "name": "caelivren-treasury.eth",
+      "expect": {
+        "addr": "0xd23036Ce512D177D03268aea8d35e1202B98494b",
+        "endpointRequired": true
+      },
+      "want": "ENDPOINT_MISSING",
+      "got": "ENDPOINT_MISSING",
+      "pass": true,
+      "resolution": {
+        "status": "ENDPOINT_MISSING",
+        "name": "caelivren-treasury.eth",
+        "block": "12276610",
+        "blockHash": "0x302b8dea76af3286b52571f790a39bde5aee6398df7829c89a5d4c2d631d1ef0",
+        "addr": "0xd23036Ce512D177D03268aea8d35e1202B98494b",
+        "resolver": "0x8163665CF1226F43846001b3a7C35988750901Ce",
+        "endpoint": null
+      }
+    },
+    {
+      "case": "protected wallet name is not accepted as supplier",
+      "name": "[redacted prior ENS identity]",
+      "expect": {
+        "addr": "0x5988851532b4f80751A94E39C7B48814e7bC25B2",
+        "endpointRequired": true
+      },
+      "want": "ADDRESS_MISMATCH",
+      "got": "ADDRESS_MISMATCH",
+      "pass": true,
+      "resolution": {
+        "status": "ADDRESS_MISMATCH",
+        "name": "[redacted prior ENS identity]",
+        "block": "12276610",
+        "blockHash": "0x302b8dea76af3286b52571f790a39bde5aee6398df7829c89a5d4c2d631d1ef0",
+        "addr": "[redacted protected wallet]",
+        "resolver": "0xa19683c99981E0501C3Bde15223dd813beb31B2c",
+        "endpoint": null,
+        "detail": "resolved [redacted protected wallet], expected 0x5988851532b4f80751A94E39C7B48814e7bC25B2"
+      }
+    }
+  ],
+  "status": "PASS"
+}

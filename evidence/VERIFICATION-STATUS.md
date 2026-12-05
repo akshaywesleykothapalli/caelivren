@@ -1,7 +1,18 @@
-# Current verification status
+# Current verification status (5 December 2026)
 
-Implementation and local tests now exist. See ../PROGRESS.md and dated JSON/text evidence in this directory. This replaces the earlier documentation-only status statement.
+Public Ethereum Sepolia evidence now exists for all three sponsor integrations (test assets only):
 
-Public read checks are not public settlement. Anvil and Sepolia fork receipts are local-only. All three sponsor acceptance gates remain PENDING until project-controlled public deployment, name registration/discovery, and governed settlement are evidenced.
+- Bloxchain: a governed account, scoped guard and roles, an allowed operation, three mined account-layer rejections, and an enroll revocation.
+- ENSv2: two registered names with addr and text records, block-pinned fail-closed resolution.
+- Uniswap: one governed v3 settlement bound to a Treasury consent for one exact plan.
 
-Historical documentation validation remains in documentation-checks.json and ../deliverables/BUILD-REPORT.md; it is not an implementation test report. Source snapshots and rules need rechecking on the authenticated Hacker Dashboard before submission.
+See evidence/P5-sponsor-matrix.md (requirement → proof), evidence/P4-e2e-report.md (end-to-end trace, negative-test layers, checks) and ../PROGRESS.md.
+
+Anvil and Sepolia-fork rehearsals (`*-rehearsal.json`, bloxchain-fork.json) are local only, not public evidence. Records dated before P1 describe the state at their dates.
+
+Release readiness is conditional:
+- no public repository or license;
+- no hosted live URL (the endpoint record points to localhost);
+- no narrated demo video;
+- the feedback forms have not been submitted;
+- the official rules were not re-fetchable (Cloudflare 403) and must be rechecked on the Hacker Dashboard.

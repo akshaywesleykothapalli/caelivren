@@ -44,4 +44,4 @@ const latest=await c.getBlockNumber();
 await run('Replay of the exact settled args at the latest block','IntentInactive',acct,exact,latest);
 const status=rows.every(r=>r.ok)?'PASS':'FAIL';
 const out={chainId:11155111,mode:'read-only eth_call against the deployed executor; no transaction sent',executor,settleTx:SETTLE_TX,settleBlock:rc.blockNumber.toString(),preSettleBlock:before.toString(),latestBlock:latest.toString(),planHash:(deltas[0].delta.planHash as Hex),rows,status,checkedAt:new Date().toISOString()};
-await writeFile('evidence/P4-live-refusals.json',JSON.stringify(out,(_k,v)=>typeof v==='bigint'?v.toString():v,2)+'\n');console.log(status);process.exit(status==='PASS'?0:1);
+await writeFile(process.argv[2]??'evidence/P4-live-refusals.json',JSON.stringify(out,(_k,v)=>typeof v==='bigint'?v.toString():v,2)+'\n');console.log(status);process.exit(status==='PASS'?0:1);

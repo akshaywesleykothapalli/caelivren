@@ -1,0 +1,104 @@
+{
+  "chainId": 11155111,
+  "mode": "read-only eth_call against the deployed executor; no transaction sent",
+  "executor": "0x40c7d1cce7f76d5b168c90fe1b519edaf78c7af6",
+  "settleTx": "0xa7010ef91535393fbdf137b16a613c2d578e735988b820ae5dc3f4ce7ae79141",
+  "settleBlock": "12276420",
+  "preSettleBlock": "12276419",
+  "latestBlock": "12276610",
+  "planHash": "0x014a7fbbcede6896ba311a6c49700561c1233f56b49001b7f2502b5961fc1204",
+  "rows": [
+    {
+      "name": "Control: exact approved args as the governed account, one block before settlement",
+      "layer": "ConsentExecutor.settle (eth_call, Sepolia)",
+      "block": "12276419",
+      "caller": "0xd23036Ce512D177D03268aea8d35e1202B98494b",
+      "expected": "OK",
+      "actual": "OK",
+      "ok": true
+    },
+    {
+      "name": "No consent supplied",
+      "layer": "ConsentExecutor.settle (eth_call, Sepolia)",
+      "block": "12276419",
+      "caller": "0xd23036Ce512D177D03268aea8d35e1202B98494b",
+      "expected": "MissingDelta",
+      "actual": "MissingDelta",
+      "ok": true
+    },
+    {
+      "name": "Modified plan (minAmountOut-1) reusing the approved consent",
+      "layer": "ConsentExecutor.settle (eth_call, Sepolia)",
+      "block": "12276419",
+      "caller": "0xd23036Ce512D177D03268aea8d35e1202B98494b",
+      "expected": "InvalidDelta",
+      "actual": "InvalidDelta",
+      "ok": true
+    },
+    {
+      "name": "Widened consent value (newValue+1) with the original signature",
+      "layer": "ConsentExecutor.settle (eth_call, Sepolia)",
+      "block": "12276419",
+      "caller": "0xd23036Ce512D177D03268aea8d35e1202B98494b",
+      "expected": "InvalidDelta",
+      "actual": "InvalidDelta",
+      "ok": true
+    },
+    {
+      "name": "Tampered consent signature",
+      "layer": "ConsentExecutor.settle (eth_call, Sepolia)",
+      "block": "12276419",
+      "caller": "0xd23036Ce512D177D03268aea8d35e1202B98494b",
+      "expected": "InvalidSignature",
+      "actual": "InvalidSignature",
+      "ok": true
+    },
+    {
+      "name": "Unauthorized recipient (owner address) with the approved consent",
+      "layer": "ConsentExecutor.settle (eth_call, Sepolia)",
+      "block": "12276419",
+      "caller": "0xd23036Ce512D177D03268aea8d35e1202B98494b",
+      "expected": "HardConstraint",
+      "actual": "HardConstraint",
+      "ok": true
+    },
+    {
+      "name": "Unauthorized caller: broadcaster EOA calls settle directly",
+      "layer": "ConsentExecutor.settle (eth_call, Sepolia)",
+      "block": "12276419",
+      "caller": "0x6E99Df9334aeA3988403Ee53abB2327741652dE6",
+      "expected": "WrongAccount",
+      "actual": "WrongAccount",
+      "ok": true
+    },
+    {
+      "name": "Unauthorized caller: owner EOA calls settle directly",
+      "layer": "ConsentExecutor.settle (eth_call, Sepolia)",
+      "block": "12276419",
+      "caller": "0x6A1eF9a9BEd3416FcECB75e0F7E6C210B2Ab493f",
+      "expected": "WrongAccount",
+      "actual": "WrongAccount",
+      "ok": true
+    },
+    {
+      "name": "Unauthorized caller: Treasury signer calls settle directly",
+      "layer": "ConsentExecutor.settle (eth_call, Sepolia)",
+      "block": "12276419",
+      "caller": "0x5456b67FB48489665A82Dc6eC18ae7d94F552eD3",
+      "expected": "WrongAccount",
+      "actual": "WrongAccount",
+      "ok": true
+    },
+    {
+      "name": "Replay of the exact settled args at the latest block",
+      "layer": "ConsentExecutor.settle (eth_call, Sepolia)",
+      "block": "12276610",
+      "caller": "0xd23036Ce512D177D03268aea8d35e1202B98494b",
+      "expected": "IntentInactive",
+      "actual": "IntentInactive",
+      "ok": true
+    }
+  ],
+  "status": "PASS",
+  "checkedAt": "2026-12-05T15:04:11.761Z"
+}

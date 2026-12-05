@@ -8,7 +8,7 @@ import {GuardController,getOfficialAddress} from '@bloxchain/sdk';
 import {sepoliaClient,officialNetwork,uniswap} from '../src/adapters/bloxchain';
 import {PUBLIC_SETUP as S} from '../src/setup/public-config';
 import {functionDefs,ROLES,type SetupConfig} from '../src/setup/governed';
-const label=process.argv[2]??'before';
+const label=process.argv[2]??'current'; // default never overwrites the recorded 'before' snapshot
 const c=sepoliaClient();const ev=JSON.parse(await readFile('evidence/governed-setup.json','utf8'));
 const abi=async(f:string,n:string)=>JSON.parse(await readFile(`out/${f}/${n}.json`,'utf8')).abi as Abi;
 const abis={registry:await abi('PolicyRegistry.sol','PolicyRegistry'),executor:await abi('ConsentExecutor.sol','ConsentExecutor')};

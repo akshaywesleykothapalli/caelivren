@@ -17,5 +17,5 @@ const cases=[
 ] as const;
 const results=[];for(const k of cases){const r=await resolveProvider(c as never,k.name,k.expect,block);results.push({...k,got:r.status,pass:r.status===k.want,resolution:r});}
 const out={checkedAt:new Date().toISOString(),chainId:11155111,block:block.toString(),adapter:'src/ens/resolve.ts',viaUniversalResolver:'0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe (ENSv2 proxy)',results,status:results.every(r=>r.pass)?'PASS':'FAIL'};
-await writeFile('evidence/ensv2-resolution.json',JSON.stringify(out,(_k,v)=>typeof v==='bigint'?v.toString():v,2)+'\n');
+await writeFile(process.argv[2]??'evidence/ensv2-resolution.json',JSON.stringify(out,(_k,v)=>typeof v==='bigint'?v.toString():v,2)+'\n');
 for(const r of results)console.log(r.pass?'PASS':'FAIL',r.case,'->',r.got,r.resolution.detail??'');console.log(out.status,'block',out.block);

@@ -17,7 +17,7 @@ export function accountRuntimeMatches(actual:string){
  return stripMetadata(expected).toLowerCase()===stripMetadata(actual).toLowerCase();
 }
 
-export function sepoliaClient(){return createPublicClient({chain:sepolia,ccipRead:false,transport:process.env.SEPOLIA_RPC_URL?http(process.env.SEPOLIA_RPC_URL,{timeout:8000,retryCount:0}):fallback([http('https://ethereum-sepolia-rpc.publicnode.com',{timeout:8000,retryCount:0}),http('https://rpc.sepolia.org',{timeout:8000,retryCount:0})],{retryCount:0})});}
+export function sepoliaClient(){return createPublicClient({chain:sepolia,ccipRead:false,transport:process.env.SEPOLIA_RPC_URL?http(process.env.SEPOLIA_RPC_URL,{timeout:8000,retryCount:0}):fallback([http('https://ethereum-sepolia-rpc.publicnode.com',{timeout:8000,retryCount:2}),http('https://rpc.sepolia.org',{timeout:8000,retryCount:0})],{retryCount:0}) /* publicnode is intermittently unavailable; rpc.sepolia.org has returned 404 */});}
 export async function integrationPreflight(account?:Address,ensName?:string){
  const {catalog,network,mint,gas}=officialNetwork();const client=sepoliaClient();
  const versions=Object.fromEntries(['@bloxchain/sdk','@bloxchain/contracts','viem','next','solc'].map(n=>[n,packageJson(n).version]));
