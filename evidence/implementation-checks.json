@@ -1,0 +1,49 @@
+{
+  "checkedAt": "2026-12-05T08:00:26.375292+00:00",
+  "runtime": "Node 26.7.0 arm64",
+  "sourceRoot": "/Users/akshaywesley/Desktop/ConsentFrontier",
+  "solver": {
+    "passed": 5
+  },
+  "solidity": {
+    "passed": 26,
+    "fuzzRunsForHardInputCap": 1000
+  },
+  "hashParity": {
+    "passed": 16,
+    "plans": 5
+  },
+  "api": {
+    "passed": 9
+  },
+  "localSepoliaFork": {
+    "passed": 5,
+    "publicTransactionsSent": 0
+  },
+  "typecheck": "PASS",
+  "productionBuild": "PASS",
+  "browser": {
+    "checked": [
+      "1440px desktop layout",
+      "375px mobile layout without horizontal overflow",
+      "exact-plan fixture approvals isolated across C and D",
+      "fixture intent lock rejects competing plan after settlement",
+      "live quote/preflight rendering",
+      "updated local-fork timing guidance",
+      "missing wallet extension produces actionable message"
+    ],
+    "scope": "Agent UI checks; not human review or real wallet signature tests"
+  },
+  "publicSponsorGates": {
+    "bloxchain": "PENDING",
+    "ensv2": "PENDING",
+    "uniswap": "PENDING"
+  },
+  "limits": [
+    "No user-owned public account/deployment",
+    "No project ENSv2 registration/discovery",
+    "No public governed settlement",
+    "UI live signing/persistence flow incomplete",
+    "No audit/human code review/customer validation"
+  ]
+}

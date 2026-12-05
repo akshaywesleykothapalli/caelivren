@@ -1,0 +1,42 @@
+{
+  "checkedAt": "2026-12-05T07:59:32.859Z",
+  "outcomes": [
+    {
+      "check": "/ -> 200",
+      "result": "PASS"
+    },
+    {
+      "check": "/api/fixtures -> 200",
+      "result": "PASS"
+    },
+    {
+      "check": "Fixture candidate/frontier counts",
+      "result": "PASS"
+    },
+    {
+      "check": "/api/preflight?account=not-an-address -> 400",
+      "result": "PASS"
+    },
+    {
+      "check": "/api/account-receipt?hash=invalid -> 400",
+      "result": "PASS"
+    },
+    {
+      "check": "/api/account-request -> 403",
+      "result": "PASS"
+    },
+    {
+      "check": "/api/account-request -> 400",
+      "result": "PASS"
+    },
+    {
+      "check": "/api/account-request -> 200",
+      "result": "PASS"
+    },
+    {
+      "check": "Official unsigned mint call prepared; no transaction sent",
+      "result": "PASS"
+    }
+  ],
+  "scope": "Local API responses and unsigned call preparation only. No account created or external transaction sent."
+}

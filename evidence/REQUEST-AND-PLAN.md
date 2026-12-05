@@ -23,3 +23,11 @@ Include introduction, vision, evidence and primary-source prior art with limited
 Direct v3 exact-input single-pool adapter; non-upgradeable executor; all three current policy epochs in plan root; hard constraints independent of policy; EOA domain authorities; exact atom derivation on-chain; nonce and intent locks; bounded preconfigured account->executor allowance; no agent transfer/configuration powers; optional LLM outside authorization. These are proposed specifications. Humans must review and record actual contributions during implementation.
 
 Current exact signing types are in spec/eip712-types.json. Future coding prompts, decisions, generated files and human reviews should be appended to the contribution ledger without fabricating history.
+
+## Implementation continuation — 5 December 2026
+
+User instruction: “yeah start working over it, use desktop to store files, dont store in codex folders, store code and etc on desktop only”. Wallet clarification: “not sure ig we used for prior project if not needed testnet wallet setup”. The comparison/verdict directs attention to Bloxchain, ENSv2 and genuine Uniswap integration first, preserves precise plan binding and asks that simulated evidence be visibly distinguished from on-chain behavior.
+
+Work actually performed: Desktop repository/import; pinned npm tooling; canonical TypeScript types/hashes/solver; Solidity registry/executor and adversarial tests; Next app; official SDK/runtime checks; public quote/name reads; hash-parity tests; local Sepolia-fork official-account and real forked Uniswap settlement. The linked status/evidence files describe each completed check and remaining public integration work. AI generated and corrected implementation, tests and UI. User has not yet supplied proof of wallet control or performed recorded code review, deployment or narration. No public chain write occurred.
+
+Additional implementation decisions: advisory committed quote block metadata; two-dimensional Pareto ranking; preserve hard output/pool/token bounds and intent registration. Local fork execution uses temporary in-memory signer keys and verifies caught inner execution failures. Canonical role hashes are derived with viem to work around the installed SDK 2.0.2 double-hex role constant issue; the package itself was not modified. No original testnet wallet secrets were inspected.

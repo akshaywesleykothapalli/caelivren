@@ -10,4 +10,3 @@
       Tests  5 passed (5)
    Start at  13:27:16
    Duration  380ms (import 83%, tests 11%, transform 5%, worker 2%)
-
