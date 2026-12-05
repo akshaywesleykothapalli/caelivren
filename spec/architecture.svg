@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="850" viewBox="0 0 1300 850"><rect width="100%" height="100%" fill="white"/><defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#334155"/></marker></defs>
+<line x1="285" y1="85" x2="400" y2="85" stroke="#334155" stroke-width="3" marker-end="url(#arrow)"/>
+<line x1="930" y1="65" x2="665" y2="65" stroke="#334155" stroke-width="3" marker-end="url(#arrow)"/>
+<line x1="930" y1="190" x2="665" y2="100" stroke="#334155" stroke-width="3" marker-end="url(#arrow)"/>
+<line x1="150" y1="130" x2="150" y2="335" stroke="#334155" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="215.0" y="232.5" font-family="Arial" font-size="18" text-anchor="middle">governed request</text>
+<line x1="285" y1="385" x2="400" y2="385" stroke="#334155" stroke-width="3" marker-end="url(#arrow)"/>
+<line x1="555" y1="265" x2="555" y2="335" stroke="#334155" stroke-width="3" marker-end="url(#arrow)"/>
+<line x1="710" y1="385" x2="930" y2="385" stroke="#334155" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="820.0" y="361.0" font-family="Arial" font-size="18" text-anchor="middle">exact swap</text>
+<line x1="1100" y1="435" x2="1100" y2="530" stroke="#334155" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="1060.0" y="482.5" font-family="Arial" font-size="18" text-anchor="middle">tokens</text>
+<line x1="555" y1="435" x2="555" y2="530" stroke="#334155" stroke-width="3" marker-end="url(#arrow)"/>
+<rect x="20" y="40" width="265" height="90" rx="8" fill="#EAF0F5" stroke="#64748B"/><text x="152.5" y="92.0" text-anchor="middle" font-family="Arial" font-size="21">Web app + role wallets</text>
+<rect x="400" y="40" width="265" height="90" rx="8" fill="#EAF0F5" stroke="#64748B"/><text x="532.5" y="92.0" text-anchor="middle" font-family="Arial" font-size="21">Discovery + solver</text>
+<rect x="930" y="20" width="340" height="90" rx="8" fill="#EAF0F5" stroke="#64748B"/><text x="1100.0" y="72.0" text-anchor="middle" font-family="Arial" font-size="21">ENSv2 live records</text>
+<rect x="930" y="145" width="340" height="90" rx="8" fill="#EAF0F5" stroke="#64748B"/><text x="1100.0" y="197.0" text-anchor="middle" font-family="Arial" font-size="21">Uniswap v3 quotes</text>
+<rect x="20" y="335" width="265" height="100" rx="8" fill="#DCEAF0" stroke="#64748B"/><text x="152.5" y="392.0" text-anchor="middle" font-family="Arial" font-size="21">Bloxchain account</text>
+<rect x="400" y="335" width="310" height="100" rx="8" fill="#DCEAF0" stroke="#64748B"/><text x="555.0" y="392.0" text-anchor="middle" font-family="Arial" font-size="21">ConsentExecutor</text>
+<rect x="400" y="175" width="310" height="90" rx="8" fill="#EAF0F5" stroke="#64748B"/><text x="555.0" y="227.0" text-anchor="middle" font-family="Arial" font-size="21">Current policy registry</text>
+<rect x="930" y="335" width="340" height="100" rx="8" fill="#DCEAF0" stroke="#64748B"/><text x="1100.0" y="392.0" text-anchor="middle" font-family="Arial" font-size="21">Official v3 router</text>
+<rect x="930" y="530" width="340" height="100" rx="8" fill="#EAF0F5" stroke="#64748B"/><text x="1100.0" y="587.0" text-anchor="middle" font-family="Arial" font-size="21">Supplier recipient</text>
+<rect x="400" y="530" width="310" height="100" rx="8" fill="#EAF0F5" stroke="#64748B"/><text x="555.0" y="587.0" text-anchor="middle" font-family="Arial" font-size="21">Events + receipt worker</text>
+<text x="30" y="730" font-family="Arial" font-size="18" fill="#334155">Wallets sign exact plan-bound deltas. Discovery never grants authority.</text>
+<text x="30" y="768" font-family="Arial" font-size="18" fill="#334155">The governed account calls the verifier; the verifier checks current policies and immutable bounds.</text>
+<text x="30" y="806" font-family="Arial" font-size="18" fill="#334155">Root owner/recovery governance remains a separate trust boundary.</text>
+</svg>

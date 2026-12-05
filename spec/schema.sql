@@ -1,0 +1,128 @@
+PRAGMA foreign_keys = ON;
+PRAGMA journal_mode = WAL;
+
+CREATE TABLE intents (
+  chain_id TEXT NOT NULL,
+  executor TEXT NOT NULL,
+  intent_id TEXT NOT NULL,
+  account TEXT NOT NULL,
+  hard_constraints_hash TEXT NOT NULL,
+  hard_constraints_json TEXT NOT NULL CHECK(json_valid(hard_constraints_json)),
+  status TEXT NOT NULL CHECK(status IN ('DRAFT','ACTIVE','SETTLED','CANCELLED','EXPIRED')),
+  registration_tx TEXT,
+  settlement_tx TEXT,
+  as_of_block TEXT,
+  as_of_block_hash TEXT,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  PRIMARY KEY(chain_id, executor, intent_id)
+);
+CREATE TABLE policy_snapshots (
+  snapshot_id TEXT PRIMARY KEY,
+  chain_id TEXT NOT NULL,
+  registry TEXT NOT NULL,
+  policy_root TEXT NOT NULL,
+  source_block TEXT NOT NULL,
+  source_block_hash TEXT NOT NULL,
+  policies_json TEXT NOT NULL CHECK(json_valid(policies_json)),
+  created_at TEXT NOT NULL
+);
+CREATE TABLE discovery_snapshots (
+  snapshot_id TEXT PRIMARY KEY,
+  mode TEXT NOT NULL CHECK(mode IN ('fixture','fork','live')),
+  chain_id TEXT NOT NULL,
+  source_block TEXT NOT NULL,
+  source_block_hash TEXT NOT NULL,
+  manifest_json TEXT NOT NULL CHECK(json_valid(manifest_json)),
+  ens_evidence_json TEXT NOT NULL CHECK(json_valid(ens_evidence_json)),
+  failures_json TEXT NOT NULL CHECK(json_valid(failures_json)),
+  complete INTEGER NOT NULL CHECK(complete IN (0,1)),
+  solver_version TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+CREATE TABLE plans (
+  plan_hash TEXT PRIMARY KEY,
+  chain_id TEXT NOT NULL,
+  executor TEXT NOT NULL,
+  intent_id TEXT NOT NULL,
+  policy_snapshot_id TEXT NOT NULL REFERENCES policy_snapshots(snapshot_id),
+  discovery_snapshot_id TEXT NOT NULL REFERENCES discovery_snapshots(snapshot_id),
+  envelope_json TEXT NOT NULL CHECK(json_valid(envelope_json)),
+  diagnosis_json TEXT NOT NULL CHECK(json_valid(diagnosis_json)),
+  status TEXT NOT NULL CHECK(status IN ('DISCOVERED','DIAGNOSED','AWAITING_CONSENT','READY','GOVERNANCE_PENDING','SUBMITTED','INCLUDED','CONFIRMED','HARD_REJECTED','STALE','EXPIRED','FAILED','ORPHANED')),
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  FOREIGN KEY(chain_id,executor,intent_id) REFERENCES intents(chain_id,executor,intent_id)
+);
+CREATE INDEX plans_by_intent ON plans(chain_id,executor,intent_id);
+CREATE TABLE consents (
+  delta_digest TEXT PRIMARY KEY,
+  chain_id TEXT NOT NULL,
+  executor TEXT NOT NULL,
+  plan_hash TEXT NOT NULL REFERENCES plans(plan_hash),
+  policy_id TEXT NOT NULL,
+  authority TEXT NOT NULL,
+  policy_version TEXT NOT NULL,
+  nonce TEXT NOT NULL,
+  delta_json TEXT NOT NULL CHECK(json_valid(delta_json)),
+  signature TEXT NOT NULL,
+  status TEXT NOT NULL CHECK(status IN ('STORED','STALE','BURNED','CONSUMED')),
+  created_at TEXT NOT NULL,
+  UNIQUE(chain_id,executor,policy_id,authority,nonce)
+);
+CREATE TABLE operations (
+  operation_id TEXT PRIMARY KEY,
+  session_id TEXT NOT NULL,
+  route TEXT NOT NULL,
+  idempotency_key TEXT NOT NULL,
+  request_digest TEXT NOT NULL,
+  plan_hash TEXT REFERENCES plans(plan_hash),
+  governed_operation_id TEXT,
+  tx_hash TEXT,
+  status TEXT NOT NULL CHECK(status IN ('PREPARED','GOVERNANCE_PENDING','SUBMITTED','INCLUDED','CONFIRMED','FAILED','ORPHANED')),
+  response_json TEXT NOT NULL CHECK(json_valid(response_json)),
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  expires_at TEXT NOT NULL,
+  UNIQUE(session_id,route,idempotency_key)
+);
+CREATE TABLE chain_events (
+  chain_id TEXT NOT NULL,
+  tx_hash TEXT NOT NULL,
+  log_index INTEGER NOT NULL CHECK(log_index >= 0),
+  block_number TEXT NOT NULL,
+  block_hash TEXT NOT NULL,
+  contract_address TEXT NOT NULL,
+  canonical INTEGER NOT NULL CHECK(canonical IN (0,1)),
+  event_name TEXT NOT NULL,
+  decoded_json TEXT NOT NULL CHECK(json_valid(decoded_json)),
+  PRIMARY KEY(chain_id,tx_hash,log_index)
+);
+CREATE INDEX events_by_block ON chain_events(chain_id,block_hash);
+CREATE TABLE audit_entries (
+  entry_id TEXT PRIMARY KEY,
+  request_id TEXT,
+  intent_id TEXT,
+  plan_hash TEXT,
+  category TEXT NOT NULL,
+  sanitized_json TEXT NOT NULL CHECK(json_valid(sanitized_json)),
+  created_at TEXT NOT NULL
+);
+CREATE TABLE auth_challenges (
+  challenge_id TEXT PRIMARY KEY,
+  address TEXT NOT NULL,
+  chain_id TEXT NOT NULL,
+  audience TEXT NOT NULL,
+  nonce_hash TEXT NOT NULL UNIQUE,
+  message TEXT NOT NULL,
+  expires_at TEXT NOT NULL,
+  consumed_at TEXT
+);
+CREATE TABLE sessions (
+  session_id_hash TEXT PRIMARY KEY,
+  address TEXT NOT NULL,
+  chain_id TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  expires_at TEXT NOT NULL,
+  revoked_at TEXT
+);

@@ -1,0 +1,441 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://consentfrontier.invalid/spec/plan.schema.json",
+  "title": "ConsentFrontier CF-1 Plan Envelope",
+  "$ref": "#/$defs/PlanEnvelope",
+  "$defs": {
+    "OutputFloor": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "token": {
+          "type": "string",
+          "pattern": "^0x[0-9a-f]{40}$"
+        },
+        "minAmount": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)$",
+          "maxLength": 78
+        }
+      },
+      "required": [
+        "token",
+        "minAmount"
+      ]
+    },
+    "HardConstraints": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "account": {
+          "type": "string",
+          "pattern": "^0x[0-9a-f]{40}$"
+        },
+        "recipient": {
+          "type": "string",
+          "pattern": "^0x[0-9a-f]{40}$"
+        },
+        "tokenIn": {
+          "type": "string",
+          "pattern": "^0x[0-9a-f]{40}$"
+        },
+        "absoluteMaxInput": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)$",
+          "maxLength": 78
+        },
+        "deadline": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)$",
+          "maxLength": 20,
+          "description": "Current monotonically increasing uint64 policy epoch."
+        },
+        "outputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/OutputFloor"
+          },
+          "minItems": 1,
+          "maxItems": 2
+        },
+        "fees": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "maxLength": 78
+          },
+          "minItems": 1,
+          "maxItems": 2
+        },
+        "pools": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{40}$"
+          },
+          "minItems": 1,
+          "maxItems": 4
+        }
+      },
+      "required": [
+        "account",
+        "recipient",
+        "tokenIn",
+        "absoluteMaxInput",
+        "deadline",
+        "outputs",
+        "fees",
+        "pools"
+      ]
+    },
+    "PolicyRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "policyId": {
+          "type": "string",
+          "pattern": "^0x[0-9a-f]{64}$"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)$",
+          "maxLength": 20,
+          "description": "Current monotonically increasing uint64 policy epoch."
+        }
+      },
+      "required": [
+        "policyId",
+        "version"
+      ]
+    },
+    "QuoteEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "pool": {
+          "type": "string",
+          "pattern": "^0x[0-9a-f]{40}$"
+        },
+        "amountIn": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)$",
+          "maxLength": 78
+        },
+        "quotedAmountOut": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)$",
+          "maxLength": 78
+        },
+        "blockNumber": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)$",
+          "maxLength": 20,
+          "description": "Current monotonically increasing uint64 policy epoch."
+        },
+        "blockHash": {
+          "type": "string",
+          "pattern": "^0x[0-9a-f]{64}$"
+        },
+        "validUntil": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)$",
+          "maxLength": 20,
+          "description": "Current monotonically increasing uint64 policy epoch."
+        }
+      },
+      "required": [
+        "pool",
+        "amountIn",
+        "quotedAmountOut",
+        "blockNumber",
+        "blockHash",
+        "validUntil"
+      ]
+    },
+    "SettlementPlan": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "intentId": {
+          "type": "string",
+          "pattern": "^0x[0-9a-f]{64}$"
+        },
+        "account": {
+          "type": "string",
+          "pattern": "^0x[0-9a-f]{40}$"
+        },
+        "recipient": {
+          "type": "string",
+          "pattern": "^0x[0-9a-f]{40}$"
+        },
+        "tokenIn": {
+          "type": "string",
+          "pattern": "^0x[0-9a-f]{40}$"
+        },
+        "tokenOut": {
+          "type": "string",
+          "pattern": "^0x[0-9a-f]{40}$"
+        },
+        "amountIn": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)$",
+          "maxLength": 78
+        },
+        "minAmountOut": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)$",
+          "maxLength": 78
+        },
+        "fee": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)$",
+          "maxLength": 78
+        },
+        "sqrtPriceLimitX96": {
+          "type": "string",
+          "const": "0"
+        },
+        "router": {
+          "type": "string",
+          "pattern": "^0x[0-9a-f]{40}$"
+        },
+        "pool": {
+          "type": "string",
+          "pattern": "^0x[0-9a-f]{40}$"
+        },
+        "callDataHash": {
+          "type": "string",
+          "pattern": "^0x[0-9a-f]{64}$"
+        },
+        "policyRoot": {
+          "type": "string",
+          "pattern": "^0x[0-9a-f]{64}$"
+        },
+        "hardConstraintsHash": {
+          "type": "string",
+          "pattern": "^0x[0-9a-f]{64}$"
+        },
+        "quoteHash": {
+          "type": "string",
+          "pattern": "^0x[0-9a-f]{64}$"
+        },
+        "quoteBlock": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)$",
+          "maxLength": 20,
+          "description": "Current monotonically increasing uint64 policy epoch."
+        },
+        "deadline": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)$",
+          "maxLength": 20,
+          "description": "Current monotonically increasing uint64 policy epoch."
+        },
+        "planNonce": {
+          "type": "string",
+          "pattern": "^0x[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "intentId",
+        "account",
+        "recipient",
+        "tokenIn",
+        "tokenOut",
+        "amountIn",
+        "minAmountOut",
+        "fee",
+        "sqrtPriceLimitX96",
+        "router",
+        "pool",
+        "callDataHash",
+        "policyRoot",
+        "hardConstraintsHash",
+        "quoteHash",
+        "quoteBlock",
+        "deadline",
+        "planNonce"
+      ]
+    },
+    "ConsentDelta": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "planHash": {
+          "type": "string",
+          "pattern": "^0x[0-9a-f]{64}$"
+        },
+        "policyId": {
+          "type": "string",
+          "pattern": "^0x[0-9a-f]{64}$"
+        },
+        "policyVersion": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)$",
+          "maxLength": 20,
+          "description": "Current monotonically increasing uint64 policy epoch."
+        },
+        "authority": {
+          "type": "string",
+          "pattern": "^0x[0-9a-f]{40}$"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "1",
+            "2",
+            "3"
+          ]
+        },
+        "asset": {
+          "type": "string",
+          "pattern": "^0x[0-9a-f]{40}$"
+        },
+        "oldValue": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)$",
+          "maxLength": 78
+        },
+        "newValue": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)$",
+          "maxLength": 78
+        },
+        "nonce": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)$",
+          "maxLength": 78
+        },
+        "validAfter": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)$",
+          "maxLength": 20,
+          "description": "Current monotonically increasing uint64 policy epoch."
+        },
+        "validUntil": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)$",
+          "maxLength": 20,
+          "description": "Current monotonically increasing uint64 policy epoch."
+        }
+      },
+      "required": [
+        "planHash",
+        "policyId",
+        "policyVersion",
+        "authority",
+        "kind",
+        "asset",
+        "oldValue",
+        "newValue",
+        "nonce",
+        "validAfter",
+        "validUntil"
+      ]
+    },
+    "Domain": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "const": "ConsentFrontier"
+        },
+        "version": {
+          "const": "1"
+        },
+        "chainId": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)$",
+          "maxLength": 78
+        },
+        "verifyingContract": {
+          "type": "string",
+          "pattern": "^0x[0-9a-f]{40}$"
+        }
+      },
+      "required": [
+        "name",
+        "version",
+        "chainId",
+        "verifyingContract"
+      ]
+    },
+    "SignedDelta": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "delta": {
+          "$ref": "#/$defs/ConsentDelta"
+        },
+        "signature": {
+          "type": "string",
+          "pattern": "^0x[0-9a-f]{130}$"
+        }
+      },
+      "required": [
+        "delta",
+        "signature"
+      ]
+    },
+    "PlanEnvelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": "CF-1"
+        },
+        "mode": {
+          "enum": [
+            "fixture",
+            "fork",
+            "live"
+          ]
+        },
+        "domain": {
+          "$ref": "#/$defs/Domain"
+        },
+        "planHash": {
+          "type": "string",
+          "pattern": "^0x[0-9a-f]{64}$"
+        },
+        "plan": {
+          "$ref": "#/$defs/SettlementPlan"
+        },
+        "hardConstraints": {
+          "$ref": "#/$defs/HardConstraints"
+        },
+        "policyRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PolicyRef"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "quote": {
+          "$ref": "#/$defs/QuoteEvidence"
+        },
+        "deltas": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SignedDelta"
+          },
+          "maxItems": 3
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "mode",
+        "domain",
+        "planHash",
+        "plan",
+        "hardConstraints",
+        "policyRefs",
+        "quote",
+        "deltas"
+      ]
+    }
+  },
+  "$comment": "Shape validation only. Semantic checks in docs/03 and docs/09 are mandatory; no zero hashes or placeholder deployments in live mode."
+}

@@ -1,0 +1,175 @@
+{
+  "schemaVersion": "CF-1",
+  "mode": "fixture",
+  "status": "synthetic test oracle only; not live quotes or executed tests",
+  "basePolicies": {
+    "treasuryMaxInput": "100",
+    "acceptedAssets": [
+      "OUT-A"
+    ],
+    "allowedFees": [
+      500
+    ]
+  },
+  "hardConstraints": {
+    "absoluteMaxInput": "110",
+    "outputAssets": [
+      "OUT-A",
+      "OUT-B"
+    ],
+    "feeUniverse": [
+      500,
+      3000
+    ]
+  },
+  "candidateCap": 12,
+  "atomCap": 8,
+  "plans": [
+    {
+      "id": "A",
+      "amountIn": "105",
+      "tokenIn": "TEST-IN",
+      "tokenOut": "OUT-A",
+      "fee": 500,
+      "estimatedGas": "120000",
+      "expectedHardFeasible": true,
+      "expectedRequiredAtoms": [
+        "TREASURY:MAX_INPUT"
+      ],
+      "expectedInclusionMinimalSets": [
+        [
+          "TREASURY:MAX_INPUT"
+        ]
+      ],
+      "expectedPareto": true,
+      "note": "nondominated trade-off"
+    },
+    {
+      "id": "B",
+      "amountIn": "99",
+      "tokenIn": "TEST-IN",
+      "tokenOut": "OUT-B",
+      "fee": 500,
+      "estimatedGas": "125000",
+      "expectedHardFeasible": true,
+      "expectedRequiredAtoms": [
+        "SUPPLIER:ACCEPT_ASSET"
+      ],
+      "expectedInclusionMinimalSets": [
+        [
+          "SUPPLIER:ACCEPT_ASSET"
+        ]
+      ],
+      "expectedPareto": true,
+      "note": "nondominated trade-off"
+    },
+    {
+      "id": "C",
+      "amountIn": "98",
+      "tokenIn": "TEST-IN",
+      "tokenOut": "OUT-A",
+      "fee": 3000,
+      "estimatedGas": "140000",
+      "expectedHardFeasible": true,
+      "expectedRequiredAtoms": [
+        "SECURITY:ALLOW_FEE"
+      ],
+      "expectedInclusionMinimalSets": [
+        [
+          "SECURITY:ALLOW_FEE"
+        ]
+      ],
+      "expectedPareto": true,
+      "note": "nondominated trade-off"
+    },
+    {
+      "id": "D",
+      "amountIn": "97",
+      "tokenIn": "TEST-IN",
+      "tokenOut": "OUT-B",
+      "fee": 3000,
+      "estimatedGas": "130000",
+      "expectedHardFeasible": true,
+      "expectedRequiredAtoms": [
+        "SUPPLIER:ACCEPT_ASSET",
+        "SECURITY:ALLOW_FEE"
+      ],
+      "expectedInclusionMinimalSets": [
+        [
+          "SUPPLIER:ACCEPT_ASSET",
+          "SECURITY:ALLOW_FEE"
+        ]
+      ],
+      "expectedPareto": true,
+      "note": "nondominated trade-off"
+    },
+    {
+      "id": "E",
+      "amountIn": "106",
+      "tokenIn": "TEST-IN",
+      "tokenOut": "OUT-A",
+      "fee": 3000,
+      "estimatedGas": "160000",
+      "expectedHardFeasible": true,
+      "expectedRequiredAtoms": [
+        "TREASURY:MAX_INPUT",
+        "SECURITY:ALLOW_FEE"
+      ],
+      "expectedInclusionMinimalSets": [
+        [
+          "TREASURY:MAX_INPUT",
+          "SECURITY:ALLOW_FEE"
+        ]
+      ],
+      "expectedPareto": false,
+      "note": "dominated by A, B, C and D"
+    },
+    {
+      "id": "F",
+      "amountIn": "111",
+      "tokenIn": "TEST-IN",
+      "tokenOut": "OUT-A",
+      "fee": 500,
+      "estimatedGas": "110000",
+      "expectedHardFeasible": false,
+      "expectedRequiredAtoms": [],
+      "expectedInclusionMinimalSets": [],
+      "expectedPareto": false,
+      "note": "hard cap failure"
+    }
+  ],
+  "extraCases": [
+    {
+      "id": "ALREADY_AUTHORIZED",
+      "amountIn": "99",
+      "tokenOut": "OUT-A",
+      "fee": 500,
+      "expectedInclusionMinimalSets": [
+        []
+      ]
+    },
+    {
+      "id": "MISSING_GAS",
+      "amountIn": "98",
+      "tokenOut": "OUT-A",
+      "fee": 3000,
+      "estimatedGas": null,
+      "expectedParetoStatus": "UNKNOWN"
+    },
+    {
+      "id": "TIED_VECTOR",
+      "copyPlan": "B",
+      "newPlanNonceRequired": true,
+      "expected": "both retained; planHash breaks display tie only"
+    },
+    {
+      "id": "OVERSIZE",
+      "candidateCount": 13,
+      "expected": "OUT_OF_BOUNDS"
+    },
+    {
+      "id": "MIXED_PLAN",
+      "expected": "signatures from different planHash values rejected even if their abstract policy labels match"
+    }
+  ]
+}

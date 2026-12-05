@@ -1,0 +1,2084 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "ConsentFrontier V1 proposed API",
+    "version": "1.0.0",
+    "description": "Specification only. No API server exists. Cookie sessions require the challenge flow specified in docs/08; signing authority is always verified on-chain."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3000/api/v1",
+      "description": "Proposed local development server"
+    }
+  ],
+  "paths": {
+    "/intents": {
+      "post": {
+        "summary": "Prepare immutable intent registration calldata",
+        "operationId": "post__intents",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success; does not imply financial settlement unless confirmed on-chain",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegisterResult"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "Opaque request correlation ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Stable error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "Opaque request correlation ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateIntent"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/intents/{intentId}": {
+      "get": {
+        "summary": "Read authoritative intent projection",
+        "operationId": "get__intents_intentId",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success; does not imply financial settlement unless confirmed on-chain",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntentView"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "Opaque request correlation ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Stable error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "Opaque request correlation ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "intentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^0x[0-9a-f]{64}$"
+            }
+          },
+          {
+            "name": "chainId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]*)$",
+              "maxLength": 78
+            }
+          },
+          {
+            "name": "executor",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^0x[0-9a-f]{40}$"
+            }
+          }
+        ]
+      }
+    },
+    "/intents/{intentId}/discover": {
+      "post": {
+        "summary": "Freeze bounded live quote discovery",
+        "operationId": "post__intents_intentId_discover",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success; does not imply financial settlement unless confirmed on-chain",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiscoveryResult"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "Opaque request correlation ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Stable error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "Opaque request correlation ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "intentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^0x[0-9a-f]{64}$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DiscoverRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/plans/{planHash}": {
+      "get": {
+        "summary": "Read exact plan envelope",
+        "operationId": "get__plans_planHash",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success; does not imply financial settlement unless confirmed on-chain",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanView"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "Opaque request correlation ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Stable error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "Opaque request correlation ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "planHash",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^0x[0-9a-f]{64}$"
+            }
+          }
+        ],
+        "description": "Public projection MUST redact signatures (deltas=[]); participant session required for signed exports."
+      }
+    },
+    "/plans/{planHash}/consents": {
+      "post": {
+        "summary": "Verify and store one exact-plan signature",
+        "operationId": "post__plans_planHash_consents",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success; does not imply financial settlement unless confirmed on-chain",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsentReceipt"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "Opaque request correlation ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Stable error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "Opaque request correlation ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "planHash",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^0x[0-9a-f]{64}$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignedDelta"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/plans/{planHash}/preflight": {
+      "post": {
+        "summary": "Check current live requirements",
+        "operationId": "post__plans_planHash_preflight",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success; does not imply financial settlement unless confirmed on-chain",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Preflight"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "Opaque request correlation ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Stable error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "Opaque request correlation ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "planHash",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^0x[0-9a-f]{64}$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/plans/{planHash}/settle": {
+      "post": {
+        "summary": "Prepare or submit exact governed account operation",
+        "operationId": "post__plans_planHash_settle",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Success; does not imply financial settlement unless confirmed on-chain",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Operation"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "Opaque request correlation ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Stable error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "Opaque request correlation ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "planHash",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^0x[0-9a-f]{64}$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SettlementRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/operations/{operationId}": {
+      "get": {
+        "summary": "Read account/transaction lifecycle",
+        "operationId": "get__operations_operationId",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success; does not imply financial settlement unless confirmed on-chain",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Operation"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "Opaque request correlation ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Stable error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "Opaque request correlation ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "operationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          }
+        ]
+      }
+    },
+    "/intents/{intentId}/cancel": {
+      "post": {
+        "summary": "Prepare governed cancellation",
+        "operationId": "post__intents_intentId_cancel",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Success; does not imply financial settlement unless confirmed on-chain",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Operation"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "Opaque request correlation ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Stable error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "Opaque request correlation ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "intentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^0x[0-9a-f]{64}$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/health": {
+      "get": {
+        "summary": "Read environment and dependency health",
+        "operationId": "get__health",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success; does not imply financial settlement unless confirmed on-chain",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "Opaque request correlation ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Stable error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "Opaque request correlation ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/challenge": {
+      "post": {
+        "summary": "EOA session authentication; no settlement authority",
+        "operationId": "post__auth_challenge",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuthChallengeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success; session route sets HttpOnly Secure cf_session cookie",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthChallenge"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "Opaque request correlation ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "Opaque request correlation ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/session": {
+      "post": {
+        "summary": "EOA session authentication; no settlement authority",
+        "operationId": "post__auth_session",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuthSessionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success; session route sets HttpOnly Secure cf_session cookie",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthSession"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "Opaque request correlation ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "Opaque request correlation ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Revoke cookie session; requires origin and CSRF checks",
+        "operationId": "delete_auth_session",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Session revoked",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Opaque request correlation ID",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "sessionCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "cf_session"
+      }
+    },
+    "schemas": {
+      "OutputFloor": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "token": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{40}$"
+          },
+          "minAmount": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "maxLength": 78
+          }
+        },
+        "required": [
+          "token",
+          "minAmount"
+        ]
+      },
+      "HardConstraints": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "account": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{40}$"
+          },
+          "recipient": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{40}$"
+          },
+          "tokenIn": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{40}$"
+          },
+          "absoluteMaxInput": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "maxLength": 78
+          },
+          "deadline": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "maxLength": 20,
+            "description": "Current monotonically increasing uint64 policy epoch."
+          },
+          "outputs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OutputFloor"
+            },
+            "minItems": 1,
+            "maxItems": 2
+          },
+          "fees": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]*)$",
+              "maxLength": 78
+            },
+            "minItems": 1,
+            "maxItems": 2
+          },
+          "pools": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^0x[0-9a-f]{40}$"
+            },
+            "minItems": 1,
+            "maxItems": 4
+          }
+        },
+        "required": [
+          "account",
+          "recipient",
+          "tokenIn",
+          "absoluteMaxInput",
+          "deadline",
+          "outputs",
+          "fees",
+          "pools"
+        ]
+      },
+      "PolicyRef": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "policyId": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{64}$"
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "maxLength": 20,
+            "description": "Current monotonically increasing uint64 policy epoch."
+          }
+        },
+        "required": [
+          "policyId",
+          "version"
+        ]
+      },
+      "QuoteEvidence": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "pool": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{40}$"
+          },
+          "amountIn": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "maxLength": 78
+          },
+          "quotedAmountOut": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "maxLength": 78
+          },
+          "blockNumber": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "maxLength": 20,
+            "description": "Current monotonically increasing uint64 policy epoch."
+          },
+          "blockHash": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{64}$"
+          },
+          "validUntil": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "maxLength": 20,
+            "description": "Current monotonically increasing uint64 policy epoch."
+          }
+        },
+        "required": [
+          "pool",
+          "amountIn",
+          "quotedAmountOut",
+          "blockNumber",
+          "blockHash",
+          "validUntil"
+        ]
+      },
+      "SettlementPlan": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "intentId": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{64}$"
+          },
+          "account": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{40}$"
+          },
+          "recipient": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{40}$"
+          },
+          "tokenIn": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{40}$"
+          },
+          "tokenOut": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{40}$"
+          },
+          "amountIn": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "maxLength": 78
+          },
+          "minAmountOut": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "maxLength": 78
+          },
+          "fee": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "maxLength": 78
+          },
+          "sqrtPriceLimitX96": {
+            "type": "string",
+            "const": "0"
+          },
+          "router": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{40}$"
+          },
+          "pool": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{40}$"
+          },
+          "callDataHash": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{64}$"
+          },
+          "policyRoot": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{64}$"
+          },
+          "hardConstraintsHash": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{64}$"
+          },
+          "quoteHash": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{64}$"
+          },
+          "quoteBlock": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "maxLength": 20,
+            "description": "Current monotonically increasing uint64 policy epoch."
+          },
+          "deadline": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "maxLength": 20,
+            "description": "Current monotonically increasing uint64 policy epoch."
+          },
+          "planNonce": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{64}$"
+          }
+        },
+        "required": [
+          "intentId",
+          "account",
+          "recipient",
+          "tokenIn",
+          "tokenOut",
+          "amountIn",
+          "minAmountOut",
+          "fee",
+          "sqrtPriceLimitX96",
+          "router",
+          "pool",
+          "callDataHash",
+          "policyRoot",
+          "hardConstraintsHash",
+          "quoteHash",
+          "quoteBlock",
+          "deadline",
+          "planNonce"
+        ]
+      },
+      "ConsentDelta": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "planHash": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{64}$"
+          },
+          "policyId": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{64}$"
+          },
+          "policyVersion": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "maxLength": 20,
+            "description": "Current monotonically increasing uint64 policy epoch."
+          },
+          "authority": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{40}$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "1",
+              "2",
+              "3"
+            ]
+          },
+          "asset": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{40}$"
+          },
+          "oldValue": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "maxLength": 78
+          },
+          "newValue": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "maxLength": 78
+          },
+          "nonce": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "maxLength": 78
+          },
+          "validAfter": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "maxLength": 20,
+            "description": "Current monotonically increasing uint64 policy epoch."
+          },
+          "validUntil": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "maxLength": 20,
+            "description": "Current monotonically increasing uint64 policy epoch."
+          }
+        },
+        "required": [
+          "planHash",
+          "policyId",
+          "policyVersion",
+          "authority",
+          "kind",
+          "asset",
+          "oldValue",
+          "newValue",
+          "nonce",
+          "validAfter",
+          "validUntil"
+        ]
+      },
+      "Domain": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "const": "ConsentFrontier"
+          },
+          "version": {
+            "const": "1"
+          },
+          "chainId": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "maxLength": 78
+          },
+          "verifyingContract": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{40}$"
+          }
+        },
+        "required": [
+          "name",
+          "version",
+          "chainId",
+          "verifyingContract"
+        ]
+      },
+      "SignedDelta": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "delta": {
+            "$ref": "#/components/schemas/ConsentDelta"
+          },
+          "signature": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{130}$"
+          }
+        },
+        "required": [
+          "delta",
+          "signature"
+        ]
+      },
+      "PlanEnvelope": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "schemaVersion": {
+            "const": "CF-1"
+          },
+          "mode": {
+            "enum": [
+              "fixture",
+              "fork",
+              "live"
+            ]
+          },
+          "domain": {
+            "$ref": "#/components/schemas/Domain"
+          },
+          "planHash": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{64}$"
+          },
+          "plan": {
+            "$ref": "#/components/schemas/SettlementPlan"
+          },
+          "hardConstraints": {
+            "$ref": "#/components/schemas/HardConstraints"
+          },
+          "policyRefs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PolicyRef"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "quote": {
+            "$ref": "#/components/schemas/QuoteEvidence"
+          },
+          "deltas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SignedDelta"
+            },
+            "maxItems": 3
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "mode",
+          "domain",
+          "planHash",
+          "plan",
+          "hardConstraints",
+          "policyRefs",
+          "quote",
+          "deltas"
+        ]
+      },
+      "Error": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "error": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "retryable": {
+                "type": "boolean"
+              },
+              "requestId": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "message",
+              "retryable",
+              "requestId"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "CreateIntent": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "account": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{40}$"
+          },
+          "hardConstraints": {
+            "$ref": "#/components/schemas/HardConstraints"
+          }
+        },
+        "required": [
+          "account",
+          "hardConstraints"
+        ]
+      },
+      "RegisterResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "requestId": {
+            "type": "string"
+          },
+          "mode": {
+            "enum": [
+              "fixture",
+              "fork",
+              "live"
+            ]
+          },
+          "status": {
+            "const": "DRAFT"
+          },
+          "to": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{40}$"
+          },
+          "data": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]+$"
+          },
+          "value": {
+            "const": "0"
+          }
+        },
+        "required": [
+          "requestId",
+          "mode",
+          "status",
+          "to",
+          "data",
+          "value"
+        ]
+      },
+      "IntentView": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "requestId": {
+            "type": "string"
+          },
+          "mode": {
+            "enum": [
+              "fixture",
+              "fork",
+              "live"
+            ]
+          },
+          "intentId": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{64}$"
+          },
+          "chainId": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "maxLength": 78
+          },
+          "executor": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{40}$"
+          },
+          "status": {
+            "enum": [
+              "DRAFT",
+              "ACTIVE",
+              "SETTLED",
+              "CANCELLED",
+              "EXPIRED"
+            ]
+          },
+          "hardConstraints": {
+            "$ref": "#/components/schemas/HardConstraints"
+          },
+          "asOfBlock": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "maxLength": 20,
+            "description": "Current monotonically increasing uint64 policy epoch."
+          },
+          "asOfBlockHash": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{64}$"
+          }
+        },
+        "required": [
+          "requestId",
+          "mode",
+          "intentId",
+          "chainId",
+          "executor",
+          "status",
+          "hardConstraints",
+          "asOfBlock",
+          "asOfBlockHash"
+        ]
+      },
+      "DiscoverRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "buyerEnsName": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "supplierEnsName": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "maxCandidates": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12,
+            "default": 12
+          },
+          "maxAtoms": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8,
+            "default": 8
+          }
+        },
+        "required": [
+          "buyerEnsName",
+          "supplierEnsName",
+          "maxCandidates",
+          "maxAtoms"
+        ]
+      },
+      "DiscoveryResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "requestId": {
+            "type": "string"
+          },
+          "mode": {
+            "enum": [
+              "fixture",
+              "fork",
+              "live"
+            ]
+          },
+          "snapshotId": {
+            "type": "string"
+          },
+          "complete": {
+            "type": "boolean"
+          },
+          "plans": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlanView"
+            },
+            "maxItems": 12
+          },
+          "failures": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "candidateId": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "candidateId",
+                "code"
+              ]
+            }
+          },
+          "candidateManifest": {
+            "type": "array",
+            "maxItems": 12,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "candidateId": {
+                  "type": "string"
+                },
+                "tokenOut": {
+                  "type": "string",
+                  "pattern": "^0x[0-9a-f]{40}$"
+                },
+                "fee": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]*)$",
+                  "maxLength": 78
+                },
+                "quoteStatus": {
+                  "enum": [
+                    "QUOTED",
+                    "FAILED"
+                  ]
+                }
+              },
+              "required": [
+                "candidateId",
+                "tokenOut",
+                "fee",
+                "quoteStatus"
+              ]
+            }
+          }
+        },
+        "required": [
+          "requestId",
+          "mode",
+          "snapshotId",
+          "complete",
+          "plans",
+          "failures",
+          "candidateManifest"
+        ]
+      },
+      "ConsentReceipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "requestId": {
+            "type": "string"
+          },
+          "deltaDigest": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{64}$"
+          },
+          "planHash": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{64}$"
+          },
+          "status": {
+            "const": "STORED"
+          },
+          "mode": {
+            "enum": [
+              "fixture",
+              "fork",
+              "live"
+            ]
+          }
+        },
+        "required": [
+          "requestId",
+          "deltaDigest",
+          "planHash",
+          "status",
+          "mode"
+        ]
+      },
+      "Preflight": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "requestId": {
+            "type": "string"
+          },
+          "mode": {
+            "enum": [
+              "fixture",
+              "fork",
+              "live"
+            ]
+          },
+          "planHash": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{64}$"
+          },
+          "ready": {
+            "type": "boolean"
+          },
+          "requirements": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RequiredAtom"
+            },
+            "maxItems": 3
+          },
+          "checkedBlock": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "maxLength": 20,
+            "description": "Current monotonically increasing uint64 policy epoch."
+          },
+          "checkedBlockHash": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{64}$"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "requestId",
+          "mode",
+          "planHash",
+          "ready",
+          "requirements",
+          "checkedBlock",
+          "checkedBlockHash",
+          "errors"
+        ]
+      },
+      "SettlementRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "governedOperationPayload": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]*$"
+          }
+        },
+        "required": []
+      },
+      "Operation": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "requestId": {
+            "type": "string"
+          },
+          "operationId": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "PREPARED",
+              "GOVERNANCE_PENDING",
+              "SUBMITTED",
+              "INCLUDED",
+              "CONFIRMED",
+              "FAILED",
+              "ORPHANED"
+            ]
+          },
+          "txHash": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^0x[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "account": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{40}$"
+          },
+          "target": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{40}$"
+          },
+          "calldata": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]+$"
+          },
+          "governedOperationId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "mode": {
+            "enum": [
+              "fixture",
+              "fork",
+              "live"
+            ]
+          }
+        },
+        "required": [
+          "requestId",
+          "operationId",
+          "status",
+          "txHash",
+          "account",
+          "target",
+          "calldata",
+          "governedOperationId",
+          "mode"
+        ]
+      },
+      "Health": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "enum": [
+              "ok",
+              "degraded"
+            ]
+          },
+          "mode": {
+            "enum": [
+              "fixture",
+              "fork",
+              "live"
+            ]
+          },
+          "chainId": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "maxLength": 78
+          },
+          "rpcFresh": {
+            "type": "boolean"
+          },
+          "versionManifestDigest": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{64}$"
+          }
+        },
+        "required": [
+          "status",
+          "mode",
+          "chainId",
+          "rpcFresh",
+          "versionManifestDigest",
+          "mode"
+        ]
+      },
+      "RequiredAtom": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "policyId": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{64}$"
+          },
+          "policyVersion": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "maxLength": 20,
+            "description": "Current monotonically increasing uint64 policy epoch."
+          },
+          "authority": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{40}$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "1",
+              "2",
+              "3"
+            ]
+          },
+          "asset": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{40}$"
+          },
+          "oldValue": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "maxLength": 78
+          },
+          "newValue": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "maxLength": 78
+          }
+        },
+        "required": [
+          "policyId",
+          "policyVersion",
+          "authority",
+          "kind",
+          "asset",
+          "oldValue",
+          "newValue"
+        ]
+      },
+      "AuthChallengeRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "address": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{40}$"
+          },
+          "chainId": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "maxLength": 78
+          }
+        },
+        "required": [
+          "address",
+          "chainId"
+        ]
+      },
+      "AuthChallenge": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "challengeId": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "mode": {
+            "enum": [
+              "fixture",
+              "fork",
+              "live"
+            ]
+          }
+        },
+        "required": [
+          "challengeId",
+          "message",
+          "expiresAt",
+          "mode"
+        ]
+      },
+      "AuthSessionRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "challengeId": {
+            "type": "string"
+          },
+          "signature": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{130}$"
+          }
+        },
+        "required": [
+          "challengeId",
+          "signature"
+        ]
+      },
+      "AuthSession": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "address": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{40}$"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "mode": {
+            "enum": [
+              "fixture",
+              "fork",
+              "live"
+            ]
+          }
+        },
+        "required": [
+          "address",
+          "expiresAt",
+          "mode"
+        ]
+      },
+      "PolicySnapshot": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "policyId": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{64}$"
+          },
+          "domain": {
+            "enum": [
+              "TREASURY",
+              "SUPPLIER",
+              "SECURITY"
+            ]
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "maxLength": 78
+          },
+          "signer": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{40}$"
+          },
+          "paused": {
+            "type": "boolean"
+          },
+          "maxInput": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]*)$",
+                "maxLength": 78
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "supplierTerms": {
+            "type": "array",
+            "maxItems": 2,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "token": {
+                  "type": "string",
+                  "pattern": "^0x[0-9a-f]{40}$"
+                },
+                "accepted": {
+                  "type": "boolean"
+                },
+                "invoiceMinimum": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]*)$",
+                  "maxLength": 78
+                }
+              },
+              "required": [
+                "token",
+                "accepted",
+                "invoiceMinimum"
+              ]
+            }
+          },
+          "allowedFees": {
+            "type": "array",
+            "maxItems": 2,
+            "items": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]*)$",
+              "maxLength": 78
+            }
+          }
+        },
+        "required": [
+          "policyId",
+          "domain",
+          "version",
+          "signer",
+          "paused",
+          "maxInput",
+          "supplierTerms",
+          "allowedFees"
+        ]
+      },
+      "PlanView": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "requestId": {
+            "type": "string"
+          },
+          "mode": {
+            "enum": [
+              "fixture",
+              "fork",
+              "live"
+            ]
+          },
+          "envelope": {
+            "$ref": "#/components/schemas/PlanEnvelope"
+          },
+          "policySnapshot": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "$ref": "#/components/schemas/PolicySnapshot"
+            }
+          },
+          "requirements": {
+            "type": "array",
+            "maxItems": 3,
+            "items": {
+              "$ref": "#/components/schemas/RequiredAtom"
+            }
+          },
+          "hardFeasible": {
+            "type": "boolean"
+          },
+          "hardRejections": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "inclusionMinimalSets": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "maxItems": 3,
+              "items": {
+                "$ref": "#/components/schemas/RequiredAtom"
+              }
+            }
+          },
+          "paretoStatus": {
+            "enum": [
+              "NONDOMINATED",
+              "DOMINATED",
+              "UNKNOWN",
+              "INELIGIBLE"
+            ]
+          },
+          "estimatedGas": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]*)$",
+                "maxLength": 78
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "enum": [
+              "DISCOVERED",
+              "DIAGNOSED",
+              "AWAITING_CONSENT",
+              "READY",
+              "GOVERNANCE_PENDING",
+              "SUBMITTED",
+              "INCLUDED",
+              "CONFIRMED",
+              "HARD_REJECTED",
+              "STALE",
+              "EXPIRED",
+              "FAILED",
+              "ORPHANED"
+            ]
+          }
+        },
+        "required": [
+          "requestId",
+          "mode",
+          "envelope",
+          "policySnapshot",
+          "requirements",
+          "hardFeasible",
+          "hardRejections",
+          "inclusionMinimalSets",
+          "paretoStatus",
+          "estimatedGas",
+          "status"
+        ]
+      }
+    }
+  }
+}
