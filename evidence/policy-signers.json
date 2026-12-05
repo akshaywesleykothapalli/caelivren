@@ -1,0 +1,37 @@
+{
+  "checkedAt": "2026-12-05T09:27:53.012Z",
+  "chainId": 11155111,
+  "blockNumber": "12275136",
+  "signers": {
+    "treasury": {
+      "address": "0x5456b67FB48489665A82Dc6eC18ae7d94F552eD3",
+      "checksumValid": true,
+      "hasCode": false,
+      "nonce": 0,
+      "testEth": "0",
+      "clashesWith": [],
+      "status": "PASS"
+    },
+    "supplier": {
+      "address": "0x5988851532b4f80751A94E39C7B48814e7bC25B2",
+      "checksumValid": true,
+      "hasCode": false,
+      "nonce": 0,
+      "testEth": "0",
+      "clashesWith": [],
+      "status": "PASS"
+    },
+    "security": {
+      "address": "0x38Db7522Ab25f11f1529D781602fA5D26fbC38Ed",
+      "checksumValid": true,
+      "hasCode": false,
+      "nonce": 0,
+      "testEth": "0",
+      "clashesWith": [],
+      "status": "PASS"
+    }
+  },
+  "distinct": true,
+  "status": "PASS",
+  "scope": "Public reads only. Signers must stay code-free until enroll; they sign typed data and never send transactions."
+}

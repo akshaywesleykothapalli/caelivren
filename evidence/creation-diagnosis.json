@@ -1,0 +1,60 @@
+{
+  "mode": "local-sepolia-fork (diagnostic only, not public evidence)",
+  "sourceChainId": 11155111,
+  "sourceBlock": "12275041",
+  "checkedAt": "2026-12-05T09:08:08.785Z",
+  "factory": "0xd0B7fb73518a6F02A06213c909EcB9F410C48Da8",
+  "catalogSendGas": "100000000",
+  "roles": {
+    "owner": "0x6A1eF9a9BEd3416FcECB75e0F7E6C210B2Ab493f",
+    "broadcaster": "0x6E99Df9334aeA3988403Ee53abB2327741652dE6",
+    "recovery": "0x1Aa33f84062d115c710bF9423fe82EbC43328752"
+  },
+  "checks": [
+    {
+      "name": "eth_call gas 16777216",
+      "status": "OK",
+      "returned": "0x000000000000000000000000e1c27c41c521d28ba6bd2eb10fa6e7f9592845af"
+    },
+    {
+      "name": "eth_call gas 50000000",
+      "status": "OK",
+      "returned": "0x000000000000000000000000e1c27c41c521d28ba6bd2eb10fa6e7f9592845af"
+    },
+    {
+      "name": "eth_call gas 100000000",
+      "status": "OK",
+      "returned": "0x000000000000000000000000e1c27c41c521d28ba6bd2eb10fa6e7f9592845af"
+    },
+    {
+      "name": "estimateGas (fork, uncapped)",
+      "status": "OK",
+      "gas": "16665542"
+    },
+    {
+      "name": "Impersonated creation on fork with real roles",
+      "status": "PASS",
+      "gasUsed": "16152497",
+      "effectiveGasPrice": "541837",
+      "costWei": "8752020516989",
+      "predictedAccount": "0xe1c27c41C521d28ba6bD2EB10Fa6e7f9592845AF"
+    },
+    {
+      "name": "Fork account role reads",
+      "status": "INFO",
+      "reads": {
+        "owner": "0x6A1eF9a9BEd3416FcECB75e0F7E6C210B2Ab493f",
+        "getBroadcasters": "0x6E99Df9334aeA3988403Ee53abB2327741652dE6",
+        "getRecovery": "0x1Aa33f84062d115c710bF9423fe82EbC43328752",
+        "getTimeLockPeriodSec": "86400"
+      }
+    }
+  ],
+  "forkChainId": 11155111,
+  "publicFees": {
+    "maxFeePerGas": "650204",
+    "maxPriorityFeePerGas": "2",
+    "reserveWeiAtCatalogGas": "65020400000000"
+  },
+  "status": "DONE"
+}

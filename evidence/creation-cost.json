@@ -1,0 +1,14 @@
+{
+  "checkedAt": "2026-12-05T08:47:06.169Z",
+  "chainId": 11155111,
+  "owner": "0x6A1eF9a9BEd3416FcECB75e0F7E6C210B2Ab493f",
+  "factory": "0xd0B7fb73518a6F02A06213c909EcB9F410C48Da8",
+  "blockNumber": "12274949",
+  "blockGasLimit": "199999809",
+  "catalogGas": "100000000",
+  "balanceWei": "50000000000000000",
+  "maxFeePerGas": "632584",
+  "scope": "Read-only gas estimate with placeholder broadcaster/recovery. Actual user-selected roles must be estimated again. No wallet or transaction submission.",
+  "status": "FAILED",
+  "error": "Execution reverted for an unknown reason."
+}

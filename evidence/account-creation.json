@@ -1,0 +1,120 @@
+{
+  "checkedAt": "2026-12-05T09:20:44.389Z",
+  "chainId": 11155111,
+  "transactionHash": "0x471e94d908437b2dbe7e7a743ca5e58facb3c4f68a02d08e5b177a889d0f8ac6",
+  "blockNumber": "12275093",
+  "factory": "0xd0B7fb73518a6F02A06213c909EcB9F410C48Da8",
+  "account": "0xd23036Ce512D177D03268aea8d35e1202B98494b",
+  "explorer": "https://sepolia.etherscan.io/tx/0x471e94d908437b2dbe7e7a743ca5e58facb3c4f68a02d08e5b177a889d0f8ac6",
+  "shape": {
+    "type": "eip7702",
+    "to": "0xdb9b1e94b5b69df7e401ddbede43491141047db3",
+    "selector": "0xcef6d209",
+    "authorizationList": [
+      {
+        "address": "0x63c0c19a282a1b52b07dd5a65b58948a07dae32b",
+        "chainId": 11155111,
+        "nonce": 1
+      }
+    ]
+  },
+  "checks": [
+    {
+      "name": "Chain is Ethereum Sepolia",
+      "status": "PASS",
+      "detail": {
+        "rpc": 11155111,
+        "tx": 11155111
+      }
+    },
+    {
+      "name": "Sender is Caelivren Test owner",
+      "status": "PASS",
+      "detail": "0x6a1ef9a9bed3416fcecb75e0f7e6c210b2ab493f"
+    },
+    {
+      "name": "Zero value",
+      "status": "PASS",
+      "detail": "0"
+    },
+    {
+      "name": "Wallet wrapper contains exact cloneBlox call to official BasicFactory",
+      "status": "PASS",
+      "detail": {
+        "to": "0xdb9b1e94b5b69df7e401ddbede43491141047db3",
+        "expectedCall": "0x361d9982"
+      }
+    },
+    {
+      "name": "Factory event: implementation, owner",
+      "status": "PASS",
+      "detail": [
+        "0xb7b3a25de89674c4352f4173e16281e527eb1b72b544a2056c925b7bf65b805b",
+        "0x000000000000000000000000cd82b509a099b69e612ebc8c20bbe9f900b17402",
+        "0x000000000000000000000000d23036ce512d177d03268aea8d35e1202b98494b",
+        "0x0000000000000000000000006a1ef9a9bed3416fcecb75e0f7e6c210b2ab493f"
+      ]
+    },
+    {
+      "name": "Receipt status success",
+      "status": "PASS",
+      "detail": {
+        "status": "success",
+        "blockNumber": "12275093",
+        "gasUsed": "76960858",
+        "gasLimit": "78203464",
+        "effectiveGasPrice": "1437523",
+        "feeEth": "0.000110633003474734"
+      }
+    },
+    {
+      "name": "Clone address decoded from receipt",
+      "status": "PASS",
+      "detail": "0xd23036Ce512D177D03268aea8d35e1202B98494b"
+    },
+    {
+      "name": "Account has code",
+      "status": "PASS",
+      "detail": "45 bytes"
+    },
+    {
+      "name": "SDK assertOwnedAccount(owner)",
+      "status": "PASS",
+      "detail": "0x6A1eF9a9BEd3416FcECB75e0F7E6C210B2Ab493f"
+    },
+    {
+      "name": "owner() equals Caelivren Test",
+      "status": "PASS",
+      "detail": "0x6A1eF9a9BEd3416FcECB75e0F7E6C210B2Ab493f"
+    },
+    {
+      "name": "getBroadcasters() equals [broadcaster]",
+      "status": "PASS",
+      "detail": [
+        "0x6E99Df9334aeA3988403Ee53abB2327741652dE6"
+      ]
+    },
+    {
+      "name": "getRecovery() equals recovery",
+      "status": "PASS",
+      "detail": "0x1Aa33f84062d115c710bF9423fe82EbC43328752"
+    },
+    {
+      "name": "getTimeLockPeriodSec() equals 86400",
+      "status": "PASS",
+      "detail": "86400"
+    },
+    {
+      "name": "Owner after creation",
+      "status": "INFO",
+      "detail": {
+        "nonce": 2,
+        "testEth": "0.049889366996525266",
+        "code": "0xef010063c0c19a282a1b52b07dd5a65b58948a07dae32b",
+        "eip7702Delegate": "0x63c0c19a282a1b52b07dd5a65b58948a07dae32b"
+      }
+    }
+  ],
+  "status": "PASS",
+  "scope": "Public Sepolia reads of a user-signed transaction. Creation alone does not configure settlement permissions or pass the Bloxchain sponsor gate."
+}

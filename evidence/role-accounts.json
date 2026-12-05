@@ -1,0 +1,34 @@
+{
+  "checkedAt": "2026-12-05T09:35:50.677Z",
+  "chainId": 11155111,
+  "blockNumber": "12275171",
+  "roles": {
+    "owner": {
+      "address": "0x6A1eF9a9BEd3416FcECB75e0F7E6C210B2Ab493f",
+      "checksumMatchesInput": true,
+      "testEth": "0.049889366996525266",
+      "nonce": 2,
+      "pendingNonce": 2,
+      "hasCode": true
+    },
+    "broadcaster": {
+      "address": "0x6E99Df9334aeA3988403Ee53abB2327741652dE6",
+      "checksumMatchesInput": true,
+      "testEth": "0",
+      "nonce": 0,
+      "pendingNonce": 0,
+      "hasCode": false
+    },
+    "recovery": {
+      "address": "0x1Aa33f84062d115c710bF9423fe82EbC43328752",
+      "checksumMatchesInput": true,
+      "testEth": "0",
+      "nonce": 0,
+      "pendingNonce": 0,
+      "hasCode": false
+    }
+  },
+  "estimateError": "Execution reverted for an unknown reason.",
+  "callError": "Execution reverted for an unknown reason.",
+  "scope": "Public reads and eth_call/estimateGas only. No wallet request or transaction sent."
+}
