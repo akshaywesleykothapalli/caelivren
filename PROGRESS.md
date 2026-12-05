@@ -41,3 +41,27 @@ The existing real-funds address is now explicitly blocked in all account-creatio
 ## User-provided test account
 
 The user supplied `0x6A1eF9a9BEd3416FcECB75e0F7E6C210B2Ab493f` for Caelivren Test. Public read at Sepolia block 12274910 found 0 test ETH, nonce 0 and no deployed code. No key or signing access was requested. The supplied screenshot still showed Base selected; Ethereum Sepolia selection and free faucet funding are pending. Evidence: evidence/test-account-balance.json. Recheck the balance after funding; the observation is a dated snapshot.
+
+## Faucet funding verified
+
+The user created Caelivren Test and requested free funding from Google Cloud's Ethereum Sepolia faucet. A public read at block 12274927 confirms 0.05 Sepolia test ETH at `0x6A1eF9a9BEd3416FcECB75e0F7E6C210B2Ab493f`. The account has nonce 0 and no deployed code. No project deployment or outgoing transaction has occurred. MetaMask's screenshot still displays Ethereum mainnet; select Sepolia and reconnect the test account to Caelivren before creating the governed account. Two separate test-only broadcaster/recovery addresses are still required.
+
+## P0 baseline recovery (Claude Code)
+
+Read-only recovery on 5 December 2026 at HEAD 39033d5. Typecheck, 16 Vitest, 26 Foundry (all AGENTS.md invariants), 16 parity and 12 API smoke checks pass; live preflight reads pass with all sponsor gates PENDING. Owner, broadcaster `0x6E99Df9334aeA3988403Ee53abB2327741652dE6` and recovery `0x1Aa33f84062d115c710bF9423fe82EbC43328752` all have nonce 0; no creation transaction exists. Public `cloneBlox` simulation with these roles reverts without a reason; cause not yet established. Evidence: evidence/P0-baseline.md, evidence/role-accounts.json. No wallet request or transaction was sent.
+
+## P1 creation preflight (Claude Code)
+
+Official BasicFactory/BasicAccount addresses and the Sepolia 100M gas overlay match the upstream catalog fetched 5 December 2026. On a local fork of Sepolia block 12275039, `cloneBlox` with the real owner/broadcaster/recovery succeeded (gasUsed 16,152,497, ~0.0000088 test ETH) and role reads matched. The P0 revert is from the public RPC simulation, not the contract. The app's prepared request is byte-identical to the simulated call. No public transaction yet; awaiting owner wallet approval. Evidence: evidence/P1-creation-preflight.md, evidence/creation-diagnosis.json.
+
+## Public governed account created
+
+On 5 December 2026 the user signed creation from Caelivren Test. Tx `0x471e94d908437b2dbe7e7a743ca5e58facb3c4f68a02d08e5b177a889d0f8ac6` (Sepolia block 12275093) created BasicAccount `0xd23036Ce512D177D03268aea8d35e1202B98494b`, an EIP-1167 clone of the official template. Owner, broadcaster, recovery and 86400 s timelock reads match. MetaMask wrapped the call in an EIP-7702 smart-account transaction and delegated the owner EOA; signature verification is raw ecrecover and unaffected. The receipt route now accepts wallet-wrapped creation by official factory log. Permissions, allowed/rejected operations and settlement remain unconfigured; the Bloxchain gate is still PENDING. Evidence: evidence/account-creation.json, evidence/P1-creation-preflight.md.
+
+## Policy signers chosen
+
+The user created three MetaMask accounts as PolicyRegistry consent authorities: Treasury `0x5456b67FB48489665A82Dc6eC18ae7d94F552eD3`, Supplier `0x5988851532b4f80751A94E39C7B48814e7bC25B2`, Security `0x38Db7522Ab25f11f1529D781602fA5D26fbC38Ed`. Public reads at Sepolia block 12275136 show no code and nonce 0 for each; all are distinct from the account and its roles. They must stay code-free until enrolment: they sign typed data only. Evidence: evidence/policy-signers.json. Setup plan: evidence/P1-setup-plan.md.
+
+## Governed setup panel
+
+Added panel 03 "Configure governed permissions" on Integration checks (`src/components/GovernedSetup.tsx`, shared logic `src/setup/governed.ts`, config route `app/api/setup/config/route.ts`). Each step is a wallet request reviewed by the user: owner deploys PolicyRegistry and ConsentExecutor, funds the broadcaster with 0.01 test ETH, and signs guard/role/enroll meta-transactions; the broadcaster submits. Three intended refusals are included (mutated parameters, wrong submitter, replay). The whole sequence passed a local-fork rehearsal with throwaway accounts (evidence/governed-setup-rehearsal.json); no public setup transaction has been sent yet. Typecheck, 16 Vitest and 12 API smoke checks pass; production build not rerun.

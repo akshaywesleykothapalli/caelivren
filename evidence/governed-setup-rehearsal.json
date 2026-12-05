@@ -1,0 +1,79 @@
+{
+  "mode": "local-sepolia-fork rehearsal (disposable accounts; not public evidence)",
+  "sourceBlock": "12275223",
+  "checkedAt": "2026-12-05T09:46:58.600Z",
+  "steps": [
+    {
+      "name": "1 deploy PolicyRegistry",
+      "address": "0x91fd80e45b0077266a982b1e78298778c7bb2fa2",
+      "forkGas": "1160283"
+    },
+    {
+      "name": "2 deploy ConsentExecutor",
+      "address": "0x90cd0f0802b9f93b0d2acc0c7ed665d344390fcf",
+      "forkGas": "3693066"
+    },
+    {
+      "name": "3 fund broadcaster",
+      "note": "skipped on fork: dev accounts pre-funded"
+    },
+    {
+      "name": "4 guard batch (owner signs, broadcaster submits)",
+      "forkGas": "4080507",
+      "whitelist": [
+        {
+          "label": "PolicyRegistry.enroll",
+          "targets": [
+            "0x91fD80E45b0077266A982B1e78298778c7bb2FA2"
+          ],
+          "ok": true
+        },
+        {
+          "label": "ConsentExecutor.registerIntent",
+          "targets": [
+            "0x90cd0f0802B9f93b0d2ACc0C7eD665D344390FCF"
+          ],
+          "ok": true
+        },
+        {
+          "label": "WETH.approve",
+          "targets": [
+            "0xfFf9976782d46CC05630D1f6eBAb18b2324d6B14"
+          ],
+          "ok": true
+        },
+        {
+          "label": "ConsentExecutor.settle",
+          "targets": [
+            "0x90cd0f0802B9f93b0d2ACc0C7eD665D344390FCF"
+          ],
+          "ok": true
+        }
+      ]
+    },
+    {
+      "name": "5 role batch",
+      "forkGas": "3514458"
+    },
+    {
+      "name": "6a REJECTED: mutated enroll params with original owner signature",
+      "receipt": "reverted",
+      "forkGas": "101044"
+    },
+    {
+      "name": "6b REJECTED: owner (no broadcaster role) submits valid signed enroll",
+      "receipt": "reverted",
+      "forkGas": "68302"
+    },
+    {
+      "name": "6c ALLOWED: broadcaster submits owner-signed enroll",
+      "forkGas": "907970"
+    },
+    {
+      "name": "6d REJECTED: replay of consumed signed enroll",
+      "receipt": "reverted",
+      "forkGas": "78590"
+    }
+  ],
+  "status": "PASS"
+}

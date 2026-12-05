@@ -1,0 +1,993 @@
+{
+  "chainId": 11155111,
+  "account": "0xd23036Ce512D177D03268aea8d35e1202B98494b",
+  "steps": {
+    "registry": {
+      "transactionHash": "0xb04161bb8d78647e41ac9fcfdefcfa0253f0c9a6c6a4980343fc3199de9e87a0",
+      "blockNumber": "12275184",
+      "address": "0x045e4db6b4251a36aabbe08d3e9172d54121aaf8",
+      "gasUsed": "8125443",
+      "feeEth": "0.00001140121534545",
+      "txType": "eip1559",
+      "explorer": "https://sepolia.etherscan.io/tx/0xb04161bb8d78647e41ac9fcfdefcfa0253f0c9a6c6a4980343fc3199de9e87a0",
+      "checks": [
+        {
+          "name": "Sepolia",
+          "ok": true,
+          "detail": 11155111
+        },
+        {
+          "name": "Sent by owner",
+          "ok": true,
+          "detail": "0x6a1ef9a9bed3416fcecb75e0f7e6c210b2ab493f"
+        },
+        {
+          "name": "Contract creation (no recipient), zero value",
+          "ok": true,
+          "detail": {
+            "to": null,
+            "value": "0"
+          }
+        },
+        {
+          "name": "Receipt success with contract address",
+          "ok": true,
+          "detail": {
+            "status": "success",
+            "contractAddress": "0x045e4db6b4251a36aabbe08d3e9172d54121aaf8"
+          }
+        },
+        {
+          "name": "Runtime code equals compiled artifact",
+          "ok": true,
+          "detail": {
+            "codeHash": "0xc7602135c5ab7e8863fe41aa4864f0fb856931abe496621bf91d4e282d680ec0",
+            "bytes": 5120
+          }
+        }
+      ],
+      "status": "PASS",
+      "checkedAt": "2026-12-05T09:39:20.728Z"
+    },
+    "executor": {
+      "transactionHash": "0xf6ebb68378fb5014b9fffc208f5804e39413e733f07a3a3cb80b76c7c621386f",
+      "blockNumber": "12275191",
+      "address": "0x40c7d1cce7f76d5b168c90fe1b519edaf78c7af6",
+      "gasUsed": "26030188",
+      "feeEth": "0.000038653345459284",
+      "txType": "eip1559",
+      "explorer": "https://sepolia.etherscan.io/tx/0xf6ebb68378fb5014b9fffc208f5804e39413e733f07a3a3cb80b76c7c621386f",
+      "checks": [
+        {
+          "name": "Sepolia",
+          "ok": true,
+          "detail": 11155111
+        },
+        {
+          "name": "Sent by owner",
+          "ok": true,
+          "detail": "0x6a1ef9a9bed3416fcecb75e0f7e6c210b2ab493f"
+        },
+        {
+          "name": "Contract creation (no recipient), zero value",
+          "ok": true,
+          "detail": {
+            "to": null,
+            "value": "0"
+          }
+        },
+        {
+          "name": "Receipt success with contract address",
+          "ok": true,
+          "detail": {
+            "status": "success",
+            "contractAddress": "0x40c7d1cce7f76d5b168c90fe1b519edaf78c7af6"
+          }
+        },
+        {
+          "name": "Runtime code equals compiled artifact (immutables masked)",
+          "ok": true,
+          "detail": {
+            "codeHash": "0xb1de23b348d9297cda3c86987a6eb4c4dd65dcfb7038e0f4c9e8821fb17f93a7",
+            "bytes": 16609
+          }
+        },
+        {
+          "name": "Immutable wiring: recorded registry, Uniswap factory, router",
+          "ok": true,
+          "detail": {
+            "registry": "0x045E4Db6b4251A36AaBbe08D3E9172d54121AaF8",
+            "factory": "0x0227628f3F023bb0B980b67D528571c95c6DaC1c",
+            "router": "0x3bFA4769FB09eefC5a80d6E87c3B9C650f7Ae48E"
+          }
+        }
+      ],
+      "status": "PASS",
+      "checkedAt": "2026-12-05T09:40:22.734Z"
+    },
+    "fund": {
+      "transactionHash": "0xb2a5b6552bb7729d444dfa875120b5f1af54f33ce9f5c32bbaf62efd55ccd770",
+      "blockNumber": "12275195",
+      "gasUsed": "204600",
+      "feeEth": "0.0000002960478114",
+      "txType": "eip1559",
+      "explorer": "https://sepolia.etherscan.io/tx/0xb2a5b6552bb7729d444dfa875120b5f1af54f33ce9f5c32bbaf62efd55ccd770",
+      "checks": [
+        {
+          "name": "Sepolia",
+          "ok": true,
+          "detail": 11155111
+        },
+        {
+          "name": "Sent by owner",
+          "ok": true,
+          "detail": "0x6a1ef9a9bed3416fcecb75e0f7e6c210b2ab493f"
+        },
+        {
+          "name": "Receipt success",
+          "ok": true,
+          "detail": "success"
+        },
+        {
+          "name": "Broadcaster balance rose by exactly 0.01 ETH in this block",
+          "ok": true,
+          "detail": {
+            "before": "0",
+            "after": "0.01"
+          }
+        },
+        {
+          "name": "Direct transfer to broadcaster or wallet-wrapped",
+          "ok": true,
+          "detail": {
+            "to": "0x6e99df9334aea3988403ee53abb2327741652de6",
+            "value": "0.01",
+            "type": "eip1559"
+          }
+        }
+      ],
+      "status": "PASS",
+      "checkedAt": "2026-12-05T09:41:18.895Z"
+    },
+    "guardAttempt1": {
+      "transactionHash": "0x379c0810aff7e370cf630049d9c676ce294b59671ef713218a3313411d370cd2",
+      "blockNumber": "12275217",
+      "status": "FAILED_INNER",
+      "detail": "Outer receipt success; Bloxchain txId 1 recorded FAILED with empty revert data. Outer gas limit 19,098,541 (MetaMask estimate) < inner cap 40M: inner call ran out of gas. No whitelist change (all four selectors 0 targets after). Signature consumed. Wallet sent it as EIP-7702 via 0xdb9b1e94\u20267db3; broadcaster now delegated to 0x63c0c19a\u2026e32b. Fix: OUTER_GAS_LIMIT 70M for governed submissions.",
+      "explorer": "https://sepolia.etherscan.io/tx/0x379c0810aff7e370cf630049d9c676ce294b59671ef713218a3313411d370cd2"
+    },
+    "guardAttempt2": {
+      "transactionHash": "0x619444ce1ef39318e467746e1400dae3ba0e3d26f01a68278daaec2727e33265",
+      "blockNumber": "12275235",
+      "gasLimit": "18848930",
+      "gasUsed": "13070240",
+      "feeEth": "0.00002000698233472",
+      "txType": "eip1559",
+      "explorer": "https://sepolia.etherscan.io/tx/0x619444ce1ef39318e467746e1400dae3ba0e3d26f01a68278daaec2727e33265",
+      "checks": [
+        {
+          "name": "Sent by broadcaster",
+          "ok": true,
+          "detail": "0x6e99df9334aea3988403ee53abb2327741652de6"
+        },
+        {
+          "name": "Outer success and Bloxchain inner success",
+          "ok": false,
+          "detail": "Transaction mined successfully but the work inside it did not: tx 2 on 0xd23036ce512d177d03268aea8d35e1202b98494b recorded FAILED: revert data 0x (0x619444ce1ef39318e467746e1400dae3ba0e3d26f01a68278da"
+        },
+        {
+          "name": "Whitelist PolicyRegistry.enroll = exactly one expected target",
+          "ok": false,
+          "detail": []
+        },
+        {
+          "name": "Whitelist ConsentExecutor.registerIntent = exactly one expected target",
+          "ok": false,
+          "detail": []
+        },
+        {
+          "name": "Whitelist WETH.approve = exactly one expected target",
+          "ok": false,
+          "detail": []
+        },
+        {
+          "name": "Whitelist ConsentExecutor.settle = exactly one expected target",
+          "ok": false,
+          "detail": []
+        }
+      ],
+      "status": "FAILED_INNER",
+      "checkedAt": "2026-12-05T09:50:22.892Z",
+      "detail": "Bloxchain txId 2 FAILED, empty revert data. Outer gas limit 18,848,930 again (wallet estimate, 70M not applied). EngineBlox executeTransaction forwards call{gas: params.gasLimit}, capped by 63/64 of remaining gas, so the inner call ran out of gas. No whitelist change."
+    },
+    "guard": {
+      "transactionHash": "0xf55c19fe6411f80a55ccfdf2adca42e3ac927fed09a6d6dd659fdc10cd66c4d2",
+      "blockNumber": "12275247",
+      "gasLimit": "70000000",
+      "gasUsed": "18494073",
+      "feeEth": "0.000028134755843805",
+      "txType": "eip1559",
+      "explorer": "https://sepolia.etherscan.io/tx/0xf55c19fe6411f80a55ccfdf2adca42e3ac927fed09a6d6dd659fdc10cd66c4d2",
+      "checks": [
+        {
+          "name": "Sent by broadcaster",
+          "ok": true,
+          "detail": "0x6e99df9334aea3988403ee53abb2327741652de6"
+        },
+        {
+          "name": "Outer success and Bloxchain inner success",
+          "ok": true,
+          "detail": "success"
+        },
+        {
+          "name": "Whitelist PolicyRegistry.enroll = exactly one expected target",
+          "ok": true,
+          "detail": [
+            "0x045E4Db6b4251A36AaBbe08D3E9172d54121AaF8"
+          ]
+        },
+        {
+          "name": "Whitelist ConsentExecutor.registerIntent = exactly one expected target",
+          "ok": true,
+          "detail": [
+            "0x40C7D1Cce7F76D5B168c90fe1B519EdaF78c7Af6"
+          ]
+        },
+        {
+          "name": "Whitelist WETH.approve = exactly one expected target",
+          "ok": true,
+          "detail": [
+            "0xfFf9976782d46CC05630D1f6eBAb18b2324d6B14"
+          ]
+        },
+        {
+          "name": "Whitelist ConsentExecutor.settle = exactly one expected target",
+          "ok": true,
+          "detail": [
+            "0x40C7D1Cce7F76D5B168c90fe1B519EdaF78c7Af6"
+          ]
+        }
+      ],
+      "status": "PASS",
+      "checkedAt": "2026-12-05T09:53:16.127Z"
+    },
+    "roleAttempt1": {
+      "transactionHash": "0xefd507f2a03a5d8957e31d30713f183abb2f47c4b28a9ff95d92302a4a630127",
+      "blockNumber": "12275259",
+      "gasLimit": "16096553",
+      "gasUsed": "12224709",
+      "feeEth": "0.000018527084376696",
+      "txType": "eip1559",
+      "explorer": "https://sepolia.etherscan.io/tx/0xefd507f2a03a5d8957e31d30713f183abb2f47c4b28a9ff95d92302a4a630127",
+      "checks": [
+        {
+          "name": "Sent by broadcaster",
+          "ok": true,
+          "detail": "0x6e99df9334aea3988403ee53abb2327741652de6"
+        },
+        {
+          "name": "Outer success and Bloxchain inner success",
+          "ok": false,
+          "detail": "Transaction mined successfully but the work inside it did not: tx 4 on 0xd23036ce512d177d03268aea8d35e1202b98494b recorded FAILED: revert data 0x (0xefd507f2a03a5d8957e31d30713f183abb2f47c4b28a9ff95d9"
+        },
+        {
+          "name": "Whitelist PolicyRegistry.enroll = exactly one expected target",
+          "ok": true,
+          "detail": [
+            "0x045E4Db6b4251A36AaBbe08D3E9172d54121AaF8"
+          ]
+        },
+        {
+          "name": "Whitelist ConsentExecutor.registerIntent = exactly one expected target",
+          "ok": true,
+          "detail": [
+            "0x40C7D1Cce7F76D5B168c90fe1B519EdaF78c7Af6"
+          ]
+        },
+        {
+          "name": "Whitelist WETH.approve = exactly one expected target",
+          "ok": true,
+          "detail": [
+            "0xfFf9976782d46CC05630D1f6eBAb18b2324d6B14"
+          ]
+        },
+        {
+          "name": "Whitelist ConsentExecutor.settle = exactly one expected target",
+          "ok": true,
+          "detail": [
+            "0x40C7D1Cce7F76D5B168c90fe1B519EdaF78c7Af6"
+          ]
+        },
+        {
+          "name": "PolicyRegistry.enroll: OWNER sign-only bitmap",
+          "ok": false,
+          "detail": []
+        },
+        {
+          "name": "PolicyRegistry.enroll: BROADCASTER execute-only bitmap",
+          "ok": false,
+          "detail": []
+        },
+        {
+          "name": "ConsentExecutor.registerIntent: OWNER sign-only bitmap",
+          "ok": false,
+          "detail": []
+        },
+        {
+          "name": "ConsentExecutor.registerIntent: BROADCASTER execute-only bitmap",
+          "ok": false,
+          "detail": []
+        },
+        {
+          "name": "WETH.approve: OWNER sign-only bitmap",
+          "ok": false,
+          "detail": []
+        },
+        {
+          "name": "WETH.approve: BROADCASTER execute-only bitmap",
+          "ok": false,
+          "detail": []
+        },
+        {
+          "name": "ConsentExecutor.settle: OWNER sign-only bitmap",
+          "ok": false,
+          "detail": []
+        },
+        {
+          "name": "ConsentExecutor.settle: BROADCASTER execute-only bitmap",
+          "ok": false,
+          "detail": []
+        }
+      ],
+      "status": "FAILED_INNER",
+      "checkedAt": "2026-12-05T09:55:45.749Z",
+      "detail": "Outer gas limit 16,096,553 (wallet estimate; 70M not set). Inner call out of gas; no role permissions granted. Signature consumed."
+    },
+    "roleAttempt2": {
+      "transactionHash": "0x9ec3f6dac1cb81f3c4b370b4835a81a9d61806da3b73ae08e63955166bf3b55d",
+      "blockNumber": "12275266",
+      "gasLimit": "16096553",
+      "gasUsed": "12224709",
+      "feeEth": "0.000018539908096437",
+      "txType": "eip1559",
+      "explorer": "https://sepolia.etherscan.io/tx/0x9ec3f6dac1cb81f3c4b370b4835a81a9d61806da3b73ae08e63955166bf3b55d",
+      "checks": [
+        {
+          "name": "Sent by broadcaster",
+          "ok": true,
+          "detail": "0x6e99df9334aea3988403ee53abb2327741652de6"
+        },
+        {
+          "name": "Outer success and Bloxchain inner success",
+          "ok": false,
+          "detail": "Transaction mined successfully but the work inside it did not: tx 5 on 0xd23036ce512d177d03268aea8d35e1202b98494b recorded FAILED: revert data 0x (0x9ec3f6dac1cb81f3c4b370b4835a81a9d61806da3b73ae08e63"
+        },
+        {
+          "name": "Whitelist PolicyRegistry.enroll = exactly one expected target",
+          "ok": true,
+          "detail": [
+            "0x045E4Db6b4251A36AaBbe08D3E9172d54121AaF8"
+          ]
+        },
+        {
+          "name": "Whitelist ConsentExecutor.registerIntent = exactly one expected target",
+          "ok": true,
+          "detail": [
+            "0x40C7D1Cce7F76D5B168c90fe1B519EdaF78c7Af6"
+          ]
+        },
+        {
+          "name": "Whitelist WETH.approve = exactly one expected target",
+          "ok": true,
+          "detail": [
+            "0xfFf9976782d46CC05630D1f6eBAb18b2324d6B14"
+          ]
+        },
+        {
+          "name": "Whitelist ConsentExecutor.settle = exactly one expected target",
+          "ok": true,
+          "detail": [
+            "0x40C7D1Cce7F76D5B168c90fe1B519EdaF78c7Af6"
+          ]
+        },
+        {
+          "name": "PolicyRegistry.enroll: OWNER sign-only bitmap",
+          "ok": false,
+          "detail": []
+        },
+        {
+          "name": "PolicyRegistry.enroll: BROADCASTER execute-only bitmap",
+          "ok": false,
+          "detail": []
+        },
+        {
+          "name": "ConsentExecutor.registerIntent: OWNER sign-only bitmap",
+          "ok": false,
+          "detail": []
+        },
+        {
+          "name": "ConsentExecutor.registerIntent: BROADCASTER execute-only bitmap",
+          "ok": false,
+          "detail": []
+        },
+        {
+          "name": "WETH.approve: OWNER sign-only bitmap",
+          "ok": false,
+          "detail": []
+        },
+        {
+          "name": "WETH.approve: BROADCASTER execute-only bitmap",
+          "ok": false,
+          "detail": []
+        },
+        {
+          "name": "ConsentExecutor.settle: OWNER sign-only bitmap",
+          "ok": false,
+          "detail": []
+        },
+        {
+          "name": "ConsentExecutor.settle: BROADCASTER execute-only bitmap",
+          "ok": false,
+          "detail": []
+        }
+      ],
+      "status": "FAILED_INNER",
+      "checkedAt": "2026-12-05T09:57:10.499Z",
+      "detail": "Outer gas limit 16,096,553 again (wallet estimate; 70M not applied). Inner out of gas; no permissions granted. Signature consumed."
+    },
+    "roleAttempt3": {
+      "transactionHash": "0x67a50aa9c6d601fe3ace730a872b0cf32b9a2fe4219d5a5f8d34ad9630cd8c19",
+      "blockNumber": "12275276",
+      "gasLimit": "16096565",
+      "gasUsed": "12224721",
+      "feeEth": "0.000018443497696305",
+      "txType": "eip1559",
+      "explorer": "https://sepolia.etherscan.io/tx/0x67a50aa9c6d601fe3ace730a872b0cf32b9a2fe4219d5a5f8d34ad9630cd8c19",
+      "checks": [
+        {
+          "name": "Sent by broadcaster",
+          "ok": true,
+          "detail": "0x6e99df9334aea3988403ee53abb2327741652de6"
+        },
+        {
+          "name": "Outer success and Bloxchain inner success",
+          "ok": false,
+          "detail": "Transaction mined successfully but the work inside it did not: tx 6 on 0xd23036ce512d177d03268aea8d35e1202b98494b recorded FAILED: revert data 0x (0x67a50aa9c6d601fe3ace730a872b0cf32b9a2fe4219d5a5f8d3"
+        },
+        {
+          "name": "Whitelist PolicyRegistry.enroll = exactly one expected target",
+          "ok": true,
+          "detail": [
+            "0x045E4Db6b4251A36AaBbe08D3E9172d54121AaF8"
+          ]
+        },
+        {
+          "name": "Whitelist ConsentExecutor.registerIntent = exactly one expected target",
+          "ok": true,
+          "detail": [
+            "0x40C7D1Cce7F76D5B168c90fe1B519EdaF78c7Af6"
+          ]
+        },
+        {
+          "name": "Whitelist WETH.approve = exactly one expected target",
+          "ok": true,
+          "detail": [
+            "0xfFf9976782d46CC05630D1f6eBAb18b2324d6B14"
+          ]
+        },
+        {
+          "name": "Whitelist ConsentExecutor.settle = exactly one expected target",
+          "ok": true,
+          "detail": [
+            "0x40C7D1Cce7F76D5B168c90fe1B519EdaF78c7Af6"
+          ]
+        },
+        {
+          "name": "PolicyRegistry.enroll: OWNER sign-only bitmap",
+          "ok": false,
+          "detail": []
+        },
+        {
+          "name": "PolicyRegistry.enroll: BROADCASTER execute-only bitmap",
+          "ok": false,
+          "detail": []
+        },
+        {
+          "name": "ConsentExecutor.registerIntent: OWNER sign-only bitmap",
+          "ok": false,
+          "detail": []
+        },
+        {
+          "name": "ConsentExecutor.registerIntent: BROADCASTER execute-only bitmap",
+          "ok": false,
+          "detail": []
+        },
+        {
+          "name": "WETH.approve: OWNER sign-only bitmap",
+          "ok": false,
+          "detail": []
+        },
+        {
+          "name": "WETH.approve: BROADCASTER execute-only bitmap",
+          "ok": false,
+          "detail": []
+        },
+        {
+          "name": "ConsentExecutor.settle: OWNER sign-only bitmap",
+          "ok": false,
+          "detail": []
+        },
+        {
+          "name": "ConsentExecutor.settle: BROADCASTER execute-only bitmap",
+          "ok": false,
+          "detail": []
+        }
+      ],
+      "status": "FAILED_INNER",
+      "checkedAt": "2026-12-05T09:59:31.148Z",
+      "detail": "Outer gas limit 16,096,565 (wallet estimate) although the Advanced dialog showed 70000000 before Save; the edit was not applied to the sent transaction. Inner out of gas; no permissions granted."
+    },
+    "roleAttempt4": {
+      "transactionHash": "0xb2ade216f99db60de6da12e4dc9c86a17cfe667c6064fc9c5419529de71ce532",
+      "blockNumber": "12275289",
+      "gasLimit": "16096553",
+      "gasUsed": "12224709",
+      "feeEth": "0.000018861148999539",
+      "txType": "eip1559",
+      "explorer": "https://sepolia.etherscan.io/tx/0xb2ade216f99db60de6da12e4dc9c86a17cfe667c6064fc9c5419529de71ce532",
+      "checks": [
+        {
+          "name": "Sent by broadcaster",
+          "ok": true,
+          "detail": "0x6e99df9334aea3988403ee53abb2327741652de6"
+        },
+        {
+          "name": "Outer success and Bloxchain inner success",
+          "ok": false,
+          "detail": "Transaction mined successfully but the work inside it did not: tx 7 on 0xd23036ce512d177d03268aea8d35e1202b98494b recorded FAILED: revert data 0x (0xb2ade216f99db60de6da12e4dc9c86a17cfe667c6064fc9c541"
+        },
+        {
+          "name": "Whitelist PolicyRegistry.enroll = exactly one expected target",
+          "ok": true,
+          "detail": [
+            "0x045E4Db6b4251A36AaBbe08D3E9172d54121AaF8"
+          ]
+        },
+        {
+          "name": "Whitelist ConsentExecutor.registerIntent = exactly one expected target",
+          "ok": true,
+          "detail": [
+            "0x40C7D1Cce7F76D5B168c90fe1B519EdaF78c7Af6"
+          ]
+        },
+        {
+          "name": "Whitelist WETH.approve = exactly one expected target",
+          "ok": true,
+          "detail": [
+            "0xfFf9976782d46CC05630D1f6eBAb18b2324d6B14"
+          ]
+        },
+        {
+          "name": "Whitelist ConsentExecutor.settle = exactly one expected target",
+          "ok": true,
+          "detail": [
+            "0x40C7D1Cce7F76D5B168c90fe1B519EdaF78c7Af6"
+          ]
+        },
+        {
+          "name": "PolicyRegistry.enroll: OWNER sign-only bitmap",
+          "ok": false,
+          "detail": []
+        },
+        {
+          "name": "PolicyRegistry.enroll: BROADCASTER execute-only bitmap",
+          "ok": false,
+          "detail": []
+        },
+        {
+          "name": "ConsentExecutor.registerIntent: OWNER sign-only bitmap",
+          "ok": false,
+          "detail": []
+        },
+        {
+          "name": "ConsentExecutor.registerIntent: BROADCASTER execute-only bitmap",
+          "ok": false,
+          "detail": []
+        },
+        {
+          "name": "WETH.approve: OWNER sign-only bitmap",
+          "ok": false,
+          "detail": []
+        },
+        {
+          "name": "WETH.approve: BROADCASTER execute-only bitmap",
+          "ok": false,
+          "detail": []
+        },
+        {
+          "name": "ConsentExecutor.settle: OWNER sign-only bitmap",
+          "ok": false,
+          "detail": []
+        },
+        {
+          "name": "ConsentExecutor.settle: BROADCASTER execute-only bitmap",
+          "ok": false,
+          "detail": []
+        }
+      ],
+      "status": "FAILED_INNER",
+      "checkedAt": "2026-12-05T10:02:27.884Z",
+      "detail": "Bloxchain txId 7 FAILED. Outer gas limit 16,096,553 (wallet estimate) after the user re-checked 70000000 in the fee editor; the wallet did not apply the edit. No permissions granted."
+    },
+    "roleAttempt5": {
+      "transactionHash": "0x8b5b2bfd7e9b45a173348e700ec51b04d903261e4d23a30b2f5ad3861618d852",
+      "blockNumber": "12275322",
+      "gasLimit": "16148755",
+      "gasUsed": "12275950",
+      "feeEth": "0.0000188777349429",
+      "txType": "eip7702",
+      "explorer": "https://sepolia.etherscan.io/tx/0x8b5b2bfd7e9b45a173348e700ec51b04d903261e4d23a30b2f5ad3861618d852",
+      "checks": [
+        {
+          "name": "Sent by broadcaster",
+          "ok": true,
+          "detail": "0x6e99df9334aea3988403ee53abb2327741652de6"
+        },
+        {
+          "name": "Outer success and Bloxchain inner success",
+          "ok": false,
+          "detail": "Transaction mined successfully but the work inside it did not: tx 8 on 0xd23036ce512d177d03268aea8d35e1202b98494b recorded FAILED: revert data 0x (0x8b5b2bfd7e9b45a173348e700ec51b04d903261e4d23a30b2f5"
+        },
+        {
+          "name": "Whitelist PolicyRegistry.enroll = exactly one expected target",
+          "ok": true,
+          "detail": [
+            "0x045E4Db6b4251A36AaBbe08D3E9172d54121AaF8"
+          ]
+        },
+        {
+          "name": "Whitelist ConsentExecutor.registerIntent = exactly one expected target",
+          "ok": true,
+          "detail": [
+            "0x40C7D1Cce7F76D5B168c90fe1B519EdaF78c7Af6"
+          ]
+        },
+        {
+          "name": "Whitelist WETH.approve = exactly one expected target",
+          "ok": true,
+          "detail": [
+            "0xfFf9976782d46CC05630D1f6eBAb18b2324d6B14"
+          ]
+        },
+        {
+          "name": "Whitelist ConsentExecutor.settle = exactly one expected target",
+          "ok": true,
+          "detail": [
+            "0x40C7D1Cce7F76D5B168c90fe1B519EdaF78c7Af6"
+          ]
+        },
+        {
+          "name": "PolicyRegistry.enroll: OWNER sign-only bitmap",
+          "ok": false,
+          "detail": []
+        },
+        {
+          "name": "PolicyRegistry.enroll: BROADCASTER execute-only bitmap",
+          "ok": false,
+          "detail": []
+        },
+        {
+          "name": "ConsentExecutor.registerIntent: OWNER sign-only bitmap",
+          "ok": false,
+          "detail": []
+        },
+        {
+          "name": "ConsentExecutor.registerIntent: BROADCASTER execute-only bitmap",
+          "ok": false,
+          "detail": []
+        },
+        {
+          "name": "WETH.approve: OWNER sign-only bitmap",
+          "ok": false,
+          "detail": []
+        },
+        {
+          "name": "WETH.approve: BROADCASTER execute-only bitmap",
+          "ok": false,
+          "detail": []
+        },
+        {
+          "name": "ConsentExecutor.settle: OWNER sign-only bitmap",
+          "ok": false,
+          "detail": []
+        },
+        {
+          "name": "ConsentExecutor.settle: BROADCASTER execute-only bitmap",
+          "ok": false,
+          "detail": []
+        }
+      ],
+      "status": "FAILED_INNER",
+      "checkedAt": "2026-12-05T10:10:23.007Z",
+      "detail": "Bloxchain txId 8 FAILED. MetaMask 'Added protection (Optional)' was ticked: wallet re-delegated the broadcaster (EIP-7702 authorization to 0x63c0c19a\u2026e32b) and routed via DelegationManager 0xdb9b\u202647db3 with its own gas limit 16,148,755, ignoring the edited 70000000. No permissions granted."
+    },
+    "roleAttempt6": {
+      "transactionHash": "0x1af6ee22e22f77bb81132b0fa484a3707cf1b7e06333015ae7c6317e7e67ad81",
+      "blockNumber": "12275334",
+      "gasLimit": "16096565",
+      "gasUsed": "12224721",
+      "feeEth": "0.000018942791976108",
+      "txType": "eip1559",
+      "explorer": "https://sepolia.etherscan.io/tx/0x1af6ee22e22f77bb81132b0fa484a3707cf1b7e06333015ae7c6317e7e67ad81",
+      "checks": [
+        {
+          "name": "Sent by broadcaster",
+          "ok": true,
+          "detail": "0x6e99df9334aea3988403ee53abb2327741652de6"
+        },
+        {
+          "name": "Outer success and Bloxchain inner success",
+          "ok": false,
+          "detail": "Transaction mined successfully but the work inside it did not: tx 9 on 0xd23036ce512d177d03268aea8d35e1202b98494b recorded FAILED: revert data 0x (0x1af6ee22e22f77bb81132b0fa484a3707cf1b7e06333015ae7c"
+        },
+        {
+          "name": "Whitelist PolicyRegistry.enroll = exactly one expected target",
+          "ok": true,
+          "detail": [
+            "0x045E4Db6b4251A36AaBbe08D3E9172d54121AaF8"
+          ]
+        },
+        {
+          "name": "Whitelist ConsentExecutor.registerIntent = exactly one expected target",
+          "ok": true,
+          "detail": [
+            "0x40C7D1Cce7F76D5B168c90fe1B519EdaF78c7Af6"
+          ]
+        },
+        {
+          "name": "Whitelist WETH.approve = exactly one expected target",
+          "ok": true,
+          "detail": [
+            "0xfFf9976782d46CC05630D1f6eBAb18b2324d6B14"
+          ]
+        },
+        {
+          "name": "Whitelist ConsentExecutor.settle = exactly one expected target",
+          "ok": true,
+          "detail": [
+            "0x40C7D1Cce7F76D5B168c90fe1B519EdaF78c7Af6"
+          ]
+        },
+        {
+          "name": "PolicyRegistry.enroll: OWNER sign-only bitmap",
+          "ok": false,
+          "detail": []
+        },
+        {
+          "name": "PolicyRegistry.enroll: BROADCASTER execute-only bitmap",
+          "ok": false,
+          "detail": []
+        },
+        {
+          "name": "ConsentExecutor.registerIntent: OWNER sign-only bitmap",
+          "ok": false,
+          "detail": []
+        },
+        {
+          "name": "ConsentExecutor.registerIntent: BROADCASTER execute-only bitmap",
+          "ok": false,
+          "detail": []
+        },
+        {
+          "name": "WETH.approve: OWNER sign-only bitmap",
+          "ok": false,
+          "detail": []
+        },
+        {
+          "name": "WETH.approve: BROADCASTER execute-only bitmap",
+          "ok": false,
+          "detail": []
+        },
+        {
+          "name": "ConsentExecutor.settle: OWNER sign-only bitmap",
+          "ok": false,
+          "detail": []
+        },
+        {
+          "name": "ConsentExecutor.settle: BROADCASTER execute-only bitmap",
+          "ok": false,
+          "detail": []
+        }
+      ],
+      "status": "FAILED_INNER",
+      "checkedAt": "2026-12-05T10:12:38.872Z",
+      "detail": "Bloxchain txId 9 FAILED. Routed again via DelegationManager 0xdb9b\u202647db3 (selector 0xcef6d209) from the delegated broadcaster; wallet gas limit 16,096,565. No permissions granted. Broadcaster was also delegated when guard PASS went direct, so delegation alone does not decide routing."
+    },
+    "role": {
+      "transactionHash": "0xb18dc0b01e39718c22111ccb8e3d715ba595266c881294eecd3faee3a80b9a57",
+      "blockNumber": "12275339",
+      "gasLimit": "70000000",
+      "gasUsed": "15763562",
+      "feeEth": "0.000023723987410818",
+      "txType": "eip1559",
+      "explorer": "https://sepolia.etherscan.io/tx/0xb18dc0b01e39718c22111ccb8e3d715ba595266c881294eecd3faee3a80b9a57",
+      "checks": [
+        {
+          "name": "Sent by broadcaster",
+          "ok": true,
+          "detail": "0x6e99df9334aea3988403ee53abb2327741652de6"
+        },
+        {
+          "name": "Outer success and Bloxchain inner success",
+          "ok": true,
+          "detail": "success"
+        },
+        {
+          "name": "Whitelist PolicyRegistry.enroll = exactly one expected target",
+          "ok": true,
+          "detail": [
+            "0x045E4Db6b4251A36AaBbe08D3E9172d54121AaF8"
+          ]
+        },
+        {
+          "name": "Whitelist ConsentExecutor.registerIntent = exactly one expected target",
+          "ok": true,
+          "detail": [
+            "0x40C7D1Cce7F76D5B168c90fe1B519EdaF78c7Af6"
+          ]
+        },
+        {
+          "name": "Whitelist WETH.approve = exactly one expected target",
+          "ok": true,
+          "detail": [
+            "0xfFf9976782d46CC05630D1f6eBAb18b2324d6B14"
+          ]
+        },
+        {
+          "name": "Whitelist ConsentExecutor.settle = exactly one expected target",
+          "ok": true,
+          "detail": [
+            "0x40C7D1Cce7F76D5B168c90fe1B519EdaF78c7Af6"
+          ]
+        },
+        {
+          "name": "PolicyRegistry.enroll: OWNER sign-only bitmap",
+          "ok": true,
+          "detail": [
+            8
+          ]
+        },
+        {
+          "name": "PolicyRegistry.enroll: BROADCASTER execute-only bitmap",
+          "ok": true,
+          "detail": [
+            64
+          ]
+        },
+        {
+          "name": "ConsentExecutor.registerIntent: OWNER sign-only bitmap",
+          "ok": true,
+          "detail": [
+            8
+          ]
+        },
+        {
+          "name": "ConsentExecutor.registerIntent: BROADCASTER execute-only bitmap",
+          "ok": true,
+          "detail": [
+            64
+          ]
+        },
+        {
+          "name": "WETH.approve: OWNER sign-only bitmap",
+          "ok": true,
+          "detail": [
+            8
+          ]
+        },
+        {
+          "name": "WETH.approve: BROADCASTER execute-only bitmap",
+          "ok": true,
+          "detail": [
+            64
+          ]
+        },
+        {
+          "name": "ConsentExecutor.settle: OWNER sign-only bitmap",
+          "ok": true,
+          "detail": [
+            8
+          ]
+        },
+        {
+          "name": "ConsentExecutor.settle: BROADCASTER execute-only bitmap",
+          "ok": true,
+          "detail": [
+            64
+          ]
+        }
+      ],
+      "status": "PASS",
+      "checkedAt": "2026-12-05T10:14:03.324Z"
+    },
+    "enroll6a": {
+      "transactionHash": "0x6d7446e5c3d6fee34b75e43938c9e57abc7f229ee18cd2654ba2a8dab4658713",
+      "blockNumber": "12275348",
+      "from": "broadcaster",
+      "gasLimit": "30000000",
+      "gasUsed": "140184",
+      "feeEth": "0.00000021575649348",
+      "receipt": "reverted",
+      "revert": "InvalidSignature (selector 0x2adfdc30), decoded by replaying calldata at block 12275347",
+      "expected": "refuse: maxInput altered x10, original owner signature",
+      "status": "PASS",
+      "explorer": "https://sepolia.etherscan.io/tx/0x6d7446e5c3d6fee34b75e43938c9e57abc7f229ee18cd2654ba2a8dab4658713"
+    },
+    "enroll6b": {
+      "transactionHash": "0xfb2a44fec1f8e8d672bd756d38c82c9dca0ebe7d808700808513dd8b76d90aa9",
+      "blockNumber": "12275352",
+      "from": "owner",
+      "gasLimit": "30000000",
+      "gasUsed": "140184",
+      "feeEth": "0.00000021587494896",
+      "receipt": "reverted",
+      "revert": "NoPermission(0x6A1eF9a9BEd3416FcECB75e0F7E6C210B2Ab493f) (selector 0xf37a3442)",
+      "expected": "refuse: owner lacks EXECUTE_META_REQUEST_AND_APPROVE",
+      "status": "PASS",
+      "explorer": "https://sepolia.etherscan.io/tx/0xfb2a44fec1f8e8d672bd756d38c82c9dca0ebe7d808700808513dd8b76d90aa9"
+    },
+    "enroll6cAttempt1": {
+      "transactionHash": "0x200d55b31c1f9d2089a6729dc22adcc9cc4d9892a28286740dd7194187b95a24",
+      "blockNumber": "12275356",
+      "from": "broadcaster",
+      "to": "0xdb9b1e94b5b69df7e401ddbede43491141047db3 (MetaMask DelegationManager, selector 0xcef6d209)",
+      "gasLimit": "3879005",
+      "gasUsed": "3267986",
+      "feeEth": "0.000005201532400718",
+      "receipt": "success",
+      "status": "FAILED_INNER",
+      "detail": "Bloxchain txId 11 FAILED (revert data 0x). Wallet routed via DelegationManager with its own gas limit; enrolled(account) = false. Signature consumed.",
+      "explorer": "https://sepolia.etherscan.io/tx/0x200d55b31c1f9d2089a6729dc22adcc9cc4d9892a28286740dd7194187b95a24"
+    },
+    "enroll6c": {
+      "transactionHash": "0x6d11125a048a4d13d43d32e76481ab769c5f70bea0b16353c7c787abb5ac2a5b",
+      "blockNumber": "12275531",
+      "from": "broadcaster",
+      "to": "0xd23036ce512d177d03268aea8d35e1202b98494b (direct)",
+      "selector": "0xde0df793",
+      "receipt": "success",
+      "feeEth": "0.000005616922934328",
+      "checks": [
+        {
+          "name": "Outer success and Bloxchain inner success",
+          "ok": true
+        },
+        {
+          "name": "PolicyRegistry.enrolled(account) == true",
+          "ok": true
+        }
+      ],
+      "status": "PASS",
+      "explorer": "https://sepolia.etherscan.io/tx/0x6d11125a048a4d13d43d32e76481ab769c5f70bea0b16353c7c787abb5ac2a5b"
+    },
+    "enroll6d": {
+      "transactionHash": "0xcb62913ad2c8d4dcfa0252223bace65c39a93e88a9148c6973fb1a66c42197ee",
+      "blockNumber": "12275545",
+      "from": "broadcaster",
+      "to": "0xd23036ce512d177d03268aea8d35e1202b98494b (direct)",
+      "gasLimit": "30000000",
+      "gasUsed": "140184",
+      "feeEth": "0.000000208781358192",
+      "receipt": "reverted",
+      "calldataIdenticalTo": "0x6d11125a048a4d13d43d32e76481ab769c5f70bea0b16353c7c787abb5ac2a5b",
+      "revert": "InvalidNonce(provided 11, expected 12), decoded by replaying calldata at block 12275544",
+      "expected": "refuse: consumed signature replayed",
+      "status": "PASS",
+      "explorer": "https://sepolia.etherscan.io/tx/0xcb62913ad2c8d4dcfa0252223bace65c39a93e88a9148c6973fb1a66c42197ee"
+    }
+  },
+  "summary": {
+    "status": "PASS",
+    "detail": "Steps 1-6 verified on Sepolia: registry, executor, funding, guard whitelist, sign/execute role split, enrollment with three on-chain refusals (InvalidSignature, NoPermission, InvalidNonce) and one allowed enroll. Failed attempts retained above."
+  }
+}
