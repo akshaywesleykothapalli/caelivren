@@ -1,8 +1,10 @@
 /** LOCAL FORK ONLY. End-to-end rehearsal of the /api/v1 services (src/server/*) against a disposable fork of
  *  current Sepolia with an in-memory database. The governed account is impersonated (anvil) instead of
  *  meta-transactions, and the Treasury signer is rotated on the fork to a throwaway key so a real EIP-712
- *  consent can be signed. Sends nothing to a public network. Output: evidence/F1-api-rehearsal.json. */
+ *  consent can be signed. Sends nothing to a public network. Output: argv[2] or evidence/F2-api-rehearsal.json (F1 run kept in evidence/F1-api-rehearsal.json). */
 import {spawn} from 'node:child_process';
+import nodeHttp from 'node:http';
+import type {AddressInfo} from 'node:net';
 import {writeFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import {createPublicClient,createTestClient,createWalletClient,http,parseAbi,parseEther,type Abi,type Address,type Hex,type PublicClient} from 'viem';
@@ -11,12 +13,13 @@ import {privateKeyToAccount,generatePrivateKey} from 'viem/accounts';
 import {sepoliaClient} from '../src/adapters/bloxchain';
 const port=8555,rpc=`http://127.0.0.1:${port}`;
 const sourceBlock=((await sepoliaClient().getBlockNumber())-3n).toString();
-process.env.SEPOLIA_RPC_URL=rpc;process.env.CAELIVREN_DB=':memory:';
+process.env.SEPOLIA_RPC_URL=rpc;process.env.CAELIVREN_DB=':memory:';process.env.CAELIVREN_LOCAL_ENDPOINTS='1';
 const node=spawn('node_modules/.bin/anvil',['--port',String(port),'--silent','--fork-url','https://ethereum-sepolia-rpc.publicnode.com','--fork-block-number',sourceBlock,'--no-storage-caching','--gas-limit','200000000','--hardfork','osaka','--timeout','20000','--retries','2'],{stdio:['ignore','ignore','pipe']});let err='';node.stderr?.on('data',d=>{err+=String(d);});
 const chain={...sepolia,rpcUrls:{default:{http:[rpc]}}};
 const pc=createPublicClient({chain,transport:http(rpc,{timeout:120000})}) as PublicClient;const tc=createTestClient({chain,mode:'anvil',transport:http(rpc)});
 const report:{mode:string;sourceBlock:string;checkedAt:string;steps:Record<string,unknown>[];status:string;error?:string}={mode:'local-sepolia-fork API rehearsal (impersonated account, rotated Treasury key on fork; not public evidence)',sourceBlock,checkedAt:new Date().toISOString(),steps:[],status:'RUNNING'};
 const step=(name:string,data:Record<string,unknown>={})=>{report.steps.push({name,...JSON.parse(JSON.stringify(data,(_k,v)=>typeof v==='bigint'?v.toString():v))});console.log('✓',name);};
+let mfServerRef:nodeHttp.Server|null=null;
 const code=async(p:Promise<unknown>)=>{try{await p;return 'OK';}catch(e){return (e as {code?:string}).code??String(e).slice(0,120);}};
 try{
  for(let i=0;;i++){try{await pc.getChainId();break;}catch{if(i>480||node.exitCode!==null)throw new Error('fork did not start: '+err.slice(0,300));await new Promise(r=>setTimeout(r,250));}}
@@ -35,7 +38,31 @@ try{
  const nonce=await pc.readContract({address:c.executor,abi:c.executorAbi,functionName:'accountIntentNonce',args:[acct]}) as bigint;const intentId=intentIdFor(11155111,c.executor,acct,nonce);
  await send(acct,c.executor,c.executorAbi,'registerIntent',[hard]);await send(acct,c.tokenIn,erc as Abi,'approve',[c.executor,SWAP.amountIn]);
  const iv=await getIntent(intentId);assert.equal(iv.status,'ACTIVE');step('Intent projected from chain (bounds hash-checked)',{intentId,status:iv.status,hardHash:iv.hardHash});
+ // FR-01: the supplier's ENS endpoint record drives discovery. Fork-only: the name owner repoints the record at
+ // local manifests; discovery must follow it without code edits, and refuse a bad manifest or a missing record.
+ const {ENDPOINT_KEY}=await import('../src/ens/config');
+ const base={schema:'caelivren.supplier-manifest.v1',name:'caelivren-supplier.eth',supplier:ENS_NAMES[1].addr,chainId:11155111,acceptedOutputTokens:[c.tokenOut]};
+ const mfRoutes:Record<string,unknown>={'/a':{...base,acceptedFeeTiers:[3000]},'/b':{...base,acceptedFeeTiers:[500,3000]},'/evil':{...base,supplier:'0x0000000000000000000000000000000000000001'}};
+ const mfServer=nodeHttp.createServer((q,r)=>{const b=mfRoutes[q.url??''];if(!b){r.writeHead(404);r.end();return;}r.writeHead(200,{'content-type':'application/json'});r.end(JSON.stringify(b));});
+ await new Promise<void>(ok=>mfServer.listen(0,'127.0.0.1',ok));const mfOrigin=`http://127.0.0.1:${(mfServer.address() as AddressInfo).port}`;
+ const resolverAbi=parseAbi(['function setText(bytes name,string key,string value)']);const RESOLVER='0x8163665CF1226F43846001b3a7C35988750901Ce' as Address;
+ const dnsName=('0x'+['caelivren-supplier','eth'].map(l=>l.length.toString(16).padStart(2,'0')+Buffer.from(l).toString('hex')).join('')+'00') as Hex;
+ const OWNER='0x6A1eF9a9BEd3416FcECB75e0F7E6C210B2Ab493f' as Address;
+ const setEndpoint=async(v:string)=>{await send(OWNER,RESOLVER,resolverAbi as Abi,'setText',[dnsName,ENDPOINT_KEY,v]);};
+ await setEndpoint(`${mfOrigin}/a`);
+ const dA=await S.discover(intentId,{supplierName:'caelivren-supplier.eth'});
+ assert.deepEqual([...new Set(dA.plans.map(p=>p.fee))],[3000]);
+ step('Discover follows ENS endpoint A (manifest accepts fee 3000 only)',{endpoint:dA.manifest.url,digest:dA.manifest.digest,fees:dA.plans.map(p=>p.fee)});
+ await setEndpoint(`${mfOrigin}/evil`);
+ assert.equal(await code(S.discover(intentId,{supplierName:'caelivren-supplier.eth'})),'HARD_CONSTRAINT');
+ await setEndpoint('');
+ assert.equal(await code(S.discover(intentId,{supplierName:'caelivren-supplier.eth'})),'HARD_CONSTRAINT');
+ step('Discover refuses a manifest for another supplier and a removed endpoint record',{evil:'HARD_CONSTRAINT (IDENTITY_MISMATCH)',missing:'HARD_CONSTRAINT (ENDPOINT_MISSING)'});
+ await setEndpoint(`${mfOrigin}/b`);
  const d=await S.discover(intentId,{supplierName:'caelivren-supplier.eth'});
+ assert.deepEqual([...new Set(d.plans.map(p=>p.fee))].sort((x,y)=>x-y),[500,3000]);assert.notEqual(d.manifest.digest,dA.manifest.digest);
+ step('Endpoint record changed to B (fees 500+3000): candidate universe changed with no code edit',{endpoint:d.manifest.url,digest:d.manifest.digest,fees:d.plans.map(p=>p.fee)});
+ mfServerRef=mfServer;
  const ok=d.plans.filter(p=>p.paretoStatus==='NONDOMINATED').sort((x,y)=>x.required.length-y.required.length);const sel=ok[0];assert(sel&&sel.required.length===1);
  step('Discover: ENS supplier + quotes + solver, persisted snapshot',{snapshotId:d.snapshotId,block:d.sourceBlock,ens:d.ens.status,plans:d.plans.map(p=>({planHash:p.planHash,fee:p.fee,atoms:p.required.length,status:p.paretoStatus})),selected:sel.planHash});
  assert.equal(await code(S.discover(intentId,{supplierName:'caelivren-treasury.eth'})),'HARD_CONSTRAINT');step('Discover refuses a supplier name that does not resolve to the intent recipient',{code:'HARD_CONSTRAINT'});
@@ -69,4 +96,4 @@ try{
  const trail=S.auditTrail({intentId});assert(trail.length>=3);step('Audit trail recorded',{categories:trail.map(t=>t.category)});
  report.status='PASS';
 }catch(e){report.status='FAIL';report.error=String((e as Error).stack??e).slice(0,1500);console.error(report.error);}
-finally{node.kill('SIGTERM');await writeFile('evidence/F1-api-rehearsal.json',JSON.stringify(report,null,2)+'\n');console.log(report.status);process.exit(report.status==='PASS'?0:1);}
+finally{mfServerRef?.close();node.kill('SIGTERM');await writeFile(process.argv[2]??'evidence/F2-api-rehearsal.json',JSON.stringify(report,null,2)+'\n');console.log(report.status);process.exit(report.status==='PASS'?0:1);}

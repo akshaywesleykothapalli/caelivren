@@ -7,6 +7,7 @@ import {signingTypes} from '../protocol/signing-types';
 import {solve} from '../protocol/solver';
 import type {ConsentDelta,EvaluatedCandidate,PolicySnapshot,QuoteEvidence,RequiredAtom,SettlementPlan} from '../protocol/types';
 import {resolveProvider,type Resolution} from '../ens/resolve';
+import {fetchManifest,localEndpointsAllowed,universeFor} from '../ens/manifest';
 import {candidates as quoteCandidates,readPolicies,simulateSettle,SWAP} from '../swap/live';
 import {ctx,rpc,CHAIN_ID} from './context';
 import {getDb,now,tx} from './db';
@@ -38,20 +39,26 @@ export async function discover(intentId:Hex,o:{supplierName:string;amountIn?:big
  const b=await rpc(()=>c.pc.getBlock());const block={number:b.number!,hash:b.hash!,timestamp:b.timestamp};
  if(block.timestamp+SWAP.planTtl>hard.deadline)throw new ApiError('EXPIRED','Intent deadline is too close for a new plan.');
  // ENS: the named supplier must resolve, at this block, to the intent's immutable recipient.
- const ens:Resolution=await rpc(()=>resolveProvider(c.pc as never,o.supplierName,{addr:hard.recipient,endpointRequired:false},block.number));
+ const ens:Resolution=await rpc(()=>resolveProvider(c.pc as never,o.supplierName,{addr:hard.recipient,endpointRequired:true},block.number));
  if(ens.status!=='OK')throw new ApiError('HARD_CONSTRAINT',`ENS supplier check failed: ${ens.status}.`,false,{ens:toWire(ens)});
+ // The ENS endpoint record names the supplier manifest; it narrows the universe inside the hard bounds (FR-01).
+ const mf=await fetchManifest(ens.endpoint!,{local:localEndpointsAllowed(),expect:{name:o.supplierName,supplier:hard.recipient,chainId:CHAIN_ID}});
+ if(mf.status!=='OK')throw new ApiError('HARD_CONSTRAINT',`Supplier manifest refused: ${mf.status}.`,mf.status==='TIMEOUT'||mf.status==='FETCH_FAILED'||mf.status==='DNS_FAILED',{manifest:{status:mf.status,url:mf.url,detail:mf.detail}});
+ const uni=universeFor(hard,mf.manifest!);
+ if(!uni.outputs.length||!uni.fees.length)throw new ApiError('HARD_CONSTRAINT','The supplier manifest accepts nothing inside the intent bounds.',false,{excluded:uni.excluded});
+ const manifestEvidence={url:mf.url,digest:mf.digest,bytes:mf.bytes,fetchedAt:mf.fetchedAt,ensBlock:ens.block,manifest:mf.manifest,universe:{outputs:uni.outputs.map(x=>x.token),fees:uni.fees,excluded:uni.excluded}};
  const {policies,root}=await rpc(()=>readPolicies(c.pc,c.registry,c.registryAbi,hard.account,block.number));
  const failures:{route:string;reason:string}[]=[];const evaluatedAll:EvaluatedCandidate[]=[];
- for(const out of hard.outputs){
+ for(const out of uni.outputs){
   const poolByFee:Record<number,Address>={};
-  for(const fee of hard.fees){
+  for(const fee of uni.fees){
    const p=await rpc(()=>c.pc.readContract({address:c.uniswap.factory,abi:factoryAbi,functionName:'getPool',args:[hard.tokenIn,out.token,fee],blockNumber:block.number}));
    if(p===zeroAddress){failures.push({route:`${out.token}/${fee}`,reason:'no pool'});continue;}
    if(!hard.pools.some(x=>lc(x)===lc(p))){failures.push({route:`${out.token}/${fee}`,reason:'pool not in intent bounds'});continue;}
    poolByFee[fee]=p;
   }
   if(!Object.keys(poolByFee).length)continue;
-  try{const r=await quoteCandidates(c.pc,{chainId:CHAIN_ID,executor:c.executor,router:c.uniswap.router,quoter:c.uniswap.quoter,intentId:intent.intentId,hard,policies,root,poolByFee,tokenOut:out.token,amountIn,fees:hard.fees,block});evaluatedAll.push(...r.evaluated);}
+  try{const r=await quoteCandidates(c.pc,{chainId:CHAIN_ID,executor:c.executor,router:c.uniswap.router,quoter:c.uniswap.quoter,intentId:intent.intentId,hard,policies,root,poolByFee,tokenOut:out.token,amountIn,fees:uni.fees,block});evaluatedAll.push(...r.evaluated);}
   catch{failures.push({route:`${out.token}`,reason:'quote failed'});}
  }
  const universe=evaluatedAll.slice(0,max);
@@ -63,16 +70,16 @@ export async function discover(intentId:Hex,o:{supplierName:string;amountIn?:big
  const plans=evaluated.map(e=>({hash:hashPlan(e.plan,CHAIN_ID,c.executor),e}));
  tx(()=>{const d=getDb();
   d.prepare('INSERT INTO policy_snapshots(snapshot_id,chain_id,registry,policy_root,source_block,source_block_hash,policies_json,created_at) VALUES(?,?,?,?,?,?,?,?)').run(psId,String(CHAIN_ID),lc(c.registry),root,block.number.toString(),block.hash,stringify(policies),now());
-  d.prepare('INSERT INTO discovery_snapshots(snapshot_id,mode,chain_id,source_block,source_block_hash,manifest_json,ens_evidence_json,failures_json,complete,solver_version,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)').run(dsId,'live',String(CHAIN_ID),block.number.toString(),block.hash,'{}',stringify(ens),stringify(failures),failures.length?0:1,'solver-2d-v1',now());
+  d.prepare('INSERT INTO discovery_snapshots(snapshot_id,mode,chain_id,source_block,source_block_hash,manifest_json,ens_evidence_json,failures_json,complete,solver_version,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)').run(dsId,'live',String(CHAIN_ID),block.number.toString(),block.hash,stringify(manifestEvidence),stringify(ens),stringify(failures),failures.length?0:1,'solver-2d-v1',now());
   for(const {hash,e} of plans){
    const env:Envelope={plan:e.plan,quote:e.quote,refs,title:e.title,candidateId:e.id,required:e.required,inclusionMinimalSets:e.inclusionMinimalSets,hardRejections:e.hardRejections,paretoStatus:e.paretoStatus,policySnapshotId:psId,discoverySnapshotId:dsId,sourceBlock:block.number,sourceBlockHash:block.hash};
    const status=e.hardRejections.length?'HARD_REJECTED':e.paretoStatus==='DOMINATED'?'DIAGNOSED':e.required.length?'AWAITING_CONSENT':'READY';
    d.prepare('INSERT OR IGNORE INTO plans(plan_hash,chain_id,executor,intent_id,policy_snapshot_id,discovery_snapshot_id,envelope_json,diagnosis_json,status,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)')
     .run(hash,String(CHAIN_ID),lc(c.executor),intent.intentId,psId,dsId,stringify(env),stringify({hardRejections:e.hardRejections,required:e.required,paretoStatus:e.paretoStatus}),status,now(),now());
   }
-  audit('discover',{snapshotId:dsId,block:block.number,candidates:plans.map(p=>({planHash:p.hash,id:p.e.id,status:p.e.paretoStatus,atoms:p.e.required.length})),failures},{intentId:intent.intentId,requestId});
+  audit('discover',{snapshotId:dsId,block:block.number,manifest:{url:mf.url,digest:mf.digest,fees:uni.fees,outputs:uni.outputs.map(x=>x.token)},candidates:plans.map(p=>({planHash:p.hash,id:p.e.id,status:p.e.paretoStatus,atoms:p.e.required.length})),failures},{intentId:intent.intentId,requestId});
  });
- return {snapshotId:dsId,policySnapshotId:psId,sourceBlock:block.number,sourceBlockHash:block.hash,complete:failures.length===0,failures,ens,plans:plans.map(p=>summary(p.hash,p.e))};
+ return {snapshotId:dsId,policySnapshotId:psId,sourceBlock:block.number,sourceBlockHash:block.hash,complete:failures.length===0,failures,ens,manifest:manifestEvidence,plans:plans.map(p=>summary(p.hash,p.e))};
 }
 const summary=(hash:Hex,e:EvaluatedCandidate)=>({planHash:hash,candidateId:e.id,title:e.title,tokenOut:e.plan.tokenOut,fee:e.plan.fee,amountIn:e.plan.amountIn,quotedAmountOut:e.quote.quotedAmountOut,minAmountOut:e.plan.minAmountOut,paretoStatus:e.paretoStatus,hardRejections:e.hardRejections,required:e.required,deadline:e.plan.deadline});
 

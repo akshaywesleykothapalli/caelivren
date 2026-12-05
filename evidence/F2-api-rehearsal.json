@@ -1,0 +1,116 @@
+{
+  "mode": "local-sepolia-fork API rehearsal (impersonated account, rotated Treasury key on fork; not public evidence)",
+  "sourceBlock": "12276693",
+  "checkedAt": "2026-12-05T15:24:31.068Z",
+  "steps": [
+    {
+      "name": "Fork-only: Treasury signer rotated to a throwaway key",
+      "newSigner": "0x979932372fbd3f809A525f11E651f0175bE60808"
+    },
+    {
+      "name": "Intent projected from chain (bounds hash-checked)",
+      "intentId": "0x368f5d36ecb91caf894642296c0800478fe52723f153992579068be4e3d7f00c",
+      "status": "ACTIVE",
+      "hardHash": "0x484aadff6f31c64554a9fbd9292f8839ac38ea956de5973d137181977ec2953a"
+    },
+    {
+      "name": "Discover follows ENS endpoint A (manifest accepts fee 3000 only)",
+      "endpoint": "http://127.0.0.1:57928/a",
+      "digest": "0xea352639d1c314660574bb39f9029df48992be03a07657d501ead0a68ecc4213",
+      "fees": [
+        3000
+      ]
+    },
+    {
+      "name": "Discover refuses a manifest for another supplier and a removed endpoint record",
+      "evil": "HARD_CONSTRAINT (IDENTITY_MISMATCH)",
+      "missing": "HARD_CONSTRAINT (ENDPOINT_MISSING)"
+    },
+    {
+      "name": "Endpoint record changed to B (fees 500+3000): candidate universe changed with no code edit",
+      "endpoint": "http://127.0.0.1:57928/b",
+      "digest": "0x6bdc56a2d61701bb4287bc73f29f22b0a0e0b39c004038a17c64ce4fb384584d",
+      "fees": [
+        500,
+        3000
+      ]
+    },
+    {
+      "name": "Discover: ENS supplier + quotes + solver, persisted snapshot",
+      "snapshotId": "4737f2de-e16c-4d0a-b7e8-7a6022d50b40",
+      "block": "12276701",
+      "ens": "OK",
+      "plans": [
+        {
+          "planHash": "0x2775cb9e1cf12c9c39301dbd1a8d37f992117b789fbe6900d723620612468409",
+          "fee": 500,
+          "atoms": 2,
+          "status": "DOMINATED"
+        },
+        {
+          "planHash": "0x237e5739f13039d8390090d630ba8542ba62a0a55db3ea7c225f95b2a03fd544",
+          "fee": 3000,
+          "atoms": 1,
+          "status": "NONDOMINATED"
+        }
+      ],
+      "selected": "0x237e5739f13039d8390090d630ba8542ba62a0a55db3ea7c225f95b2a03fd544"
+    },
+    {
+      "name": "Discover refuses a supplier name that does not resolve to the intent recipient",
+      "code": "HARD_CONSTRAINT"
+    },
+    {
+      "name": "Preflight before consent: not ready",
+      "result": "MissingDelta"
+    },
+    {
+      "name": "Settle prepare refused without consent",
+      "code": "CONSENT_MISSING"
+    },
+    {
+      "name": "Consent refusals: wrong signer, widened value, other plan",
+      "wrongSigner": "AUTHORITY_MISMATCH",
+      "widened": "PLAN_MISMATCH",
+      "otherPlan": "PLAN_MISMATCH"
+    },
+    {
+      "name": "Treasury consent verified (EIP-712 recompute, enrolled signer, on-chain nonce) and stored; resubmission idempotent",
+      "digest": "0x6c7b66806f0aac34a42b43b60164360d1fcf6f15c6aa4c17c10946d1627ba200"
+    },
+    {
+      "name": "Preflight with stored consent: ready (eth_call settle as account)",
+      "block": "12276701"
+    },
+    {
+      "name": "Settle prepared; same Idempotency-Key returns the same operation; reuse for another plan refused",
+      "operationId": "361223ca-8a7c-4528-998e-c9094acf02b2"
+    },
+    {
+      "name": "Prepared calldata settled on fork; operation CONFIRMED only after IntentSettled for this plan",
+      "txHash": "0x396c810a050b9338d3f4e60c26309bcc982a2321df4eb3919292f4587ea91330",
+      "detail": {
+        "blockNumber": "12276702",
+        "gasUsed": "326230",
+        "receipt": "success",
+        "innerSettled": true,
+        "amountOut": "7014236",
+        "recipient": "0x5988851532b4f80751A94E39C7B48814e7bC25B2"
+      }
+    },
+    {
+      "name": "After settlement: new settle prepare and rediscovery refused",
+      "code": "ALREADY_SETTLED"
+    },
+    {
+      "name": "Audit trail recorded",
+      "categories": [
+        "discover",
+        "discover",
+        "consent",
+        "settle-prepared"
+      ]
+    }
+  ],
+  "status": "PASS"
+}

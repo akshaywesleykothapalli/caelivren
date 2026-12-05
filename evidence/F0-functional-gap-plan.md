@@ -8,7 +8,7 @@ Sources: docs/04 (FR-01…FR-20), docs/07 (data), docs/08 (API), docs/11 (agent)
 
 | FR | Requirement | Status now | Gap |
 |---|---|---|---|
-| FR-01 | ENSv2 discovery; endpoint change affects discovery; fail closed | Partial | The endpoint record is validated but never fetched. Discovery does not depend on the provider manifest. |
+| FR-01 | ENSv2 discovery; endpoint change affects discovery; fail closed | Met locally (F2) | Discovery fetches the manifest named by the ENS endpoint record. A record change changed the candidates on a fork (evidence/F2-api-report.md). Live, the record is still a localhost URL. |
 | FR-02 | ≥2 live quote-backed plans | Met (fee tiers) | Candidates are fee tiers only. Asset alternatives depend on the manifest (F2). |
 | FR-03 | Immutable bounded intent | Met | — |
 | FR-04 | Diagnose policies per candidate | Met in solver and panel | Not exposed through an API or export. |

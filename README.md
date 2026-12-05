@@ -53,14 +53,16 @@ When submitting as broadcaster:
    ```sh
    npm test && npm run typecheck && npm run test:contracts && npm run test:parity && npm run build
    ```
-   Expected: 25 unit tests, 34 Foundry tests, 16 parity assertions, clean build.
+   Expected: 74 unit tests, 34 Foundry tests, 16 parity assertions, clean build.
 2. **Live read-only proofs (send nothing):**
    - `npx tsx scripts/check-live-refusals.ts evidence/live-refusals-recheck.json` → 10/10.
    - `npx tsx scripts/verify-ens.ts evidence/ensv2-resolution-recheck.json`
    - `npx tsx scripts/check-revocation-state.ts current`
+   - `npx tsx scripts/check-manifest.ts` (ENS endpoint → supplier manifest; needs the dev server on :3010 while the record is local)
 3. **Local fork rehearsals (not public evidence):**
    - `npx tsx scripts/rehearse-swap.ts`
    - `npx tsx scripts/rehearse-revocation.ts`
+   - `npx tsx scripts/rehearse-api.ts` (`/api/v1` flow, including an ENS endpoint change)
 4. **Live run:** Integration checks → panel 05 → **Start a new intent**, then steps 1–6. This makes new Sepolia writes and needs test ETH.
 5. **Demo:** [`DEMO.md`](DEMO.md).
 
@@ -83,7 +85,7 @@ When submitting as broadcaster:
 
 - Contracts are **unaudited**. Testnet tokens only. The account owner and recovery remain trusted roots.
 - The demo uses **one person for every role**. Both ENS names are owned by the project owner, so the supplier is not an independent identity. Resolver provenance has not been independently verified.
-- The supplier endpoint record is a **localhost URL**. There is no hosted live demo yet.
+- The supplier endpoint record is a **localhost URL**. There is no hosted live demo yet. Discovery fetches that manifest only in local mode (`CAELIVREN_LOCAL_ENDPOINTS`; off by default in production). Public endpoints must be https on public addresses (`src/ens/manifest.ts`).
 - The Bloxchain whitelist fixes the target of `WETH.approve`, not its spender or amount. The executor enforces the plan bounds.
 - `registerIntent`, `approve` and `settle` stay granted to the owner and broadcaster for the demo. Revoking them (R2) is planned for after the demo.
 - The consent frontier is bounded: two pool-fee candidates at one amount. No global optimum is claimed.
