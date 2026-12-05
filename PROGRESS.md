@@ -1,6 +1,6 @@
-# ConsentFrontier implementation status
+# Caelivren implementation status
 
-Updated 5 December 2026 (Asia/Kolkata). All new source, installed dependencies, build output and evidence are in `/Users/akshaywesley/Desktop/ConsentFrontier`. The original documentation folder was imported as a baseline. No public upload or submission has occurred.
+Updated 5 December 2026 (Asia/Kolkata). All new source, installed dependencies, build output and evidence are in `/Users/akshaywesley/Desktop/Caelivren`. The original documentation folder was imported as a baseline. No public upload or submission has occurred.
 
 ## Delivered and checked
 
@@ -18,11 +18,11 @@ Updated 5 December 2026 (Asia/Kolkata). All new source, installed dependencies, 
 
 ## Wallet finding
 
-prior project's checked-in settlement network was Whitechain Sepolia 1874. ConsentFrontier uses Ethereum Sepolia 11155111. Public name [redacted prior ENS identity] resolved to `[redacted protected wallet]`, with approximately 120 test ETH at the recorded read. This is not proof of user ownership. No existing private key, seed phrase or .env secrets were opened, imported or copied. `evidence/excluded-wallet-check.json`.
+prior project's checked-in settlement network was Whitechain Sepolia 1874. Caelivren uses Ethereum Sepolia 11155111. Public name [redacted prior ENS identity] resolved to `[redacted protected wallet]`, with approximately 120 test ETH at the recorded read. This is not proof of user ownership. No existing private key, seed phrase or .env secrets were opened, imported or copied. `evidence/excluded-wallet-check.json`.
 
 ## Required next work
 
-1. User connects the actual owner wallet in a normal browser at http://127.0.0.1:3010; verify Ethereum Sepolia address and balance. If that funded address is not controlled by the user, use a new user-created wallet and obtain test ETH. Never send a seed phrase or private key in chat.
+1. User connects a separate user-controlled test wallet at http://127.0.0.1:3010; verify Ethereum Sepolia address and test balance. The user expressly prohibited using their real ETH or requesting spending approvals from their existing wallet. Never send a seed phrase or private key in chat.
 2. Choose separately controlled owner, broadcaster and recovery addresses, review official account creation in the wallet, deploy the custom contracts and configure the verified permission path. Bootstrap token approval/enrollment/intent setup permissions must be removed; the operational broadcaster retains only settlement permission among project-added external schemas. Owner and recovery remain governance trust roots.
 3. Register and resolve project ENSv2 buyer/provider names and required endpoint records; integrate record-driven provider discovery. Existing [redacted prior ENS identity] resolution is not this gate.
 4. Wire real candidate quotes, intent registration, multiwallet typed-data signing and governed submission into the UI. Current live UI provides diagnostics and account-creation preparation, not a complete live settlement workflow. No persistent protocol database exists yet.

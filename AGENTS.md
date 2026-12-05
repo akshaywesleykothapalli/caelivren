@@ -1,4 +1,4 @@
-# Implementation instructions for ConsentFrontier
+# Implementation instructions for Caelivren
 
 The documents in docs/ describe the authorized V1 scope. Read 03, 09 and 10 before contract work. Do not silently change signed type strings; change protocol version and regenerate cross-language vectors if the encoding changes. Never implement generic approval booleans as authority. Preserve every plan-bound check, policy epoch and intent settlement lock. Separate original hard constraints from exception-eligible policy predicates.
 
@@ -18,3 +18,5 @@ The code amendment in docs/23-Implementation-Amendment.md supersedes historical 
 | Atomic failure | test_FailedSwapRollsBackIntentNonceAndBalances |
 | Measured swap output | test_OutputBalanceChecksCatchLyingRouter |
 | Independent signing implementation | npm run test:parity |
+
+The public brand and Desktop directory are Caelivren. Preserve the legacy CF-1 EIP-712 domain `ConsentFrontier` in Solidity/TypeScript/specifications until an explicit versioned protocol migration. Do not mass-replace historical test evidence. The user expressly forbids using their real ETH or requesting spending approvals from their existing wallet. Use a separate user-controlled test wallet for any future public testnet setup. No real funds may be used.

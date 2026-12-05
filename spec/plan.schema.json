@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://consentfrontier.invalid/spec/plan.schema.json",
-  "title": "ConsentFrontier CF-1 Plan Envelope",
+  "$id": "https://caelivren.invalid/spec/plan.schema.json",
+  "title": "Caelivren CF-1 Plan Envelope",
   "$ref": "#/$defs/PlanEnvelope",
   "$defs": {
     "OutputFloor": {

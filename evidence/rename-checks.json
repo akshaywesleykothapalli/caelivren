@@ -1,0 +1,19 @@
+{
+  "checkedAt": "2026-12-05T08:28:29.345923+00:00",
+  "projectName": "Caelivren",
+  "projectRoot": "/Users/akshaywesley/Desktop/Caelivren",
+  "previousRoot": "/Users/akshaywesley/Desktop/ConsentFrontier",
+  "packageName": "caelivren",
+  "checks": {
+    "typescript": "PASS",
+    "productionBuild": "PASS",
+    "solverTests": 5,
+    "canonicalSigningFilesByteIdenticalToPreviousCommit": "PASS",
+    "machineReadableSpecificationsParse": "PASS",
+    "browserTitleAndBrand": "PASS"
+  },
+  "legacySigningDomain": "ConsentFrontier",
+  "signingVersion": "1",
+  "archivedExports": "Original Word/PDF editions remain unchanged under deliverables/archive. The renamed consolidated specification is Markdown.",
+  "walletActions": "None; no real ETH used or spending approval requested."
+}

@@ -1,10 +1,10 @@
-# ConsentFrontier V1 product requirements
+# Caelivren V1 product requirements
 
 Version 1.0 specification. Owner: project builder; named implementation owners to be assigned in the milestone ledger. Evidence cutoff: 5 December 2026, Asia/Kolkata. No software completion or prize eligibility is asserted.
 
 ## Introduction and vision
 
-Autonomous commerce needs a way to resolve incompatible permissions without permanently expanding an agent's authority. ConsentFrontier is a protocol SDK with a reference application: discover, diagnose, propose, consent, settle. The product presents concrete economic alternatives and the exact independent consents each requires.
+Autonomous commerce needs a way to resolve incompatible permissions without permanently expanding an agent's authority. Caelivren is a protocol SDK with a reference application: discover, diagnose, propose, consent, settle. The product presents concrete economic alternatives and the exact independent consents each requires.
 
 The initial scenario is one treasury agent paying one ENS-discovered supplier. Treasury controls spending, supplier controls accepted payment assets and invoice terms, security controls eligible route fees. Their signers are distinct addresses. Independence means separate authorization keys and policy domains; it does not prove separate organizations or freedom from collusion.
 

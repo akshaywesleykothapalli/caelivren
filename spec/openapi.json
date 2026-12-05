@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "ConsentFrontier V1 proposed API",
+    "title": "Caelivren V1 proposed API",
     "version": "1.0.0",
     "description": "Specification only. No API server exists. Cookie sessions require the challenge flow specified in docs/08; signing authority is always verified on-chain."
   },

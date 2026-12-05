@@ -64,4 +64,4 @@ Errors: WrongAccount, UnknownIntent, IntentInactive, InvalidPlan, HardConstraint
 
 Use checks-effects-interactions and nonReentrant on settlement/other fund-touching entrypoints. Check external call success and exact token balance effects. Use SafeERC20; never use tx.origin. Reject zero and self recipients, unsupported signatures and malformed arrays. Replay/intent marks precede token calls and revert with transaction failure. Do not delegatecall a user-selected address. No general upgrade, policy bypass or owner withdrawal path is part of this executor.
 
-Sponsor account owners/recovery can move account assets under upstream governance; ConsentFrontier cannot prevent that or claim protection from malicious root governance. See threat model.
+Sponsor account owners/recovery can move account assets under upstream governance; Caelivren cannot prevent that or claim protection from malicious root governance. See threat model.

@@ -1,6 +1,6 @@
 # Primary source register and verification record
 
-Checked 5 December 2026 IST. Source support means the cited source was inspected; it does not mean this project's integration was executed. Prior ChatGPT conversation is context, not independent evidence. Its latest ten turns were recovered, including the selected ConsentFrontier direction and simulator correction. RecallGraph deferral is preserved as a project decision; this task makes no new cross-chat memory claim.
+Checked 5 December 2026 IST. Source support means the cited source was inspected; it does not mean this project's integration was executed. Prior ChatGPT conversation is context, not independent evidence. Its latest ten turns were recovered, including the selected Caelivren direction and simulator correction. RecallGraph deferral is preserved as a project decision; this task makes no new cross-chat memory claim.
 
 ## Evidence tiers
 

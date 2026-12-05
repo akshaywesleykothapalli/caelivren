@@ -36,7 +36,7 @@ Complete [Bloxchain feedback form](https://forms.gle/DKkTisEkeEeh7nay7) after th
 
 Register buyer and provider names on Sepolia using ENSv2. Resolve actual address/text records via supported library; show the provider endpoint/asset metadata changing discovery behavior. Keep authoritative policy enrollment on-chain. A registered name is not proof the endpoint is honest or its owner is the current policy signer.
 
-Custom records for V1: `com.consentfrontier.endpoint`, `com.consentfrontier.capabilities`, `com.consentfrontier.chainId`, `com.consentfrontier.policyId`. These are our experimental namespace, not a claim of ENSIP compliance. Store machine-readable manifest URI under endpoint only if it passes API safety rules. Review [agent text records](https://docs.ens.domains/ensip/26/) and [payment preferences](https://docs.ens.domains/ensip/31/) before implementing standard equivalents. Standards support is stretch unless implemented exactly.
+Custom records for V1: `com.caelivren.endpoint`, `com.caelivren.capabilities`, `com.caelivren.chainId`, `com.caelivren.policyId`. These are our experimental namespace, not a claim of ENSIP compliance. Store machine-readable manifest URI under endpoint only if it passes API safety rules. Review [agent text records](https://docs.ens.domains/ensip/26/) and [payment preferences](https://docs.ens.domains/ensip/31/) before implementing standard equivalents. Standards support is stretch unless implemented exactly.
 
 Capture name registration/resolution evidence, source block, resolver/library version, working live URL and a screen recording. DNS/ENS resolution must work for a judge without local setup. Missing registered names or fixture-only records fail G-ENS.
 

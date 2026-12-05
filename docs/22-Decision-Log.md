@@ -2,7 +2,7 @@
 
 | ID | Decision | Status / reason |
 | --- | --- | --- |
-| ADR-01 | ConsentFrontier V1 is hackathon project; RecallGraph V5 is deferred personal project | Preserved from user direction |
+| ADR-01 | Caelivren V1 is hackathon project; RecallGraph V5 is deferred personal project | Preserved from user direction |
 | ADR-02 | Consent binds one exact plan digest | Mandatory correction to prior generic-toggle simulator |
 | ADR-03 | Immutable intent bounds plus versioned policy exceptions | Prevent temporary consent from becoming permanent authority |
 | ADR-04 | Non-upgradeable custom executor, separate registry | Stable verifying domain and explicit administrative boundary |

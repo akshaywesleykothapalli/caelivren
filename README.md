@@ -1,4 +1,4 @@
-# ConsentFrontier
+# Caelivren
 
 A local implementation of precise, plan-bound consent resolution for autonomous settlement. All project code, dependencies, evidence and build output live in this Desktop directory.
 
@@ -41,7 +41,7 @@ Exact outcomes and dates are in `PROGRESS.md` and `evidence/`. Foundry uses the 
 
 ## Live work still required
 
-No project-controlled public Bloxchain account has been created or funded in this task. No ConsentFrontier contracts have been deployed publicly. No allowed/rejected governed operation, project ENSv2 registration or genuine governed settlement has been demonstrated. All sponsor gates remain pending. Local mocks are not sponsor integrations.
+No project-controlled public Bloxchain account has been created or funded in this task. No Caelivren contracts have been deployed publicly. No allowed/rejected governed operation, project ENSv2 registration or genuine governed settlement has been demonstrated. All sponsor gates remain pending. Local mocks are not sponsor integrations.
 
 The UI is a fixture workflow plus live setup/read diagnostics; the full signing/persistence/settlement API in the original specification is not implemented yet. User wallet interaction is required before public-chain setup. Never paste a private key or seed phrase into the app or chat.
 
@@ -49,7 +49,7 @@ prior project's checked-in settlement configuration uses Whitechain Sepolia (187
 
 ## Specification and agreed cuts
 
-Start with docs/01-PRD.md, docs/03-Protocol-Specification.md and docs/09-Smart-Contract-Specification.md. **docs/23-Implementation-Amendment.md supersedes original quote blockhash-age enforcement and gas-based Pareto ranking.** Signed CF-1 type strings remain unchanged. Original DOCX/PDF/Markdown exports in deliverables/ are the historical specification edition, not current implementation test reports.
+Start with docs/01-PRD.md, docs/03-Protocol-Specification.md and docs/09-Smart-Contract-Specification.md. **docs/23-Implementation-Amendment.md supersedes original quote blockhash-age enforcement and gas-based Pareto ranking.** Signed CF-1 type strings remain unchanged. The editable consolidated specification is deliverables/Caelivren-V1-Complete-PRD.md. Previously reviewed DOCX/PDF exports retain their original name and content in deliverables/archive/; they are historical specification editions, not current implementation reports.
 
 Keep intent registration, output floors, pool/token bounds, exact-plan consent, current epochs and the intent settlement lock. Optional LLM remains deferred. Read docs/12-Sponsor-Integration.md before claiming eligibility.
 
@@ -60,3 +60,9 @@ Account owner/recovery powers remain upstream trust roots. The agent must not re
 ## AI assistance
 
 This implementation is AI-assisted. AI-ASSISTANCE.md records the actual scope and leaves human work unclaimed. Event submission requires meaningful human contributions and current organizer eligibility checks. No feedback form, public repo upload or event submission has been performed.
+
+## Name and signing compatibility
+
+The project was renamed from ConsentFrontier to **Caelivren** on 5 December 2026. Its Desktop directory and npm package now use Caelivren. The experimental ENS text-record namespace is `com.caelivren.*`; no project records were previously registered.
+
+CF-1 retains EIP-712 domain name `ConsentFrontier`, version `1`, in both TypeScript and Solidity. This is a legacy signing identifier, not the displayed brand. Exact signed types, hashes, nonces and consent behavior have not changed. Any future domain migration requires explicit versioning and fresh cross-language vectors. Historical evidence and Git messages retain the name/path under which their checks actually ran.

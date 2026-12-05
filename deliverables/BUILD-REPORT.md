@@ -1,3 +1,7 @@
+# Historical documentation-only build report
+
+This report describes the original pre-implementation export edition, whose DOCX/PDF now live in archive/. See ../PROGRESS.md for subsequent implementation evidence and ../evidence/rename-checks.json for the Caelivren rename.
+
 # Documentation build and verification report
 
 Date: 5 December 2026, Asia/Kolkata.

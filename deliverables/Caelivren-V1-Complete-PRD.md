@@ -1,4 +1,4 @@
-# ConsentFrontier V1 Implementation PRD
+# Caelivren V1 Implementation PRD
 
 Consolidated requirements and engineering specification
 
@@ -9,13 +9,13 @@ Status: specification package. No application or smart contracts have been imple
 This consolidated edition includes all 22 repository documents. Machine-readable EIP-712 types, OpenAPI, JSON Schema, SQLite DDL and synthetic fixtures are supplied separately in spec/. Editable Markdown files are the repository source of truth.
 
 
-# ConsentFrontier V1 product requirements
+# Caelivren V1 product requirements
 
 Version 1.0 specification. Owner: project builder; named implementation owners to be assigned in the milestone ledger. Evidence cutoff: 5 December 2026, Asia/Kolkata. No software completion or prize eligibility is asserted.
 
 ## Introduction and vision
 
-Autonomous commerce needs a way to resolve incompatible permissions without permanently expanding an agent's authority. ConsentFrontier is a protocol SDK with a reference application: discover, diagnose, propose, consent, settle. The product presents concrete economic alternatives and the exact independent consents each requires.
+Autonomous commerce needs a way to resolve incompatible permissions without permanently expanding an agent's authority. Caelivren is a protocol SDK with a reference application: discover, diagnose, propose, consent, settle. The product presents concrete economic alternatives and the exact independent consents each requires.
 
 The initial scenario is one treasury agent paying one ENS-discovered supplier. Treasury controls spending, supplier controls accepted payment assets and invoice terms, security controls eligible route fees. Their signers are distinct addresses. Independence means separate authorization keys and policy domains; it does not prove separate organizations or freedom from collusion.
 
@@ -371,7 +371,7 @@ UNISWAP_QUOTER_V2=
 UNISWAP_SWAP_ROUTER_02=
 SUPPLIER_ENS_NAME=
 BUYER_ENS_NAME=
-DATABASE_URL=file:./data/consentfrontier.sqlite
+DATABASE_URL=file:./data/caelivren.sqlite
 LLM_MODE=off
 OLLAMA_BASE_URL=http://127.0.0.1:11434
 OLLAMA_MODEL=
@@ -551,7 +551,7 @@ Errors: WrongAccount, UnknownIntent, IntentInactive, InvalidPlan, HardConstraint
 
 Use checks-effects-interactions and nonReentrant on settlement/other fund-touching entrypoints. Check external call success and exact token balance effects. Use SafeERC20; never use tx.origin. Reject zero and self recipients, unsupported signatures and malformed arrays. Replay/intent marks precede token calls and revert with transaction failure. Do not delegatecall a user-selected address. No general upgrade, policy bypass or owner withdrawal path is part of this executor.
 
-Sponsor account owners/recovery can move account assets under upstream governance; ConsentFrontier cannot prevent that or claim protection from malicious root governance. See threat model.
+Sponsor account owners/recovery can move account assets under upstream governance; Caelivren cannot prevent that or claim protection from malicious root governance. See threat model.
 
 
 # Security threat model and governance boundary
@@ -677,7 +677,7 @@ Complete [Bloxchain feedback form](https://forms.gle/DKkTisEkeEeh7nay7) after th
 
 Register buyer and provider names on Sepolia using ENSv2. Resolve actual address/text records via supported library; show the provider endpoint/asset metadata changing discovery behavior. Keep authoritative policy enrollment on-chain. A registered name is not proof the endpoint is honest or its owner is the current policy signer.
 
-Custom records for V1: `com.consentfrontier.endpoint`, `com.consentfrontier.capabilities`, `com.consentfrontier.chainId`, `com.consentfrontier.policyId`. These are our experimental namespace, not a claim of ENSIP compliance. Store machine-readable manifest URI under endpoint only if it passes API safety rules. Review [agent text records](https://docs.ens.domains/ensip/26/) and [payment preferences](https://docs.ens.domains/ensip/31/) before implementing standard equivalents. Standards support is stretch unless implemented exactly.
+Custom records for V1: `com.caelivren.endpoint`, `com.caelivren.capabilities`, `com.caelivren.chainId`, `com.caelivren.policyId`. These are our experimental namespace, not a claim of ENSIP compliance. Store machine-readable manifest URI under endpoint only if it passes API safety rules. Review [agent text records](https://docs.ens.domains/ensip/26/) and [payment preferences](https://docs.ens.domains/ensip/31/) before implementing standard equivalents. Standards support is stretch unless implemented exactly.
 
 Capture name registration/resolution evidence, source block, resolver/library version, working live URL and a screen recording. DNS/ENS resolution must work for a judge without local setup. Missing registered names or fixture-only records fail G-ENS.
 
@@ -888,7 +888,7 @@ Complete templates/VERSIONS-AND-DEPLOYMENTS.md with actual addresses, receipts, 
 
 Review date: 5 December 2026. Scope: selected official protocol/product documentation and original ETHGlobal showcase descriptions. Competitor claims below are author-reported; repositories, deployment security and customer usage have not been exhaustively audited. This is not a patent search or proof of uniqueness.
 
-| Primary source | Established or described capability | Consequence for ConsentFrontier |
+| Primary source | Established or described capability | Consequence for Caelivren |
 | --- | --- | --- |
 | [AP2 authorization framework](https://ap2-protocol.org/ap2/agent_authorization/) | Verifiable mandate chains and transaction key binding | Do not claim invention of signed mandates or transaction-bound authority |
 | [Bloxchain Protocol](https://github.com/PracticalParticle/Bloxchain-Protocol) | Governed operations, roles, reviews and on-chain guardrails | Do not claim invention of account policy governance |
@@ -912,7 +912,7 @@ This combination is a design hypothesis until implemented and compared empirical
 
 ## Evidence quality and commercial work
 
-The sources show real engineering mechanisms and analogous product needs. No direct ConsentFrontier customer interviews, pilots, transaction volume, savings, pricing acceptance or retention data exists. The supplier/treasury demo is an illustrative scenario, not demand validation. Interview treasury/procurement platform operators about a recent blocked transaction, authority boundaries, alternative approval workflow, tolerance for exception requests and willingness to integrate. Capture disconfirming evidence as well as enthusiasm.
+The sources show real engineering mechanisms and analogous product needs. No direct Caelivren customer interviews, pilots, transaction volume, savings, pricing acceptance or retention data exists. The supplier/treasury demo is an illustrative scenario, not demand validation. Interview treasury/procurement platform operators about a recent blocked transaction, authority boundaries, alternative approval workflow, tolerance for exception requests and willingness to integrate. Capture disconfirming evidence as well as enthusiasm.
 
 Measure a prototype against a simple baseline: always reject, always request treasury escalation, and enumerate alternatives without consent minimization. Report completion rate, number of required authorities and amount of scoped authority using identical frozen scenarios. Synthetic scenarios cannot justify a customer productivity claim.
 
@@ -1042,7 +1042,7 @@ Final write-up fields: project problem; exact protocol behavior; sponsor integra
 
 # Primary source register and verification record
 
-Checked 5 December 2026 IST. Source support means the cited source was inspected; it does not mean this project's integration was executed. Prior ChatGPT conversation is context, not independent evidence. Its latest ten turns were recovered, including the selected ConsentFrontier direction and simulator correction. RecallGraph deferral is preserved as a project decision; this task makes no new cross-chat memory claim.
+Checked 5 December 2026 IST. Source support means the cited source was inspected; it does not mean this project's integration was executed. Prior ChatGPT conversation is context, not independent evidence. Its latest ten turns were recovered, including the selected Caelivren direction and simulator correction. RecallGraph deferral is preserved as a project decision; this task makes no new cross-chat memory claim.
 
 ## Evidence tiers
 
@@ -1087,7 +1087,7 @@ At M0 fetch the current catalog and release tags, save exact commit/content hash
 
 | ID | Decision | Status / reason |
 | --- | --- | --- |
-| ADR-01 | ConsentFrontier V1 is hackathon project; RecallGraph V5 is deferred personal project | Preserved from user direction |
+| ADR-01 | Caelivren V1 is hackathon project; RecallGraph V5 is deferred personal project | Preserved from user direction |
 | ADR-02 | Consent binds one exact plan digest | Mandatory correction to prior generic-toggle simulator |
 | ADR-03 | Immutable intent bounds plus versioned policy exceptions | Prevent temporary consent from becoming permanent authority |
 | ADR-04 | Non-upgradeable custom executor, separate registry | Stable verifying domain and explicit administrative boundary |

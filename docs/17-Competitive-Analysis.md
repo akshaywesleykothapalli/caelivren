@@ -2,7 +2,7 @@
 
 Review date: 5 December 2026. Scope: selected official protocol/product documentation and original ETHGlobal showcase descriptions. Competitor claims below are author-reported; repositories, deployment security and customer usage have not been exhaustively audited. This is not a patent search or proof of uniqueness.
 
-| Primary source | Established or described capability | Consequence for ConsentFrontier |
+| Primary source | Established or described capability | Consequence for Caelivren |
 | --- | --- | --- |
 | [AP2 authorization framework](https://ap2-protocol.org/ap2/agent_authorization/) | Verifiable mandate chains and transaction key binding | Do not claim invention of signed mandates or transaction-bound authority |
 | [Bloxchain Protocol](https://github.com/PracticalParticle/Bloxchain-Protocol) | Governed operations, roles, reviews and on-chain guardrails | Do not claim invention of account policy governance |
@@ -26,6 +26,6 @@ This combination is a design hypothesis until implemented and compared empirical
 
 ## Evidence quality and commercial work
 
-The sources show real engineering mechanisms and analogous product needs. No direct ConsentFrontier customer interviews, pilots, transaction volume, savings, pricing acceptance or retention data exists. The supplier/treasury demo is an illustrative scenario, not demand validation. Interview treasury/procurement platform operators about a recent blocked transaction, authority boundaries, alternative approval workflow, tolerance for exception requests and willingness to integrate. Capture disconfirming evidence as well as enthusiasm.
+The sources show real engineering mechanisms and analogous product needs. No direct Caelivren customer interviews, pilots, transaction volume, savings, pricing acceptance or retention data exists. The supplier/treasury demo is an illustrative scenario, not demand validation. Interview treasury/procurement platform operators about a recent blocked transaction, authority boundaries, alternative approval workflow, tolerance for exception requests and willingness to integrate. Capture disconfirming evidence as well as enthusiasm.
 
 Measure a prototype against a simple baseline: always reject, always request treasury escalation, and enumerate alternatives without consent minimization. Report completion rate, number of required authorities and amount of scoped authority using identical frozen scenarios. Synthetic scenarios cannot justify a customer productivity claim.
