@@ -1,6 +1,6 @@
 {
   "mode": "live",
-  "checkedAt": "2026-12-05T07:26:44.324Z",
+  "checkedAt": "2026-12-05T09:04:34.717Z",
   "chainId": 11155111,
   "versions": {
     "@bloxchain/sdk": "2.0.2",
@@ -84,8 +84,8 @@
       "detail": "Requires funded wallet, test-token liquidity and an actual governed settlement receipt."
     }
   ],
-  "blockNumber": "12274594",
-  "blockHash": "0x7a3aa16f72bb944ebffb8b49238d18d25ed05cbb25534ffaef579ec95adcf7c4",
+  "blockNumber": "12275026",
+  "blockHash": "0x8558443b8f89976848cca2e725e5ae4d47aee7c3194b4a2c7aed8d6bdae3d3ea",
   "account": null,
   "ens": null,
   "gates": {
@@ -95,6 +95,6 @@
   },
   "timing": {
     "directApprovalMinimumSeconds": 86400,
-    "metaApproval": "Separate signer/broadcaster permission path; exact governed execution not yet tested."
+    "metaApproval": "Separate signer/broadcaster path passed local Sepolia-fork settlement testing; project-controlled public deployment remains pending."
   }
 }

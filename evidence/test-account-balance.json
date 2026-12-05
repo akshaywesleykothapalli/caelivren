@@ -1,10 +1,10 @@
 {
-  "checkedAt": "2026-12-05T08:38:37.055Z",
+  "checkedAt": "2026-12-05T08:42:24.110Z",
   "address": "0x6A1eF9a9BEd3416FcECB75e0F7E6C210B2Ab493f",
   "chainId": 11155111,
-  "blockNumber": "12274910",
-  "balanceWei": "0",
-  "testEth": "0",
+  "blockNumber": "12274927",
+  "balanceWei": "50000000000000000",
+  "testEth": "0.05",
   "nonce": 0,
   "hasCode": false,
   "scope": "User-provided test account; public reads only. No wallet request or transaction sent."
