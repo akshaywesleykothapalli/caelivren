@@ -984,6 +984,79 @@
       "expected": "refuse: consumed signature replayed",
       "status": "PASS",
       "explorer": "https://sepolia.etherscan.io/tx/0xcb62913ad2c8d4dcfa0252223bace65c39a93e88a9148c6973fb1a66c42197ee"
+    },
+    "revoke": {
+      "transactionHash": "0x426caa39169728585a050c274bdaa218fb54f25f0e587f6bb7addb793afa254a",
+      "blockNumber": "12276576",
+      "gasLimit": "70000000",
+      "gasUsed": "2874076",
+      "feeEth": "0.000005680616962152",
+      "explorer": "https://sepolia.etherscan.io/tx/0x426caa39169728585a050c274bdaa218fb54f25f0e587f6bb7addb793afa254a",
+      "checks": [
+        {
+          "name": "Sepolia",
+          "ok": true,
+          "detail": 11155111
+        },
+        {
+          "name": "Sent by broadcaster",
+          "ok": true,
+          "detail": "0x6e99df9334aea3988403ee53abb2327741652de6"
+        },
+        {
+          "name": "Direct to governed account",
+          "ok": true,
+          "detail": "0xd23036ce512d177d03268aea8d35e1202b98494b"
+        },
+        {
+          "name": "Outer success and Bloxchain inner success",
+          "ok": true,
+          "detail": "success"
+        },
+        {
+          "name": "PolicyRegistry.enroll: removed from OWNER and BROADCASTER",
+          "ok": true,
+          "detail": {
+            "owner": false,
+            "broadcaster": false
+          }
+        },
+        {
+          "name": "ConsentExecutor.registerIntent: still OWNER sign + BROADCASTER execute",
+          "ok": true,
+          "detail": {
+            "owner": true,
+            "broadcaster": true
+          }
+        },
+        {
+          "name": "WETH.approve: still OWNER sign + BROADCASTER execute",
+          "ok": true,
+          "detail": {
+            "owner": true,
+            "broadcaster": true
+          }
+        },
+        {
+          "name": "ConsentExecutor.settle: still OWNER sign + BROADCASTER execute",
+          "ok": true,
+          "detail": {
+            "owner": true,
+            "broadcaster": true
+          }
+        }
+      ],
+      "status": "PASS",
+      "checkedAt": "2026-12-05T14:56:15.433Z"
+    },
+    "revoke7b": {
+      "name": "7b Refused: fresh owner-signed enroll, broadcaster submission simulated (eth_call, nothing sent)",
+      "result": "NoPermission",
+      "status": "PASS",
+      "layer": "eth_call from the user's browser via MetaMask RPC (scripts helper simulateGovernedCall, fork-validated in evidence/P4-revocation-rehearsal.json)",
+      "observedBy": "panel 03 result shown in the user's screenshot; the owner signature was discarded after simulation, so the agent could not re-run it independently",
+      "afterBlock": "12276576",
+      "recordedAt": "2026-12-05T14:59:13.264726Z"
     }
   },
   "summary": {

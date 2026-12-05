@@ -11,6 +11,9 @@ async function artifact(file:string,name:string){const j=JSON.parse(await readFi
 export async function GET(){
  try{
   const {network}=officialNetwork();
-  return NextResponse.json({...PUBLIC_SETUP,broadcasterFundingWei:PUBLIC_SETUP.broadcasterFundingWei.toString(),chainId:11155111,guardDefinitions:getOfficialAddress(network,'GuardControllerDefinitions'),rbacDefinitions:getOfficialAddress(network,'RuntimeRBACDefinitions'),uniswapFactory:uniswap.factory,uniswapRouter:uniswap.router,artifacts:{registry:await artifact('PolicyRegistry.sol','PolicyRegistry'),executor:await artifact('ConsentExecutor.sol','ConsentExecutor')}});
+  // Verified deployments from evidence (public addresses), so later steps work in a browser without the local record.
+  const ev=JSON.parse(await readFile(resolve(process.cwd(),'evidence/governed-setup.json'),'utf8').catch(()=>'{}'));
+  const deployed=ev.steps?.registry?.status==='PASS'&&ev.steps?.executor?.status==='PASS'?{registry:ev.steps.registry.address,executor:ev.steps.executor.address}:null;
+  return NextResponse.json({...PUBLIC_SETUP,deployed,broadcasterFundingWei:PUBLIC_SETUP.broadcasterFundingWei.toString(),chainId:11155111,guardDefinitions:getOfficialAddress(network,'GuardControllerDefinitions'),rbacDefinitions:getOfficialAddress(network,'RuntimeRBACDefinitions'),uniswapFactory:uniswap.factory,uniswapRouter:uniswap.router,artifacts:{registry:await artifact('PolicyRegistry.sol','PolicyRegistry'),executor:await artifact('ConsentExecutor.sol','ConsentExecutor')}});
  }catch(e){return NextResponse.json({error:e instanceof Error?e.message:'Setup configuration unavailable. Run npm run contracts:compile.'},{status:500});}
 }

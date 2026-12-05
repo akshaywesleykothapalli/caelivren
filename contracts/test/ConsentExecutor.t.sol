@@ -12,6 +12,7 @@ interface Vm {
     function expectRevert(bytes4) external;
     function expectRevert() external;
     function warp(uint256) external;
+    function chainId(uint256) external;
 }
 
 contract ConsentExecutorTest {
@@ -379,6 +380,95 @@ contract ConsentExecutorTest {
         uint256 n = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141;
         ds[0].signature = abi.encodePacked(r, bytes32(n - uint256(z)), v == 27 ? uint8(28) : uint8(27));
         vm.expectRevert(ConsentExecutor.InvalidSignature.selector);
+        submit(p, q, ds);
+    }
+
+    // --- P4 C4 negatives: signature domain/chain/signer, consent window, revocation, asset, mutation ---
+
+    function resign(uint256 key, ConsentExecutor ex, T.SignedDelta memory s) internal returns (T.SignedDelta memory) {
+        (uint8 v, bytes32 r, bytes32 z) = vm.sign(key, ex.hashDelta(s.delta));
+        s.signature = abi.encodePacked(r, z, v);
+        return s;
+    }
+
+    function test_WrongSignerRejected() public {
+        (T.SettlementPlan memory p, T.QuoteEvidence memory q) = plan(105, false, 1);
+        T.SignedDelta[] memory ds = one(p);
+        ds[0] = resign(9, executor, ds[0]);
+        vm.expectRevert(ConsentExecutor.InvalidSignature.selector);
+        submit(p, q, ds);
+    }
+
+    function test_OtherExecutorDomainSignatureRejected() public {
+        ConsentExecutor other = new ConsentExecutor(registry, address(factory), address(router));
+        (T.SettlementPlan memory p, T.QuoteEvidence memory q) = plan(105, false, 1);
+        T.SignedDelta[] memory ds = one(p);
+        ds[0] = resign(1, other, ds[0]);
+        vm.expectRevert(ConsentExecutor.InvalidSignature.selector);
+        submit(p, q, ds);
+    }
+
+    function test_OtherChainSignatureRejected() public {
+        (T.SettlementPlan memory p, T.QuoteEvidence memory q) = plan(105, false, 1);
+        T.SignedDelta[] memory ds = one(p);
+        // Constant restore: under via-ir a local copy of block.chainid may be re-read after the cheatcode.
+        require(block.chainid == 31337);
+        vm.chainId(1);
+        ds[0] = resign(1, executor, ds[0]);
+        vm.chainId(31337);
+        vm.expectRevert(ConsentExecutor.InvalidSignature.selector);
+        submit(p, q, ds);
+    }
+
+    function test_ExpiredConsentRejectedBeforePlanDeadline() public {
+        (T.SettlementPlan memory p, T.QuoteEvidence memory q) = plan(105, false, 1);
+        T.SignedDelta[] memory ds = one(p);
+        ds[0].delta.validUntil = uint64(block.timestamp + 10);
+        ds[0] = resign(1, executor, ds[0]);
+        vm.warp(block.timestamp + 11);
+        require(block.timestamp < p.deadline);
+        vm.expectRevert(ConsentExecutor.Expired.selector);
+        submit(p, q, ds);
+    }
+
+    function test_NotYetValidConsentRejected() public {
+        (T.SettlementPlan memory p, T.QuoteEvidence memory q) = plan(105, false, 1);
+        T.SignedDelta[] memory ds = one(p);
+        ds[0].delta.validAfter = uint64(block.timestamp + 5);
+        ds[0] = resign(1, executor, ds[0]);
+        vm.expectRevert(ConsentExecutor.Expired.selector);
+        submit(p, q, ds);
+    }
+
+    function test_PausedPolicyRevokesSignedConsent() public {
+        (T.SettlementPlan memory p, T.QuoteEvidence memory q) = plan(105, false, 1);
+        T.SignedDelta[] memory ds = one(p);
+        vm.prank(treasury);
+        registry.setPaused(address(account), 1, 1, true);
+        vm.expectRevert(ConsentExecutor.PolicyStale.selector);
+        submit(p, q, ds);
+        (p, q) = plan(105, false, 2);
+        T.PolicyRef[3] memory r = refs();
+        r[0].version = 2;
+        vm.expectRevert(ConsentExecutor.PolicyPaused.selector);
+        account.execute(address(executor), abi.encodeCall(executor.settle, (p, r, q, new T.SignedDelta[](0))));
+    }
+
+    function test_UnauthorizedOutputAssetRejected() public {
+        MockToken outC = new MockToken("OUT-C");
+        (T.SettlementPlan memory p, T.QuoteEvidence memory q) = plan(99, false, 1);
+        p.tokenOut = address(outC);
+        p.callDataHash = keccak256(executor.swapData(p));
+        vm.expectRevert(ConsentExecutor.HardConstraint.selector);
+        submit(p, q, new T.SignedDelta[](0));
+    }
+
+    function test_PlanMutatedAfterApprovalRejected() public {
+        (T.SettlementPlan memory p, T.QuoteEvidence memory q) = plan(105, false, 1);
+        T.SignedDelta[] memory ds = one(p);
+        p.minAmountOut = 1050;
+        p.callDataHash = keccak256(executor.swapData(p));
+        vm.expectRevert(ConsentExecutor.InvalidDelta.selector);
         submit(p, q, ds);
     }
 }

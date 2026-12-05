@@ -3,14 +3,14 @@
  * Mirrors the sequence tested in scripts/fork-settlement.ts. Holds no keys: every signature and transaction
  * goes through the supplied WalletClient (MetaMask in the browser, unlocked Anvil accounts on a local fork).
  */
-import {encodeFunctionData,toFunctionSelector,toFunctionSignature,parseAbi,keccak256,stringToHex,type Abi,type Address,type Chain,type Hex,type PublicClient,type WalletClient} from 'viem';
-import {GuardController,RuntimeRBAC,MetaTransactionSigner,metaTxDeadlineFor,guardConfigBatchExecutionParams,encodeRegisterFunction,encodeAddTargetToWhitelist,roleConfigBatchExecutionParams,encodeAddFunctionToRole,GuardConfigActionType,RoleConfigActionType,GUARD_CONTROLLER_FUNCTION_SELECTORS as GS,GUARD_CONTROLLER_OPERATION_TYPES as GO,RUNTIME_RBAC_FUNCTION_SELECTORS as RS,RUNTIME_RBAC_OPERATION_TYPES as RO,TxAction,assertInnerSuccess,type MetaTransaction} from '@bloxchain/sdk';
+import {decodeErrorResult,encodeFunctionData,toFunctionSelector,toFunctionSignature,parseAbi,keccak256,stringToHex,type Abi,type Address,type Chain,type Hex,type PublicClient,type WalletClient} from 'viem';
+import {GuardController,RuntimeRBAC,MetaTransactionSigner,metaTxDeadlineFor,guardConfigBatchExecutionParams,encodeRegisterFunction,encodeAddTargetToWhitelist,roleConfigBatchExecutionParams,encodeAddFunctionToRole,encodeRemoveFunctionFromRole,GuardConfigActionType,RoleConfigActionType,GUARD_CONTROLLER_FUNCTION_SELECTORS as GS,GUARD_CONTROLLER_OPERATION_TYPES as GO,RUNTIME_RBAC_FUNCTION_SELECTORS as RS,RUNTIME_RBAC_OPERATION_TYPES as RO,TxAction,assertInnerSuccess,ALL_ERROR_ABI,ABIS,type MetaTransaction} from '@bloxchain/sdk';
 
 export type Artifact={abi:Abi;bytecode:Hex};
 export type SetupConfig={chain:Chain;account:Address;owner:Address;broadcaster:Address;guardDefinitions:Address;rbacDefinitions:Address;uniswapFactory:Address;uniswapRouter:Address;tokenIn:Address;tokenOut:Address;signers:readonly [Address,Address,Address]};
 export type Contracts={registry:Address;executor:Address};
 /** One owner-signed, broadcaster-submitted governed operation. */
-export type MetaRequest={id:'guard'|'role'|'enroll'|'registerIntent'|'approve'|'settle';label:string;kind:'guard'|'role'|'call';target:Address;executionSelector:Hex;executionParams:Hex;operation:Hex;handlerSelector:Hex;summary:string[]};
+export type MetaRequest={id:'guard'|'role'|'revoke'|'enroll'|'registerIntent'|'approve'|'settle';label:string;kind:'guard'|'role'|'call';target:Address;executionSelector:Hex;executionParams:Hex;operation:Hex;handlerSelector:Hex;summary:string[]};
 
 const labelHash=(s:string):Hex=>keccak256(stringToHex(s));
 // SDK 2.0.2 ROLES exports double-encode the label; derive canonical bytes32 hashes (as in fork-settlement.ts).
@@ -45,6 +45,14 @@ export function guardRequest(pc:PublicClient,cfg:SetupConfig,defs:ReturnType<typ
 export function roleRequest(pc:PublicClient,cfg:SetupConfig,defs:ReturnType<typeof functionDefs>):MetaRequest{
  const actions=defs.flatMap(d=>[{actionType:RoleConfigActionType.ADD_FUNCTION_TO_ROLE,data:encodeAddFunctionToRole(pc,cfg.rbacDefinitions,ROLES.OWNER_ROLE,{functionSelector:d.selector,grantedActionsBitmap:1<<TxAction.SIGN_META_REQUEST_AND_APPROVE})},{actionType:RoleConfigActionType.ADD_FUNCTION_TO_ROLE,data:encodeAddFunctionToRole(pc,cfg.rbacDefinitions,ROLES.BROADCASTER_ROLE,{functionSelector:d.selector,grantedActionsBitmap:1<<TxAction.EXECUTE_META_REQUEST_AND_APPROVE})}]);
  return {id:'role',label:'Owner may sign, broadcaster may execute — these 4 functions only',kind:'role',target:cfg.account,executionSelector:RS.ROLE_CONFIG_BATCH_EXECUTE_SELECTOR as Hex,executionParams:roleConfigBatchExecutionParams(pc,cfg.rbacDefinitions,actions) as Hex,operation:RO.ROLE_CONFIG_BATCH as Hex,handlerSelector:RS.ROLE_CONFIG_BATCH_META_SELECTOR as Hex,summary:defs.map(d=>`${d.label}: OWNER sign-only, BROADCASTER execute-only`)};
+}
+
+/** Revocation: remove the given functions from OWNER_ROLE (sign) and BROADCASTER_ROLE (execute) in one role batch.
+ *  Function registration and target whitelist are left in place: without a role grant nobody can sign or execute them. */
+export function revokeRequest(pc:PublicClient,cfg:SetupConfig,defs:ReturnType<typeof functionDefs>):MetaRequest{
+ if(!defs.length)throw new Error('Nothing to revoke.');
+ const actions=defs.flatMap(d=>[ROLES.OWNER_ROLE,ROLES.BROADCASTER_ROLE].map(role=>({actionType:RoleConfigActionType.REMOVE_FUNCTION_FROM_ROLE,data:encodeRemoveFunctionFromRole(pc,cfg.rbacDefinitions,role,d.selector as Hex)})));
+ return {id:'revoke',label:`Revoke ${defs.map(d=>d.label).join(', ')} from owner and broadcaster`,kind:'role',target:cfg.account,executionSelector:RS.ROLE_CONFIG_BATCH_EXECUTE_SELECTOR as Hex,executionParams:roleConfigBatchExecutionParams(pc,cfg.rbacDefinitions,actions) as Hex,operation:RO.ROLE_CONFIG_BATCH as Hex,handlerSelector:RS.ROLE_CONFIG_BATCH_META_SELECTOR as Hex,summary:defs.map(d=>`${d.label} ${d.selector}: remove OWNER sign and BROADCASTER execute`)};
 }
 
 export function enrollArgs(cfg:SetupConfig,maxInput:bigint=ENROLL_POLICY.maxInput){
@@ -122,3 +130,14 @@ export async function confirmGoverned(pc:PublicClient,cfg:SetupConfig,hash:Hex,a
 }
 /** For intended rejections: returns the receipt status without throwing. */
 export async function receiptStatus(pc:PublicClient,hash:Hex){const r=await pc.waitForTransactionReceipt({hash,timeout:300_000});return {status:r.status,blockNumber:r.blockNumber,gasUsed:r.gasUsed};}
+
+/** Read-only: eth_call of a governed execution submission from `from`. Returns 'OK' or the decoded custom error
+ *  (e.g. NoPermission). Never sends a transaction. Used to prove refusals without mining failures. */
+export async function simulateGovernedCall(pc:PublicClient,cfg:SetupConfig,signed:MetaTransaction,from:Address):Promise<string>{
+ const abi=(ABIS as unknown as Record<string,Abi>).GuardController;
+ const data=encodeFunctionData({abi,functionName:'requestAndApproveExecution',args:[signed as never]});
+ try{await pc.call({account:from,to:cfg.account,data,gas:OUTER_GAS_LIMIT});return 'OK';}
+ catch(e){let d:unknown=e;while(d&&typeof d==='object'&&!(typeof (d as {data?:unknown}).data==='string')&&'cause' in d)d=(d as {cause:unknown}).cause;
+  const raw=(d as {data?:Hex})?.data;if(raw&&raw.length>=10){try{const r=decodeErrorResult({abi:ALL_ERROR_ABI,data:raw});return r.errorName;}catch{return `revert ${raw.slice(0,10)}`;}}
+  return `error: ${String((e as Error).message).slice(0,120)}`;}
+}

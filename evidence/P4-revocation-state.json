@@ -1,0 +1,120 @@
+{
+  "before": {
+    "block": "12276504",
+    "rows": [
+      {
+        "label": "PolicyRegistry.enroll",
+        "selector": "0xc15596b7",
+        "ownerBitmap": [
+          8
+        ],
+        "broadcasterBitmap": [
+          64
+        ],
+        "whitelist": [
+          "0x045E4Db6b4251A36AaBbe08D3E9172d54121AaF8"
+        ]
+      },
+      {
+        "label": "ConsentExecutor.registerIntent",
+        "selector": "0xd34058f8",
+        "ownerBitmap": [
+          8
+        ],
+        "broadcasterBitmap": [
+          64
+        ],
+        "whitelist": [
+          "0x40C7D1Cce7F76D5B168c90fe1B519EdaF78c7Af6"
+        ]
+      },
+      {
+        "label": "WETH.approve",
+        "selector": "0x095ea7b3",
+        "ownerBitmap": [
+          8
+        ],
+        "broadcasterBitmap": [
+          64
+        ],
+        "whitelist": [
+          "0xfFf9976782d46CC05630D1f6eBAb18b2324d6B14"
+        ]
+      },
+      {
+        "label": "ConsentExecutor.settle",
+        "selector": "0xab91cc5a",
+        "ownerBitmap": [
+          8
+        ],
+        "broadcasterBitmap": [
+          64
+        ],
+        "whitelist": [
+          "0x40C7D1Cce7F76D5B168c90fe1B519EdaF78c7Af6"
+        ]
+      }
+    ],
+    "enrolled": true,
+    "broadcasterEth": "0.009754865519610729",
+    "ownerEth": "0.039686698444806065",
+    "checkedAt": "2026-12-05T14:39:02.425Z"
+  },
+  "after-r1": {
+    "block": "12276578",
+    "rows": [
+      {
+        "label": "PolicyRegistry.enroll",
+        "selector": "0xc15596b7",
+        "ownerBitmap": [],
+        "broadcasterBitmap": [],
+        "whitelist": [
+          "0x045E4Db6b4251A36AaBbe08D3E9172d54121AaF8"
+        ]
+      },
+      {
+        "label": "ConsentExecutor.registerIntent",
+        "selector": "0xd34058f8",
+        "ownerBitmap": [
+          8
+        ],
+        "broadcasterBitmap": [
+          64
+        ],
+        "whitelist": [
+          "0x40C7D1Cce7F76D5B168c90fe1B519EdaF78c7Af6"
+        ]
+      },
+      {
+        "label": "WETH.approve",
+        "selector": "0x095ea7b3",
+        "ownerBitmap": [
+          8
+        ],
+        "broadcasterBitmap": [
+          64
+        ],
+        "whitelist": [
+          "0xfFf9976782d46CC05630D1f6eBAb18b2324d6B14"
+        ]
+      },
+      {
+        "label": "ConsentExecutor.settle",
+        "selector": "0xab91cc5a",
+        "ownerBitmap": [
+          8
+        ],
+        "broadcasterBitmap": [
+          64
+        ],
+        "whitelist": [
+          "0x40C7D1Cce7F76D5B168c90fe1B519EdaF78c7Af6"
+        ]
+      }
+    ],
+    "enrolled": true,
+    "broadcasterEth": "0.009749184902648577",
+    "ownerEth": "0.039686698444806065",
+    "checkedAt": "2026-12-05T14:56:23.854Z"
+  }
+}

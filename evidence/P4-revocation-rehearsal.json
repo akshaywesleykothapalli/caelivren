@@ -1,0 +1,83 @@
+{
+  "mode": "local-sepolia-fork rehearsal (disposable accounts; not public evidence)",
+  "sourceBlock": "12276515",
+  "checkedAt": "2026-12-05T14:42:06.527Z",
+  "steps": [
+    {
+      "name": "Setup as P1: account, guard, roles, enroll",
+      "account": "0x77186c3B66D2F328A081719756EB55b0329C19CC"
+    },
+    {
+      "name": "R1 revoke enroll from OWNER and BROADCASTER (one role batch)",
+      "forkGas": "795476",
+      "permissions": [
+        {
+          "label": "PolicyRegistry.enroll",
+          "owner": false,
+          "broadcaster": false
+        },
+        {
+          "label": "ConsentExecutor.registerIntent",
+          "owner": true,
+          "broadcaster": true
+        },
+        {
+          "label": "WETH.approve",
+          "owner": true,
+          "broadcaster": true
+        },
+        {
+          "label": "ConsentExecutor.settle",
+          "owner": true,
+          "broadcaster": true
+        }
+      ]
+    },
+    {
+      "name": "R1 refusal: fresh owner-signed enroll, broadcaster submits (simulation)",
+      "result": "NoPermission",
+      "simulateGovernedCall": "NoPermission"
+    },
+    {
+      "name": "R1 control: registerIntent still allowed",
+      "forkGas": "1204678",
+      "simulateGovernedCall": "OK"
+    },
+    {
+      "name": "R2 revoke registerIntent, WETH.approve, settle (one role batch)",
+      "forkGas": "1440027",
+      "permissions": [
+        {
+          "label": "PolicyRegistry.enroll",
+          "owner": false,
+          "broadcaster": false
+        },
+        {
+          "label": "ConsentExecutor.registerIntent",
+          "owner": false,
+          "broadcaster": false
+        },
+        {
+          "label": "WETH.approve",
+          "owner": false,
+          "broadcaster": false
+        },
+        {
+          "label": "ConsentExecutor.settle",
+          "owner": false,
+          "broadcaster": false
+        }
+      ]
+    },
+    {
+      "name": "R2 refusal: registerIntent after full revocation (simulation)",
+      "result": "NoPermission"
+    },
+    {
+      "name": "R2 refusal mined on fork (reverted receipt)",
+      "receipt": "reverted",
+      "forkGas": "69161"
+    }
+  ],
+  "status": "PASS"
+}
