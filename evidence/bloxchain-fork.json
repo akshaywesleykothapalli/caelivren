@@ -1,0 +1,48 @@
+{
+  "mode": "local-sepolia-fork",
+  "sourceChainId": 11155111,
+  "sourceBlock": "12274594",
+  "localChainId": 31337,
+  "checkedAt": "2026-12-05T07:57:07.387Z",
+  "checks": [
+    {
+      "name": "Official factory account creation and owner gate",
+      "status": "PASS",
+      "account": "0x796Ed6a5987d8bb7a6AC5Cd94C0Eb7A432fa9675",
+      "owner": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+      "broadcaster": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+      "recovery": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+      "localTransactionHash": "0x96475a4078770eab782fca593c3d9a122c80a884355ee899c9bed4327b7385fc",
+      "gasUsed": "16152485"
+    },
+    {
+      "name": "Separately signed meta approval executes without direct-approval delay",
+      "status": "PASS",
+      "newRecovery": "0x90F79bf6EB2c4f870365E785982E1f101E93b906",
+      "elapsedBlockSeconds": "5",
+      "localTransactionHash": "0x002e4515e87a379666d0f043841db8bd545f027d401849814d4c8599dcc1b2a4"
+    },
+    {
+      "name": "Account-layer unauthorized operation rejected",
+      "status": "PASS",
+      "localTransactionHash": "0xccc36e5b7cca3d35a3e806a65b276bea2185acf2342941eb13e8c386479c1379"
+    },
+    {
+      "name": "Official governed account executes exact-plan consent and genuine forked Uniswap settlement",
+      "status": "PASS",
+      "registry": "0xf1a38678e30ffb4990ee31b522ab145711390e0c",
+      "executor": "0xb49f947712d7d0c376a0681afc85fcfd09b9883f",
+      "pool": "0x3289680dD4d6C10bb19b899729cda5eEF58AEfF1",
+      "amountIn": "100000000000000",
+      "amountOut": "4682919",
+      "requiredAuthority": "0xfF6c5644Ba9d1c7d49fB1be39503Fb03187F5224",
+      "localTransactionHash": "0x91d02c625b46cc953f6b14c45240fb6b8f0242e9a5cf871b8b7af68be38f7bfb",
+      "scope": "LOCAL FORK ONLY; actual forked Uniswap contracts, disposable local wallets. No public settlement or sponsor eligibility claimed."
+    },
+    {
+      "name": "Bootstrap token-approval grant revoked after setup; account blocks another approval",
+      "status": "PASS"
+    }
+  ],
+  "status": "PASS"
+}

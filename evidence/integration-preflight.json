@@ -1,0 +1,100 @@
+{
+  "mode": "live",
+  "checkedAt": "2026-12-05T07:26:44.324Z",
+  "chainId": 11155111,
+  "versions": {
+    "@bloxchain/sdk": "2.0.2",
+    "@bloxchain/contracts": "2.0.0",
+    "viem": "2.58.10",
+    "next": "16.5.0",
+    "solc": "0.8.39"
+  },
+  "catalogId": "createx-v1.1.0",
+  "catalogUpdated": "2026-12-02",
+  "mintGasLimit": "100000000",
+  "factory": "0xd0B7fb73518a6F02A06213c909EcB9F410C48Da8",
+  "implementation": "0xcD82b509a099B69e612eBC8c20bBe9f900b17402",
+  "rpcReachable": true,
+  "checks": [
+    {
+      "name": "BloxchainFactory",
+      "address": "0xd0B7fb73518a6F02A06213c909EcB9F410C48Da8",
+      "status": "PASS",
+      "detail": "1919 bytes; deployment identity still requires source/artifact comparison.",
+      "codeHash": "0x3823949c8494f7ca4fba953bbd199c4c3f2c4284ebf0de5d519857a07c121a8c"
+    },
+    {
+      "name": "BloxchainImplementation",
+      "address": "0xcD82b509a099B69e612eBC8c20bBe9f900b17402",
+      "status": "PASS",
+      "detail": "21053 bytes; deployment identity still requires source/artifact comparison.",
+      "codeHash": "0xbc19cb62a87e3377559bf79e909d8e3e71d6e2621de1df57fe4e4a01e7e9adfd"
+    },
+    {
+      "name": "UniswapFactory",
+      "address": "0x0227628f3F023bb0B980b67D528571c95c6DaC1c",
+      "status": "PASS",
+      "detail": "24535 bytes; deployment identity still requires source/artifact comparison.",
+      "codeHash": "0xacb5afea1f8877239fadd30358add13f2f9d4fb80175402c686d392295224fef"
+    },
+    {
+      "name": "UniswapQuoter",
+      "address": "0xEd1f6473345F45b75F8179591dd5bA1888cf2FB3",
+      "status": "PASS",
+      "detail": "8273 bytes; deployment identity still requires source/artifact comparison.",
+      "codeHash": "0xe4068c0e5f3f2d9980793dd4314d2222dca27d03fd999cb5dca580fd90ceea0e"
+    },
+    {
+      "name": "UniswapRouter",
+      "address": "0x3bFA4769FB09eefC5a80d6E87c3B9C650f7Ae48E",
+      "status": "PASS",
+      "detail": "24497 bytes; deployment identity still requires source/artifact comparison.",
+      "codeHash": "0xe7f98ee73dfe6d5c96cbf8936920f496b1b82f24326d6a415b4144a2252271de"
+    },
+    {
+      "name": "UniswapPositionManager",
+      "address": "0x1238536071E1c677A632429e3655c799b22cDA52",
+      "status": "PASS",
+      "detail": "24384 bytes; deployment identity still requires source/artifact comparison.",
+      "codeHash": "0x390d49631aefbf890c9415457b4639243ff16092ded43ce8f885fde8a5a34868"
+    },
+    {
+      "name": "Linked account runtime versus installed artifact",
+      "status": "PASS",
+      "detail": "Links official libraries and compares full executable runtime, excluding compiler CBOR metadata; account template storage/roles still require separate checks."
+    },
+    {
+      "name": "Factory implementation pin",
+      "status": "PASS",
+      "detail": "0xcD82b509a099B69e612eBC8c20bBe9f900b17402"
+    },
+    {
+      "name": "Governed account",
+      "status": "PENDING",
+      "detail": "Connect an owner wallet, create or enter the actual governed account, then prove allowed/rejected operations."
+    },
+    {
+      "name": "ENSv2 registered name",
+      "status": "PENDING",
+      "detail": "Enter a registered Sepolia name; no name was registered by the app."
+    },
+    {
+      "name": "Genuine pool quote and swap",
+      "status": "PENDING",
+      "detail": "Requires funded wallet, test-token liquidity and an actual governed settlement receipt."
+    }
+  ],
+  "blockNumber": "12274594",
+  "blockHash": "0x7a3aa16f72bb944ebffb8b49238d18d25ed05cbb25534ffaef579ec95adcf7c4",
+  "account": null,
+  "ens": null,
+  "gates": {
+    "bloxchain": "PENDING",
+    "ens": "PENDING",
+    "uniswap": "PENDING"
+  },
+  "timing": {
+    "directApprovalMinimumSeconds": 86400,
+    "metaApproval": "Separate signer/broadcaster permission path; exact governed execution not yet tested."
+  }
+}

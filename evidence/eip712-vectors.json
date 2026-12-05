@@ -1,0 +1,261 @@
+{
+  "mode": "local-anvil",
+  "chainId": 31337,
+  "checkedAt": "2026-12-05T07:40:50.143Z",
+  "compiler": "solc-js 0.8.39 via Foundry",
+  "executor": "0xcf7ed3acca5a467e9e704c703e8d87f634fb0fc9",
+  "vectors": [
+    {
+      "id": "A",
+      "plan": {
+        "intentId": "0x394fcf119db1d4ff7280658cbf5ef04330dd684d490c00e27d65c5aa816c1038",
+        "account": "0x0000000000000000000000000000000000000065",
+        "recipient": "0x0000000000000000000000000000000000000066",
+        "tokenIn": "0x00000000000000000000000000000000000000c9",
+        "tokenOut": "0x00000000000000000000000000000000000000ca",
+        "amountIn": "105000000",
+        "minAmountOut": "1000000",
+        "fee": 500,
+        "sqrtPriceLimitX96": "0",
+        "router": "0x00000000000000000000000000000000000001f5",
+        "pool": "0x000000000000000000000000000000000000012d",
+        "callDataHash": "0xb79aa1cdccd5cfd6d951febdcf0eec554f749c9e7216f71d1954e48e933f46d4",
+        "policyRoot": "0x4c51632962ad39f800663c2d04adde03ad0f824fab899d7fb63f6e9e5067a5fb",
+        "hardConstraintsHash": "0xb9a47b835313ce6a2d52d239c0228cd4ddefb566f0e766d62daa02f7b6c0fd55",
+        "quoteHash": "0xc12cb090fd88a4c0155868cca397817029daef0ddf9f681ff622640f813fc6d4",
+        "quoteBlock": "1",
+        "deadline": "1900000900",
+        "planNonce": "0xeb2fbeeb91f1fadf209b871857eea7bde6702a5f7ce1d8fbadad932a2126e15b"
+      },
+      "quote": {
+        "pool": "0x000000000000000000000000000000000000012d",
+        "amountIn": "105000000",
+        "quotedAmountOut": "1100000",
+        "blockNumber": "1",
+        "blockHash": "0x32429b6758776a08b425b98310e6eb396e5154ddcbf7889f0f0d52398b1cbd91",
+        "validUntil": "1900000900"
+      },
+      "delta": {
+        "planHash": "0x33170cc47d0799c13b76363a9c08d5768e540565c3511d937d2a8c6ab6bd7524",
+        "policyId": "0x9854fa286ba386e0b1e70198023799f27bc0715aeb85b58060febab9e2bec5c3",
+        "policyVersion": "1",
+        "authority": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+        "kind": 1,
+        "asset": "0x00000000000000000000000000000000000000c9",
+        "oldValue": "100",
+        "newValue": "105000000",
+        "nonce": "65",
+        "validAfter": "1900000000",
+        "validUntil": "1900000900"
+      },
+      "hashes": {
+        "hard": "0xb9a47b835313ce6a2d52d239c0228cd4ddefb566f0e766d62daa02f7b6c0fd55",
+        "plan": "0x33170cc47d0799c13b76363a9c08d5768e540565c3511d937d2a8c6ab6bd7524",
+        "quote": "0xc12cb090fd88a4c0155868cca397817029daef0ddf9f681ff622640f813fc6d4",
+        "delta": "0xe3d2233af0f9b7ebf6dd0fe61e7d90c9e7a11af6cd9a04b0d95f64fc5d1a3039"
+      }
+    },
+    {
+      "id": "B",
+      "plan": {
+        "intentId": "0x394fcf119db1d4ff7280658cbf5ef04330dd684d490c00e27d65c5aa816c1038",
+        "account": "0x0000000000000000000000000000000000000065",
+        "recipient": "0x0000000000000000000000000000000000000066",
+        "tokenIn": "0x00000000000000000000000000000000000000c9",
+        "tokenOut": "0x00000000000000000000000000000000000000cb",
+        "amountIn": "99000000",
+        "minAmountOut": "1000000",
+        "fee": 500,
+        "sqrtPriceLimitX96": "0",
+        "router": "0x00000000000000000000000000000000000001f5",
+        "pool": "0x000000000000000000000000000000000000012e",
+        "callDataHash": "0x554803bc88b558a7b1e671b7383f331da855d2971b4cb1ee4c9cd198da058bb9",
+        "policyRoot": "0x4c51632962ad39f800663c2d04adde03ad0f824fab899d7fb63f6e9e5067a5fb",
+        "hardConstraintsHash": "0xb9a47b835313ce6a2d52d239c0228cd4ddefb566f0e766d62daa02f7b6c0fd55",
+        "quoteHash": "0x449f7b7b4ddcd46e7863f8e7407c88790d992f2bf22aca88c1d6c9158149c404",
+        "quoteBlock": "1",
+        "deadline": "1900000900",
+        "planNonce": "0xf3a2eb6aea4ba8701624ba246fef9db7c73bb3070fe80264dbeb96d00da77a21"
+      },
+      "quote": {
+        "pool": "0x000000000000000000000000000000000000012e",
+        "amountIn": "99000000",
+        "quotedAmountOut": "1100000",
+        "blockNumber": "1",
+        "blockHash": "0x32429b6758776a08b425b98310e6eb396e5154ddcbf7889f0f0d52398b1cbd91",
+        "validUntil": "1900000900"
+      },
+      "delta": {
+        "planHash": "0x09fc4878da35ce36f8c69312964f3c3e7e4848d3d4b4b76a7c63aa5e7e409195",
+        "policyId": "0x9854fa286ba386e0b1e70198023799f27bc0715aeb85b58060febab9e2bec5c3",
+        "policyVersion": "1",
+        "authority": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+        "kind": 1,
+        "asset": "0x00000000000000000000000000000000000000c9",
+        "oldValue": "100",
+        "newValue": "99000000",
+        "nonce": "66",
+        "validAfter": "1900000000",
+        "validUntil": "1900000900"
+      },
+      "hashes": {
+        "hard": "0xb9a47b835313ce6a2d52d239c0228cd4ddefb566f0e766d62daa02f7b6c0fd55",
+        "plan": "0x09fc4878da35ce36f8c69312964f3c3e7e4848d3d4b4b76a7c63aa5e7e409195",
+        "quote": "0x449f7b7b4ddcd46e7863f8e7407c88790d992f2bf22aca88c1d6c9158149c404",
+        "delta": "0x412f447f1a71c03ed93c04332accea7611377cf38f0179991b4809893bade6f9"
+      }
+    },
+    {
+      "id": "C",
+      "plan": {
+        "intentId": "0x394fcf119db1d4ff7280658cbf5ef04330dd684d490c00e27d65c5aa816c1038",
+        "account": "0x0000000000000000000000000000000000000065",
+        "recipient": "0x0000000000000000000000000000000000000066",
+        "tokenIn": "0x00000000000000000000000000000000000000c9",
+        "tokenOut": "0x00000000000000000000000000000000000000ca",
+        "amountIn": "98000000",
+        "minAmountOut": "1000000",
+        "fee": 3000,
+        "sqrtPriceLimitX96": "0",
+        "router": "0x00000000000000000000000000000000000001f5",
+        "pool": "0x000000000000000000000000000000000000012f",
+        "callDataHash": "0x181a82a24312dacde3e42d1c6a64f5a0a4a02be04fb66bb271a9a6f44408ceac",
+        "policyRoot": "0x4c51632962ad39f800663c2d04adde03ad0f824fab899d7fb63f6e9e5067a5fb",
+        "hardConstraintsHash": "0xb9a47b835313ce6a2d52d239c0228cd4ddefb566f0e766d62daa02f7b6c0fd55",
+        "quoteHash": "0x6fb72bc374cd22d2df06160499dd4ee19b33a023aa761d454b589b1a3a26d501",
+        "quoteBlock": "1",
+        "deadline": "1900000900",
+        "planNonce": "0xe4f3ea26a70b7835eb37c58d0c7eede1b6e26a88a26a3992e7e68e0eba4549b0"
+      },
+      "quote": {
+        "pool": "0x000000000000000000000000000000000000012f",
+        "amountIn": "98000000",
+        "quotedAmountOut": "1100000",
+        "blockNumber": "1",
+        "blockHash": "0x32429b6758776a08b425b98310e6eb396e5154ddcbf7889f0f0d52398b1cbd91",
+        "validUntil": "1900000900"
+      },
+      "delta": {
+        "planHash": "0x124b88cc6d1f7c88046364b02846623bc9ecc0faa53299a66004062ff8acb1f1",
+        "policyId": "0x9854fa286ba386e0b1e70198023799f27bc0715aeb85b58060febab9e2bec5c3",
+        "policyVersion": "1",
+        "authority": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+        "kind": 1,
+        "asset": "0x00000000000000000000000000000000000000c9",
+        "oldValue": "100",
+        "newValue": "98000000",
+        "nonce": "67",
+        "validAfter": "1900000000",
+        "validUntil": "1900000900"
+      },
+      "hashes": {
+        "hard": "0xb9a47b835313ce6a2d52d239c0228cd4ddefb566f0e766d62daa02f7b6c0fd55",
+        "plan": "0x124b88cc6d1f7c88046364b02846623bc9ecc0faa53299a66004062ff8acb1f1",
+        "quote": "0x6fb72bc374cd22d2df06160499dd4ee19b33a023aa761d454b589b1a3a26d501",
+        "delta": "0xb329d5cc313cadd7802e9e3b7ad238ff394bbeb82812cfc60e9d25e93b7af851"
+      }
+    },
+    {
+      "id": "D",
+      "plan": {
+        "intentId": "0x394fcf119db1d4ff7280658cbf5ef04330dd684d490c00e27d65c5aa816c1038",
+        "account": "0x0000000000000000000000000000000000000065",
+        "recipient": "0x0000000000000000000000000000000000000066",
+        "tokenIn": "0x00000000000000000000000000000000000000c9",
+        "tokenOut": "0x00000000000000000000000000000000000000cb",
+        "amountIn": "97000000",
+        "minAmountOut": "1000000",
+        "fee": 3000,
+        "sqrtPriceLimitX96": "0",
+        "router": "0x00000000000000000000000000000000000001f5",
+        "pool": "0x0000000000000000000000000000000000000130",
+        "callDataHash": "0x4301c02eb92867a03f2bf60fc87cd4c6e2bc60bc761973ef2f64e1fe4d9bc126",
+        "policyRoot": "0x4c51632962ad39f800663c2d04adde03ad0f824fab899d7fb63f6e9e5067a5fb",
+        "hardConstraintsHash": "0xb9a47b835313ce6a2d52d239c0228cd4ddefb566f0e766d62daa02f7b6c0fd55",
+        "quoteHash": "0x6d0794fc8be89fad0bad4d7fb766d97c4109a9f3f8944f5c397c2a432479f633",
+        "quoteBlock": "1",
+        "deadline": "1900000900",
+        "planNonce": "0x4c1649002a9e043ab783413f4605621bc3a7fab89e414387d97cb6685aaf2106"
+      },
+      "quote": {
+        "pool": "0x0000000000000000000000000000000000000130",
+        "amountIn": "97000000",
+        "quotedAmountOut": "1100000",
+        "blockNumber": "1",
+        "blockHash": "0x32429b6758776a08b425b98310e6eb396e5154ddcbf7889f0f0d52398b1cbd91",
+        "validUntil": "1900000900"
+      },
+      "delta": {
+        "planHash": "0x6d45361286ee98fb7a7af88a361f9981f22fcd1790500772218135246963a988",
+        "policyId": "0x9854fa286ba386e0b1e70198023799f27bc0715aeb85b58060febab9e2bec5c3",
+        "policyVersion": "1",
+        "authority": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+        "kind": 1,
+        "asset": "0x00000000000000000000000000000000000000c9",
+        "oldValue": "100",
+        "newValue": "97000000",
+        "nonce": "68",
+        "validAfter": "1900000000",
+        "validUntil": "1900000900"
+      },
+      "hashes": {
+        "hard": "0xb9a47b835313ce6a2d52d239c0228cd4ddefb566f0e766d62daa02f7b6c0fd55",
+        "plan": "0x6d45361286ee98fb7a7af88a361f9981f22fcd1790500772218135246963a988",
+        "quote": "0x6d0794fc8be89fad0bad4d7fb766d97c4109a9f3f8944f5c397c2a432479f633",
+        "delta": "0x68468240806c0fb92be8e172b78550776cd0a6551d28680cba0d20572a1ffe17"
+      }
+    },
+    {
+      "id": "E",
+      "plan": {
+        "intentId": "0x394fcf119db1d4ff7280658cbf5ef04330dd684d490c00e27d65c5aa816c1038",
+        "account": "0x0000000000000000000000000000000000000065",
+        "recipient": "0x0000000000000000000000000000000000000066",
+        "tokenIn": "0x00000000000000000000000000000000000000c9",
+        "tokenOut": "0x00000000000000000000000000000000000000ca",
+        "amountIn": "106000000",
+        "minAmountOut": "1000000",
+        "fee": 3000,
+        "sqrtPriceLimitX96": "0",
+        "router": "0x00000000000000000000000000000000000001f5",
+        "pool": "0x000000000000000000000000000000000000012f",
+        "callDataHash": "0xd69da972239819a0e8e7cbfec19cc49257d7e4639ab6a0fd3aa0b86511c37d94",
+        "policyRoot": "0x4c51632962ad39f800663c2d04adde03ad0f824fab899d7fb63f6e9e5067a5fb",
+        "hardConstraintsHash": "0xb9a47b835313ce6a2d52d239c0228cd4ddefb566f0e766d62daa02f7b6c0fd55",
+        "quoteHash": "0x7ebb13920ec724877264aa9909dff638291bbb42c318153d996fb22bac43817a",
+        "quoteBlock": "1",
+        "deadline": "1900000900",
+        "planNonce": "0x63bf45545763248a483802230d4abc4f5e842431c5429e3a6570bf03c603f81a"
+      },
+      "quote": {
+        "pool": "0x000000000000000000000000000000000000012f",
+        "amountIn": "106000000",
+        "quotedAmountOut": "1100000",
+        "blockNumber": "1",
+        "blockHash": "0x32429b6758776a08b425b98310e6eb396e5154ddcbf7889f0f0d52398b1cbd91",
+        "validUntil": "1900000900"
+      },
+      "delta": {
+        "planHash": "0x8f753ef72e560e851f0f6f8294ce84d9486f4bf0b76701a5f0e9a85906b3f72e",
+        "policyId": "0x9854fa286ba386e0b1e70198023799f27bc0715aeb85b58060febab9e2bec5c3",
+        "policyVersion": "1",
+        "authority": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+        "kind": 1,
+        "asset": "0x00000000000000000000000000000000000000c9",
+        "oldValue": "100",
+        "newValue": "106000000",
+        "nonce": "69",
+        "validAfter": "1900000000",
+        "validUntil": "1900000900"
+      },
+      "hashes": {
+        "hard": "0xb9a47b835313ce6a2d52d239c0228cd4ddefb566f0e766d62daa02f7b6c0fd55",
+        "plan": "0x8f753ef72e560e851f0f6f8294ce84d9486f4bf0b76701a5f0e9a85906b3f72e",
+        "quote": "0x7ebb13920ec724877264aa9909dff638291bbb42c318153d996fb22bac43817a",
+        "delta": "0xcf891e843300f8841937ccc1de386ac678be5e7b54f256d073368a122b644b71"
+      }
+    }
+  ],
+  "assertionsPassed": 16,
+  "scope": "Hash parity only. Local mocks; no public Bloxchain or Uniswap integration claim."
+}

@@ -1,0 +1,10 @@
+import {parseAbi,zeroAddress} from 'viem';
+import {sepoliaClient,uniswap} from './bloxchain';
+const factoryAbi=parseAbi(['function getPool(address tokenA,address tokenB,uint24 fee) view returns(address pool)']);
+// Official QuoterV2 interface: amountIn precedes fee (different from SwapRouter02).
+const quoterAbi=parseAbi(['function quoteExactInputSingle((address tokenIn,address tokenOut,uint256 amountIn,uint24 fee,uint160 sqrtPriceLimitX96) params) returns(uint256 amountOut,uint160 sqrtPriceX96After,uint32 initializedTicksCrossed,uint256 gasEstimate)']);
+const tokenIn='0x1c7d4b196cb0c7b01d743fbc6116a902379c7238' as const;
+const tokenOut='0xfff9976782d46cc05630d1f6ebab18b2324d6b14' as const;
+export async function readLiveQuotes(){const client=sepoliaClient();const block=await client.getBlock();const amountIn=1000000n;const quotes=await Promise.all([500,3000].map(async fee=>{
+ try {const pool=await client.readContract({address:uniswap.factory,abi:factoryAbi,functionName:'getPool',args:[tokenIn,tokenOut,fee],blockNumber:block.number});if(pool===zeroAddress)return {fee,pool,status:'UNAVAILABLE',reason:'No pool deployed for this pair/fee.'};const {result}=await client.simulateContract({address:uniswap.quoter,abi:quoterAbi,functionName:'quoteExactInputSingle',args:[{tokenIn,tokenOut,amountIn,fee,sqrtPriceLimitX96:0n}],blockNumber:block.number});if(result[0]===0n)return {fee,pool,status:'UNAVAILABLE',reason:'No nonzero output quote.'};return {fee,pool,status:'QUOTED',quotedAmountOut:result[0].toString(),gasEstimate:result[3].toString()};}catch{return {fee,status:'UNAVAILABLE',reason:'Pool or quoter read failed; no synthetic quote substituted.'};}
+ }));return {mode:'live-read',chainId:11155111,tokenIn,tokenOut,inputSymbol:'Sepolia USDC',outputSymbol:'Sepolia WETH',inputDecimals:6,outputDecimals:18,amountIn:amountIn.toString(),blockNumber:block.number.toString(),blockHash:block.hash,quotes,notice:'Read-only quotes on a public testnet. Test-token prices do not establish real economic value. No swap or settlement was executed.'};}

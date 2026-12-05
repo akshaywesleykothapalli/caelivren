@@ -1,0 +1,37 @@
+
+> consentfrontier@0.1.0 test:contracts
+> node scripts/forge-desktop.mjs test --offline -vv
+
+No files changed, compilation skipped
+2026-12-05T07:57:19.494172Z  WARN evm::traces: failed to read cache file path="/Users/akshaywesley/.foundry/cache/signatures" err=Read { source: Os { code: 2, kind: NotFound, message: "No such file or directory" }, path: "/Users/akshaywesley/.foundry/cache/signatures" }
+
+Ran 26 tests for contracts/test/ConsentExecutor.t.sol:ConsentExecutorTest
+[PASS] testFuzz_AmountsAboveImmutableCapRevert(uint96) (runs: 1000, μ: 130301, ~: 130301)
+[PASS] test_BaseAuthorizedPlanNeedsNoDelta() (gas: 358877)
+[PASS] test_BurnedNonceCannotBeUsed() (gas: 267051)
+[PASS] test_CancelledIntentCannotSettle() (gas: 128007)
+[PASS] test_DifferentPlanCannotSettleSameIntentTwice() (gas: 467016)
+[PASS] test_DirectEOABypassRejected() (gas: 109868)
+[PASS] test_DuplicateAuthorityDeltaRejected() (gas: 256836)
+[PASS] test_ExpiredPlanRejected() (gas: 119345)
+[PASS] test_FailedSwapRollsBackIntentNonceAndBalances() (gas: 409346)
+[PASS] test_InvalidSignatureRejected() (gas: 241553)
+[PASS] test_MissingApprovalReverts() (gas: 220996)
+[PASS] test_MixedPlanApprovalsRevert() (gas: 281374)
+[PASS] test_NoncanonicalHighSSignatureRejected() (gas: 245179)
+[PASS] test_NonceCannotBeReusedOnFreshIntent() (gas: 942772)
+[PASS] test_OutputBalanceChecksCatchLyingRouter() (gas: 476659)
+[PASS] test_OutputFloorCannotBeWaived() (gas: 143588)
+[PASS] test_PolicySignerCannotBeImpersonated() (gas: 13721)
+[PASS] test_QuoteCalldataMismatchRejected() (gas: 169236)
+[PASS] test_RecipientCannotBeChangedEvenWithNewSignatures() (gas: 130051)
+[PASS] test_ResidualInputRevertsAtomically() (gas: 469428)
+[PASS] test_SatisfiedDomainPolicyChangeInvalidatesPlan() (gas: 185414)
+[PASS] test_SecurityFeeExceptionSettles() (gas: 418134)
+[PASS] test_SupplierOnlyExceptionSettles() (gas: 410096)
+[PASS] test_TwoIndependentExceptionsSettle() (gas: 460334)
+[PASS] test_UnnecessaryApprovalReverts() (gas: 233577)
+[PASS] test_ValidExactPlanSettlesAndClearsRouterAllowance() (gas: 413969)
+Suite result: ok. 26 passed; 0 failed; 0 skipped; finished in 79.08ms (136.01ms CPU time)
+
+Ran 1 test suite in 97.59ms (79.08ms CPU time): 26 tests passed, 0 failed, 0 skipped (26 total tests)

@@ -1,0 +1,30 @@
+{
+  "mode": "live-read",
+  "chainId": 11155111,
+  "tokenIn": "0x1c7d4b196cb0c7b01d743fbc6116a902379c7238",
+  "tokenOut": "0xfff9976782d46cc05630d1f6ebab18b2324d6b14",
+  "inputSymbol": "Sepolia USDC",
+  "outputSymbol": "Sepolia WETH",
+  "inputDecimals": 6,
+  "outputDecimals": 18,
+  "amountIn": "1000000",
+  "blockNumber": "12274598",
+  "blockHash": "0x7f8c5b010a6f50c04a4ada581ed5f6369263daaff5cd3937e4bf21719cea8467",
+  "quotes": [
+    {
+      "fee": 500,
+      "pool": "0x3289680dD4d6C10bb19b899729cda5eEF58AEfF1",
+      "status": "QUOTED",
+      "quotedAmountOut": "21332808106048",
+      "gasEstimate": "95417"
+    },
+    {
+      "fee": 3000,
+      "pool": "0x6Ce0896eAE6D4BD668fDe41BB784548fb8F59b50",
+      "status": "QUOTED",
+      "quotedAmountOut": "21235369718680",
+      "gasEstimate": "95460"
+    }
+  ],
+  "notice": "Read-only quotes on a public testnet. Test-token prices do not establish real economic value. No swap or settlement was executed."
+}

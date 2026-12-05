@@ -1,0 +1,9 @@
+Fork started. Creating official BasicAccount locally...
+Official account created on fork: 0x796Ed6a5987d8bb7a6AC5Cd94C0Eb7A432fa9675
+Testing owner-signs / broadcaster-submits recovery meta approval...
+Governed fork call: enroll
+Governed fork call: registerIntent
+Governed fork call: approve
+Governed fork call: settle
+Governed fork call: approve
+PASS: Official-account creation, immediate meta approval and account-layer rejection on LOCAL FORK. No public transaction sent.

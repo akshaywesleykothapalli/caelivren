@@ -1,0 +1,45 @@
+{
+  "name": "consentfrontier",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "NEXT_TELEMETRY_DISABLED=1 next dev --hostname 127.0.0.1",
+    "build": "NEXT_TELEMETRY_DISABLED=1 next build",
+    "start": "next start --hostname 127.0.0.1",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "preflight": "tsx scripts/preflight.ts",
+    "contracts:compile": "node scripts/forge-desktop.mjs build --offline",
+    "test:contracts": "node scripts/forge-desktop.mjs test --offline -vv",
+    "test:parity": "tsx scripts/test-parity.ts",
+    "quotes": "tsx scripts/quotes.ts",
+    "test:fork": "tsx scripts/test-bloxchain-fork.ts",
+    "test:api": "tsx scripts/smoke-api.ts"
+  },
+  "engines": {
+    "node": ">=22.14.0"
+  },
+  "devDependencies": {
+    "@foundry-rs/anvil": "1.7.1",
+    "@foundry-rs/cast": "1.7.1",
+    "@foundry-rs/forge": "1.7.1",
+    "@types/node": "26.6.11",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "solc": "0.8.39",
+    "tsx": "4.23.15",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  },
+  "dependencies": {
+    "@bloxchain/contracts": "2.0.0",
+    "@bloxchain/sdk": "2.0.2",
+    "@openzeppelin/contracts": "5.6.1",
+    "next": "16.5.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "viem": "2.58.10",
+    "zod": "4.6.7"
+  }
+}

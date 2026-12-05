@@ -1,0 +1,11 @@
+node_modules/
+.next/
+.tooling/
+out/
+cache/
+.env*
+!.env.example
+data/*.sqlite*
+.DS_Store
+*.tsbuildinfo
+broadcast/

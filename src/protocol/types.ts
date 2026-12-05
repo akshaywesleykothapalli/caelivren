@@ -1,0 +1,12 @@
+import type { Address, Hex } from 'viem';
+export type OutputFloor = { token: Address; minAmount: bigint };
+export type HardConstraints = { account: Address; recipient: Address; tokenIn: Address; absoluteMaxInput: bigint; deadline: bigint; outputs: OutputFloor[]; fees: number[]; pools: Address[] };
+export type SettlementPlan = { intentId: Hex; account: Address; recipient: Address; tokenIn: Address; tokenOut: Address; amountIn: bigint; minAmountOut: bigint; fee: number; sqrtPriceLimitX96: bigint; router: Address; pool: Address; callDataHash: Hex; policyRoot: Hex; hardConstraintsHash: Hex; quoteHash: Hex; quoteBlock: bigint; deadline: bigint; planNonce: Hex };
+export type QuoteEvidence = { pool: Address; amountIn: bigint; quotedAmountOut: bigint; blockNumber: bigint; blockHash: Hex; validUntil: bigint };
+export type RequiredAtom = { policyId: Hex; policyVersion: bigint; authority: Address; kind: number; asset: Address; oldValue: bigint; newValue: bigint };
+export type ConsentDelta = RequiredAtom & { planHash: Hex; nonce: bigint; validAfter: bigint; validUntil: bigint };
+export type DomainPolicy = { signer: Address; version: bigint; paused: boolean };
+export type PolicySnapshot = { account: Address; treasury: DomainPolicy & { maxInput: bigint }; supplier: DomainPolicy & { terms: { token: Address; accepted: boolean; invoiceMinimum: bigint }[] }; security: DomainPolicy & { allowedFees: number[] } };
+export type Candidate = { id: string; title: string; plan: SettlementPlan; quote: QuoteEvidence; estimatedGas?: bigint };
+export type EvaluatedCandidate = Candidate & { hardRejections: string[]; required: RequiredAtom[]; inclusionMinimalSets: RequiredAtom[][]; paretoStatus: 'NONDOMINATED' | 'DOMINATED' | 'INELIGIBLE' };
+export type Fixture = { mode: 'fixture'; chainId: number; executor: Address; hard: HardConstraints; policies: PolicySnapshot; candidates: EvaluatedCandidate[]; createdAt: string };
