@@ -37,3 +37,7 @@ Run commands and architecture are in README.md. The local fork test needs workin
 ## Separate test wallet setup update
 
 The existing real-funds address is now explicitly blocked in all account-creation roles, server-side and before wallet submission. Only Ethereum Sepolia can reach a creation request; account/network changes and mismatched factory/roles/calldata are rejected. Added 11 wallet-boundary tests; combined TypeScript suite now has 16 passing tests. All 12 API smoke assertions and the production build pass. Browser-checked setup guidance and the disabled creation control without a test wallet. See evidence/test-wallet-setup.json. No actual wallet request, public transaction or faucet request was sent by the agent. Awaiting the user's separate test-account public address.
+
+## User-provided test account
+
+The user supplied `0x6A1eF9a9BEd3416FcECB75e0F7E6C210B2Ab493f` for Caelivren Test. Public read at Sepolia block 12274910 found 0 test ETH, nonce 0 and no deployed code. No key or signing access was requested. The supplied screenshot still showed Base selected; Ethereum Sepolia selection and free faucet funding are pending. Evidence: evidence/test-account-balance.json. Recheck the balance after funding; the observation is a dated snapshot.

@@ -38,8 +38,8 @@
     },
     {
       "path": "PROGRESS.md",
-      "bytes": 5743,
-      "sha256": "9fd78d2616944e521bbe56b58b5071de3c1f1df437e561d29addf30a8ae1550d"
+      "bytes": 6218,
+      "sha256": "eef4a50bac2376d84ce3da8c8345d3a70a25c1708bd4cf3b15f6edbc697399a0"
     },
     {
       "path": "README.md",
@@ -347,6 +347,11 @@
       "sha256": "cc0533f2f1ea00d1d6f310143015e39028bf1bfdc0f74f898d043b7c3dfee40a"
     },
     {
+      "path": "evidence/test-account-balance.json",
+      "bytes": 330,
+      "sha256": "e93662218f9b9dced33bcad7dd1bebd4b1b8c4e30bec61ff89f4947a5334c8ca"
+    },
+    {
       "path": "evidence/test-wallet-api.txt",
       "bytes": 108,
       "sha256": "373be939ef0d62173e31a71a4e9d2330dbdba00a196aa4bbc025c44fa54b2816"
@@ -385,6 +390,11 @@
       "path": "package.json",
       "bytes": 1325,
       "sha256": "7a4f7fe46406f5f1598de41b1382dbbfbc969c5e6e207d57172cccb7d140c4e8"
+    },
+    {
+      "path": "scripts/check-test-account.ts",
+      "bytes": 1245,
+      "sha256": "d7fc438386ec3f396d78d3819f9d9f6e71cdecee55b1a2b7fe8b269028cb5ffe"
     },
     {
       "path": "scripts/forge-desktop.mjs",

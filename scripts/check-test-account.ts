@@ -1,0 +1,11 @@
+import {sepoliaClient} from '../src/adapters/bloxchain';
+import {getAddress,formatEther,isAddress} from 'viem';
+import {writeFile} from 'node:fs/promises';
+import {isProtectedWallet} from '../src/wallet/testnet';
+const value=process.argv[2];
+if(!value||!isAddress(value))throw new Error('Pass a valid public Ethereum address, never a private key.');
+const address=getAddress(value);if(isProtectedWallet(address))throw new Error('Use the separate test account.');
+const client=sepoliaClient();const chainId=await client.getChainId();if(chainId!==11155111)throw new Error('Wrong RPC chain.');
+const block=await client.getBlockNumber();const [balance,nonce,code]=await Promise.all([client.getBalance({address,blockNumber:block}),client.getTransactionCount({address,blockNumber:block}),client.getCode({address,blockNumber:block})]);
+const report={checkedAt:new Date().toISOString(),address,chainId,blockNumber:block.toString(),balanceWei:balance.toString(),testEth:formatEther(balance),nonce,hasCode:!!code&&code!=='0x',scope:'User-provided test account; public reads only. No wallet request or transaction sent.'};
+await writeFile('evidence/test-account-balance.json',JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report,null,2));
