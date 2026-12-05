@@ -46,17 +46,18 @@ export function buildHard(account:Address,recipient:Address,tokenIn:Address,toke
 export const intentIdFor=(chainId:number,executor:Address,account:Address,nonce:bigint):Hex=>keccak256(encodeAbiParameters([{type:'uint256'},{type:'address'},{type:'address'},{type:'uint256'}],[BigInt(chainId),executor,account,nonce]));
 
 /** Fresh quotes for every allowed fee at one pinned block; candidates are evaluated by the deterministic solver. */
-export async function candidates(pc:PublicClient,o:{chainId:number;executor:Address;router:Address;quoter:Address;intentId:Hex;hard:HardConstraints;policies:PolicySnapshot;root:Hex;poolByFee:Record<number,Address>;tokenOut:Address}):Promise<{block:{number:bigint;hash:Hex;timestamp:bigint};evaluated:EvaluatedCandidate[]}>{
- const b=await pc.getBlock();if(b.number===null||b.hash===null)throw new Error('pending block');
+export async function candidates(pc:PublicClient,o:{chainId:number;executor:Address;router:Address;quoter:Address;intentId:Hex;hard:HardConstraints;policies:PolicySnapshot;root:Hex;poolByFee:Record<number,Address>;tokenOut:Address;amountIn?:bigint;fees?:readonly number[];block?:{number:bigint;hash:Hex;timestamp:bigint}}):Promise<{block:{number:bigint;hash:Hex;timestamp:bigint};evaluated:EvaluatedCandidate[]}>{
+ const b=o.block??await pc.getBlock();if(b.number===null||b.hash===null)throw new Error('pending block');
+ const amountIn=o.amountIn??SWAP.amountIn,fees=o.fees??SWAP.fees;
  const deadline=b.timestamp+SWAP.planTtl;if(deadline>o.hard.deadline)throw new Error('Intent deadline too close; register a new intent.');
  const list:Candidate[]=[];
- for(const fee of SWAP.fees){
-  const {result}=await pc.simulateContract({address:o.quoter,abi:quoterAbi,functionName:'quoteExactInputSingle',args:[{tokenIn:o.hard.tokenIn,tokenOut:o.tokenOut,amountIn:SWAP.amountIn,fee,sqrtPriceLimitX96:0n}],blockNumber:b.number});
-  const quote:QuoteEvidence={pool:o.poolByFee[fee],amountIn:SWAP.amountIn,quotedAmountOut:result[0],blockNumber:b.number,blockHash:b.hash,validUntil:deadline};
+ for(const fee of fees){if(!o.poolByFee[fee])continue;
+  const {result}=await pc.simulateContract({address:o.quoter,abi:quoterAbi,functionName:'quoteExactInputSingle',args:[{tokenIn:o.hard.tokenIn,tokenOut:o.tokenOut,amountIn,fee,sqrtPriceLimitX96:0n}],blockNumber:b.number});
+  const quote:QuoteEvidence={pool:o.poolByFee[fee],amountIn,quotedAmountOut:result[0],blockNumber:b.number,blockHash:b.hash,validUntil:deadline};
   const minAmountOut=result[0]*(10_000n-SWAP.slippageBps)/10_000n;
-  const plan:SettlementPlan={intentId:o.intentId,account:o.hard.account,recipient:o.hard.recipient,tokenIn:o.hard.tokenIn,tokenOut:o.tokenOut,amountIn:SWAP.amountIn,minAmountOut,fee,sqrtPriceLimitX96:0n,router:o.router,pool:o.poolByFee[fee],callDataHash:'0x',policyRoot:o.root,hardConstraintsHash:hashHard(o.hard),quoteHash:hashQuote(quote),quoteBlock:b.number,deadline,planNonce:labelHash(`caelivren-live-${o.intentId}-${fee}-${b.number}`)};
+  const plan:SettlementPlan={intentId:o.intentId,account:o.hard.account,recipient:o.hard.recipient,tokenIn:o.hard.tokenIn,tokenOut:o.tokenOut,amountIn,minAmountOut,fee,sqrtPriceLimitX96:0n,router:o.router,pool:o.poolByFee[fee],callDataHash:'0x',policyRoot:o.root,hardConstraintsHash:hashHard(o.hard),quoteHash:hashQuote(quote),quoteBlock:b.number,deadline,planNonce:labelHash(`caelivren-live-${o.intentId}-${fee}-${b.number}`)};
   plan.callDataHash=keccak256(swapData(plan));
-  list.push({id:`fee-${fee}`,title:`WETH→USDC ${fee/10_000}% pool`,plan,quote,estimatedGas:result[3]});
+  list.push({id:`${o.tokenOut.slice(0,6).toLowerCase()}-fee-${fee}`,title:`${fee/10_000}% pool → ${o.tokenOut.slice(0,6)}…${o.tokenOut.slice(-4)}`,plan,quote,estimatedGas:result[3]});
  }
  return {block:{number:b.number,hash:b.hash,timestamp:b.timestamp},evaluated:solve(list,o.hard,o.policies)};
 }
