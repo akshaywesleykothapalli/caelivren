@@ -10,6 +10,7 @@ import {sepolia} from 'viem/chains';
 import type {MetaTransaction} from '@bloxchain/sdk';
 import {GuardController} from '@bloxchain/sdk';
 import {functionDefs,guardRequest,roleRequest,revokeRequest,simulateGovernedCall,ROLES,enrollRequest,signRequest,submitSigned,replayExact,mutateEnroll,deploy,readSetupState,confirmGoverned,receiptStatus,INNER_GAS_LIMIT,OUTER_GAS_LIMIT,META_TTL_SECONDS,type SetupConfig,type MetaRequest,type Artifact} from '@/src/setup/governed';
+import {publicSepolia} from '@/src/client/public-sepolia';
 import {isProtectedWallet,SEPOLIA_CHAIN_HEX,type Provider} from '@/src/wallet/testnet';
 
 type Served={account:Address;owner:Address;broadcaster:Address;recovery:Address;signers:[Address,Address,Address];tokenIn:Address;tokenOut:Address;broadcasterFundingWei:string;guardDefinitions:Address;rbacDefinitions:Address;uniswapFactory:Address;uniswapRouter:Address;deployed:{registry:Address;executor:Address}|null;artifacts:{registry:Artifact;executor:Artifact};error?:string};
@@ -39,13 +40,13 @@ export default function GovernedSetup(){
  const pc=useCallback(()=>createPublicClient({chain:sepolia,transport:eth()?custom(eth()!):http()}) as PublicClient,[]); // http() only when no wallet: used to encode requests, never to sign
  const wallet=useCallback(():WalletClient=>createWalletClient({chain:sepolia,transport:custom(eth()!),account:connected as Address}),[connected]);
 
- const refresh=useCallback(async()=>{if(!cfg||!abis||!eth()||chainHex!==SEPOLIA_CHAIN_HEX)return;const c=pc();const s=await readSetupState(c,cfg,{registry:rec.registry??served?.deployed?.registry,executor:rec.executor??served?.deployed?.executor},abis) as ChainState;s.broadcasterWei=(await c.getBalance({address:cfg.broadcaster})).toString();setState(s);if(s.registryDeployed){try{const g=new GuardController(c,undefined,cfg.account,sepolia);const [o,b]=await Promise.all([ROLES.OWNER_ROLE,ROLES.BROADCASTER_ROLE].map(r=>g.getActiveRolePermissions(r,cfg.owner) as Promise<{functionSelector:string}[]>));setGrants({owner:o.map(x=>x.functionSelector.toLowerCase()),broadcaster:b.map(x=>x.functionSelector.toLowerCase())});}catch{setGrants(null);}}},[cfg,abis,chainHex,rec.registry,rec.executor,served,pc]);
+ const refresh=useCallback(async()=>{if(!cfg||!abis)return;setState(null);setGrants(null);const c=publicSepolia();if(await c.getChainId()!==11155111)throw Error('RPC network mismatch');const s=await readSetupState(c,cfg,{registry:rec.registry??served?.deployed?.registry,executor:rec.executor??served?.deployed?.executor},abis) as ChainState;s.broadcasterWei=(await c.getBalance({address:cfg.broadcaster})).toString();setState(s);if(s.registryDeployed){try{const g=new GuardController(c,undefined,cfg.account,sepolia);const [o,b]=await Promise.all([ROLES.OWNER_ROLE,ROLES.BROADCASTER_ROLE].map(r=>g.getActiveRolePermissions(r,cfg.owner) as Promise<{functionSelector:string}[]>));setGrants({owner:o.map(x=>x.functionSelector.toLowerCase()),broadcaster:b.map(x=>x.functionSelector.toLowerCase())});}catch{setGrants(null);}}},[cfg,abis,chainHex,rec.registry,rec.executor,served,pc]);
  useEffect(()=>{refresh().catch(e=>setMessage('Status read failed: '+(e instanceof Error?e.message:String(e))));},[refresh]);
 
  async function connect(){const e=eth();if(!e){setMessage('Open this page in the browser with MetaMask.');return;}const a=await e.request({method:'eth_requestAccounts'}) as string[];setConnected((a[0]||'').toLowerCase());setChainHex(String(await e.request({method:'eth_chainId'})));}
  /** Runs one wallet action after re-checking network and role. Never retries automatically. */
  async function run(label:string,need:'owner'|'broadcaster',fn:()=>Promise<void>){
-  setMessage('');if(!cfg){return;}
+  setMessage('');if(!cfg){return;}if(!state)return setMessage('Refresh live account status before a wallet operation.');
   const e=eth();if(!e)return setMessage('MetaMask not found.');
   const [a]=await e.request({method:'eth_accounts'}) as string[];const ch=String(await e.request({method:'eth_chainId'}));
   if(ch!==SEPOLIA_CHAIN_HEX)return setMessage('Select Ethereum Sepolia in MetaMask. Nothing was requested.');
@@ -72,17 +73,17 @@ export default function GovernedSetup(){
 
  const Row=({n,title,who,ok,children}:{n:string;title:string;who:string;ok:boolean;children?:React.ReactNode})=><div className={'setup-step'+(ok?' done':'')}><div className="setup-step-head"><span className="setup-n">{ok?'✓':n}</span><strong>{title}</strong><span className="small-badge">{who}</span></div><div className="setup-step-body">{children}</div></div>;
  const Summary=({r}:{r:MetaRequest})=><ul className="setup-summary">{r.summary.map(x=><li key={x}>{x}</li>)}<li>Account {cfg.account} · inner gas cap {INNER_GAS_LIMIT.toString()} · signature valid {Number(META_TTL_SECONDS)/60} min</li></ul>;
- const busyAny=!!busy;const enrollSel=requests?.defs.find(d=>d.label==='PolicyRegistry.enroll')?.selector.toLowerCase();const enrollRevoked=!!grants&&!!enrollSel&&!grants.owner.includes(enrollSel)&&!grants.broadcaster.includes(enrollSel);
+ const busyAny=!!busy||!state;const enrollSel=requests?.defs.find(d=>d.label==='PolicyRegistry.enroll')?.selector.toLowerCase();const enrollRevoked=!!grants&&!!enrollSel&&!grants.owner.includes(enrollSel)&&!grants.broadcaster.includes(enrollSel);
 
  return <section className="panel setup-panel">
   <div className="section-kicker">03 / CONFIGURE GOVERNED PERMISSIONS <span className="small-badge">PUBLIC SEPOLIA · WALLET-APPROVED</span></div>
-  <h2>Grant exactly four functions. Prove the rest is refused.</h2>
+  <h2>Inspect governed permissions. Bootstrap only when needed.</h2>
   <p>Owner deploys and signs; the broadcaster submits. Each step opens MetaMask for your review. Status below is read from Sepolia. Rehearsed on a local fork: evidence/governed-setup-rehearsal.json.</p>
   <div className="notice"><strong>Review each prepared request.</strong> These are bootstrap and verification controls; refresh current status before repeating a recorded step. Review a fresh simulation and current fees. Wallet routing can alter target, calldata or gas. Keep policy signers as plain test EOAs.<details><summary>Historical demo settings (not current fee recommendations)</summary><p>The prior run used outer gas cap <code>{OUTER_GAS_LIMIT.toString()}</code>, rejection cap <code>30000000</code>, max base fee <code>0.005</code> gwei and priority <code>0.001</code> gwei. MetaMask&apos;s Added protection rerouted calls and dropped their gas limit. Compare any new wallet request with the prepared request and stop on a mismatch; do not copy historical settings without verification.</p></details></div>
   <div className="setup-connect"><button className="button compact" onClick={connect}>Connect selected MetaMask account</button>
    <span>{connected?<>{connected.slice(0,8)}…{connected.slice(-6)} · <strong>{role==='owner'?'Owner (Caelivren Test)':role==='broadcaster'?'Broadcaster':role==='protected'?'PROTECTED real-funds wallet — not usable':'Not a setup role'}</strong>{chainHex&&chainHex!==SEPOLIA_CHAIN_HEX?' · wrong network':''}</>:'No account connected'}</span>
-   <button className="text-button" onClick={()=>refresh()}>Refresh status</button></div>
-  {message&&<p className="notice" role="status">{message}</p>}
+   <button className="text-button" onClick={()=>refresh().catch(e=>setMessage('Status read failed: '+String((e as Error).message).split('\n')[0]))}>Refresh status</button></div>
+  {!state&&<p className="muted" role="status">Waiting for verified account status. Wallet actions are disabled until live reads complete.</p>}{message&&<p className="notice" role="status">{message}</p>}
   {busy&&<p className="notice">Waiting: {busy}. Review the request in MetaMask.</p>}
 
   <Row n="1" title="Deploy PolicyRegistry" who="OWNER TX" ok={done.registry}>

@@ -23,6 +23,7 @@ import {api,KIND_LABEL} from '@/src/client/api';
 import type {PlanView} from './ConsentReview';
 import {resolveProvider} from '@/src/ens/resolve';
 import {ENS_NAMES} from '@/src/ens/config';
+import {publicSepolia} from '@/src/client/public-sepolia';
 import {isProtectedWallet,SEPOLIA_CHAIN_HEX,type Provider} from '@/src/wallet/testnet';
 
 type Served={account:Address;owner:Address;broadcaster:Address;signers:[Address,Address,Address];tokenIn:Address;tokenOut:Address;guardDefinitions:Address;rbacDefinitions:Address;uniswapFactory:Address;uniswapRouter:Address;uniswapQuoter:Address;registry:Address;executor:Address;artifacts:{registry:{abi:Abi};executor:{abi:Abi}};error?:string};
@@ -51,22 +52,22 @@ export default function GovernedSwap(){
  const wallet=useCallback(():WalletClient=>createWalletClient({chain:sepolia,transport:custom(eth()!),account:connected as Address}),[connected]);
  const cfg:SetupConfig|null=cfgS&&!cfgS.error?{chain:sepolia,account:cfgS.account,owner:cfgS.owner,broadcaster:cfgS.broadcaster,guardDefinitions:cfgS.guardDefinitions,rbacDefinitions:cfgS.rbacDefinitions,uniswapFactory:cfgS.uniswapFactory,uniswapRouter:cfgS.uniswapRouter,tokenIn:cfgS.tokenIn,tokenOut:cfgS.tokenOut,signers:cfgS.signers}:null;
  const exAbi=cfgS?.artifacts.executor.abi,regAbi=cfgS?.artifacts.registry.abi;
- const refresh=useCallback(async()=>{setCancelPerm(null);if(!cfgS||cfgS.error||!eth())return;if(String(await eth()!.request({method:'eth_chainId'}))!==SEPOLIA_CHAIN_HEX)return;const c=pc();
+ const refresh=useCallback(async()=>{setCancelPerm(null);if(!cfgS||cfgS.error)return;const c=publicSepolia();if(await c.getChainId()!==11155111)throw Error('RPC network mismatch');
   const [accountWeth,allowance,supplierUsdc]=await Promise.all([c.readContract({address:cfgS.tokenIn,abi:weth,functionName:'balanceOf',args:[cfgS.account]}),c.readContract({address:cfgS.tokenIn,abi:weth,functionName:'allowance',args:[cfgS.account,cfgS.executor]}),c.readContract({address:cfgS.tokenOut,abi:usdc,functionName:'balanceOf',args:[cfgS.signers[1]]})]);
   const status=rec.intentId?Number(await c.readContract({address:cfgS.executor,abi:cfgS.artifacts.executor.abi,functionName:'status',args:[rec.intentId]})):undefined;setSt(p=>({...p,accountWeth,allowance,supplierUsdc,status}));
   // FR-14: is ConsentExecutor.cancelIntent registered and granted (OWNER sign, BROADCASTER execute)?
   try{const sel=cancelDefs({registry:cfgS.registry,executor:cfgS.executor},cfgS.artifacts.executor.abi)[0].selector;
    setCancelPerm(await readCancelState(c,cfgS.account,cfgS.owner,cfgS.executor,sel));}catch{setCancelPerm(null);}
  },[cfgS,pc,rec.intentId]);
- useEffect(()=>{refresh().catch(()=>{});},[refresh]);
+ useEffect(()=>{refresh().catch(e=>setMsg('Live state read failed: '+String((e as Error).message).split('\n')[0]));},[refresh]);
  const loadPlan=useCallback(async()=>{if(!rec.planHash)return setPv(null);try{setPv(await api<PlanView>(`/plans/${rec.planHash}`));}catch(e){setMsg(`Plan: ${(e as Error).message}`);}},[rec.planHash]);
  useEffect(()=>{loadPlan();},[loadPlan]);
  useEffect(()=>{if(rec.cancelOpId)api<{status:string}>(`/operations/${rec.cancelOpId}`).then(o=>setCancelOp(o.status)).catch(()=>{});},[rec.cancelOpId,rec.cancelTx]);
  useEffect(()=>{if(rec.operationId)api<{status:string;txHash:Hex|null;detail:Record<string,unknown>}>(`/operations/${rec.operationId}`).then(setOp).catch(()=>{});},[rec.operationId,rec.settleTx]);
 
  const role=!cfgS||!connected?'none':connected===cfgS.owner.toLowerCase()?'owner':connected===cfgS.broadcaster.toLowerCase()?'broadcaster':connected===cfgS.signers[0].toLowerCase()?'treasury':isProtectedWallet(connected)?'protected':'other';
- async function run(label:string,need:'owner'|'broadcaster'|'treasury'|'any',fn:()=>Promise<void>){
-  setMsg('');const e=eth();if(!e||!cfgS)return setMsg('MetaMask not found.');
+ async function run(label:string,need:'owner'|'broadcaster'|'treasury'|'any'|'read',fn:()=>Promise<void>){
+  setMsg('');if(!cfgS)return setMsg('Swap configuration unavailable.');if(need==='read'){setBusy(label);try{await fn();await refresh();}catch(err){setMsg(label+': '+String((err as Error).message).slice(0,400));}finally{setBusy('');}return;}const e=eth();if(!e)return setMsg('MetaMask not found.');
   const [a]=await e.request({method:'eth_accounts'}) as string[];if(String(await e.request({method:'eth_chainId'}))!==SEPOLIA_CHAIN_HEX)return setMsg('Select Ethereum Sepolia. Nothing was requested.');
   const want=need==='owner'?cfgS.owner:need==='broadcaster'?cfgS.broadcaster:need==='treasury'?cfgS.signers[0]:null;
   if(want&&(a||'').toLowerCase()!==want.toLowerCase())return setMsg(`Select ${need==='owner'?'Caelivren Test (owner)':need==='broadcaster'?'Caelivren Broadcaster':'Caelivren Treasury'} ${want} in MetaMask. Nothing was requested.`);
@@ -109,8 +110,8 @@ export default function GovernedSwap(){
  return <section className="panel setup-panel"><div className="section-kicker">05 / GOVERNED UNISWAP SETTLEMENT</div><h2>Pay the ENS-resolved supplier, within signed bounds.</h2>
   <p>Connected: <strong>{role}</strong> · account WETH {st.accountWeth===undefined?'—':formatEther(st.accountWeth)} · executor allowance {st.allowance===undefined?'—':formatEther(st.allowance)} · supplier USDC {st.supplierUsdc===undefined?'—':formatUnits(st.supplierUsdc,6)}{rec.intentId&&<> · intent status {st.status===undefined?'— (connect a wallet on Sepolia to read)':['NONE','ACTIVE','SETTLED','CANCELLED'][st.status]}</>}</p>
   <div className="notice">Before each submission, verify Ethereum Sepolia, the selected role and a fresh simulation. Compare the wallet&apos;s target, calldata and gas with the prepared request: wallet routing can alter them. Review current fees. A mined outer receipt still needs inner-execution verification.</div>
-  {!rec.intentId&&!rec.hard&&<div className="setup-actions"><button className="button compact" disabled={busyAny} onClick={()=>run('Resume intent','any',async()=>{
-   const client=pc();
+  {!rec.intentId&&!rec.hard&&<div className="setup-actions"><button className="button compact" disabled={busyAny} onClick={()=>run('Resume intent','read',async()=>{
+   const client=publicSepolia();
    const blockNumber=await client.getBlockNumber();
    const contract={address:cfgS.executor,abi:cfgS.artifacts.executor.abi,blockNumber};
    const count=await client.readContract({...contract,functionName:'accountIntentNonce',args:[cfgS.account]}) as bigint;
@@ -125,7 +126,7 @@ export default function GovernedSwap(){
    <button className="button compact" disabled={busyAny||role!=='owner'||funded} onClick={()=>run('Wrap ETH','owner',async()=>{const h=await wallet().writeContract({chain:sepolia,account:connected as Address,address:cfgS.tokenIn,abi:weth,functionName:'deposit',value:SWAP.amountIn});save({fundDepositTx:h});await pc().waitForTransactionReceipt({hash:h});})}>Wrap {formatEther(SWAP.amountIn)} ETH → WETH</button>{tx(rec.fundDepositTx)}
    <button className="button compact" disabled={busyAny||role!=='owner'||funded} onClick={()=>run('Transfer WETH','owner',async()=>{const h=await wallet().writeContract({chain:sepolia,account:connected as Address,address:cfgS.tokenIn,abi:weth,functionName:'transfer',args:[cfgS.account,SWAP.amountIn]});save({fundTransferTx:h});await pc().waitForTransactionReceipt({hash:h});})}>Send WETH to the account</button>{tx(rec.fundTransferTx)}</div>)}
   {step('2','Register the intent: immutable bounds',!!rec.intentTx&&(st.status??0)>=1,<>
-   {!rec.hard&&<div className="setup-actions"><button className="button compact" disabled={busyAny} onClick={()=>run('Prepare intent','any',async()=>{const c=pc();const b=await c.getBlock();const s=ENS_NAMES[1];const r=await resolveProvider(c as never,s.name,{addr:s.addr,endpointRequired:true},b.number!);
+   {!rec.hard&&<div className="setup-actions"><button className="button compact" disabled={busyAny} onClick={()=>run('Prepare intent','read',async()=>{const c=publicSepolia();const b=await c.getBlock();const s=ENS_NAMES[1];const r=await resolveProvider(c as never,s.name,{addr:s.addr,endpointRequired:true},b.number!);
     if(r.status!=='OK')throw new Error(`${s.name} did not resolve cleanly (${r.status}); recipient not set.`);setSt(p=>({...p,ens:`${s.name} → ${r.addr} at block ${r.block}`}));
     const pf=await pools(c,cfgS.uniswapFactory,cfgS.tokenIn,cfgS.tokenOut,b.number!);save({hard:buildHard(cfgS.account,r.addr!,cfgS.tokenIn,cfgS.tokenOut,pf,b.timestamp)});})}>Resolve supplier and prepare bounds</button></div>}
    {st.ens&&<p className="muted">{st.ens}</p>}
