@@ -30,7 +30,7 @@ afterAll(()=>{server.closeAllConnections();server.close();});
 const get=(p:string,o:Partial<Parameters<typeof fetchManifest>[1]>={})=>fetchManifest(origin+p,{local:true,expect:expect_,...o});
 
 describe('address classification',()=>{
- it.each([['8.8.8.8','public'],['127.0.0.1','loopback'],['::1','loopback'],['10.1.2.3','blocked'],['172.16.0.1','blocked'],['192.168.1.1','blocked'],['169.254.169.254','blocked'],['100.64.0.1','blocked'],['0.0.0.0','blocked'],['::ffff:10.0.0.1','blocked'],['::ffff:127.0.0.1','loopback'],['fd00::1','blocked'],['fe80::1','blocked'],['2606:4700::1111','public'],['not-an-ip','blocked']])('%s → %s',(ip,c)=>{expect(classifyIp(ip)).toBe(c);});
+ it.each([['8.8.8.8','public'],['127.0.0.1','loopback'],['::1','loopback'],['10.1.2.3','blocked'],['172.16.0.1','blocked'],['192.168.1.1','blocked'],['169.254.169.254','blocked'],['100.64.0.1','blocked'],['0.0.0.0','blocked'],['::ffff:10.0.0.1','blocked'],['::ffff:127.0.0.1','loopback'],['fd00::1','blocked'],['fe80::1','blocked'],['2606:4700::1111','public'],['not-an-ip','blocked'],['::10.0.0.1','blocked'],['::ffff:a00:1','blocked'],['::ffff:808:808','public'],['3fff::1','blocked'],['5f00::1','blocked'],['fe80::1%en0','blocked']])('%s → %s',(ip,c)=>{expect(classifyIp(ip)).toBe(c);});
 });
 
 describe('URL rules',()=>{
@@ -65,6 +65,10 @@ describe('fetchManifest fails closed',()=>{
  });
  it('does not follow redirects',async()=>{expect((await get('/redirect')).status).toBe('REDIRECT');});
  it('caps size',async()=>{expect((await get('/big')).status).toBe('TOO_LARGE');});
+ it('includes stalled DNS in the timeout',async()=>{
+  const r=await fetchManifest('https://supplier.example/m',{local:false,expect:expect_,timeoutMs:20,resolve:()=>new Promise(()=>{})});
+  expect(r.status).toBe('TIMEOUT');
+ });
  it('times out',async()=>{const r=await get('/slow',{timeoutMs:200});expect(r.status).toBe('TIMEOUT');});
  it('requires JSON',async()=>{expect((await get('/html')).status).toBe('NOT_JSON');});
  it('rejects non-200',async()=>{expect((await get('/500')).status).toBe('BAD_STATUS');});

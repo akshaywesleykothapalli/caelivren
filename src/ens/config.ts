@@ -11,7 +11,7 @@ export const ENS_SEPOLIA={
 export const ENDPOINT_KEY='com.caelivren.endpoint';
 /** Both names are registered and owned by the Caelivren Test owner (user decision 2026-12-05); a demo arrangement, not independent supplier identity. */
 export const ENS_NAMES=[
- {name:'caelivren-treasury.eth',role:'Treasury (governed account)',addr:PUBLIC_SETUP.account,endpoint:null},
- {name:'caelivren-supplier.eth',role:'Supplier',addr:PUBLIC_SETUP.signers[1],endpoint:'http://127.0.0.1:3010/api/supplier/manifest'},
+ {name:'caelivren-treasury.eth',role:'Treasury (governed account)',addr:PUBLIC_SETUP.account,endpointRequired:false},
+ {name:'caelivren-supplier.eth',role:'Supplier',addr:PUBLIC_SETUP.signers[1],endpointRequired:true},
 ] as const;
 export const MINT_USDC_UNITS=20_000_000n; // 20 MockUSDC (6 decimals): two 1-year names at 8.000021 each plus margin

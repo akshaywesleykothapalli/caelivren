@@ -13,6 +13,7 @@ import http from 'node:http';
 import https from 'node:https';
 import {lookup as dnsLookup} from 'node:dns/promises';
 import {BlockList,isIP} from 'node:net';
+import {performance} from 'node:perf_hooks';
 import {getAddress,isAddress,keccak256,toHex,type Address,type Hex} from 'viem';
 import type {HardConstraints} from '../protocol/types';
 
@@ -35,16 +36,22 @@ export function localEndpointsAllowed(env:NodeJS.ProcessEnv=process.env):boolean
 
 const blocked=new BlockList();
 for(const [a,p] of [['0.0.0.0',8],['10.0.0.0',8],['100.64.0.0',10],['127.0.0.0',8],['169.254.0.0',16],['172.16.0.0',12],['192.0.0.0',24],['192.0.2.0',24],['192.88.99.0',24],['192.168.0.0',16],['198.18.0.0',15],['198.51.100.0',24],['203.0.113.0',24],['224.0.0.0',4],['240.0.0.0',4]] as const)blocked.addSubnet(a,p,'ipv4');
-for(const [a,p] of [['::',128],['::1',128],['64:ff9b::',96],['64:ff9b:1::',48],['100::',64],['2001::',23],['2001:db8::',32],['2002::',16],['fc00::',7],['fe80::',10],['fec0::',10],['ff00::',8]] as const)blocked.addSubnet(a,p,'ipv6');
+for(const [a,p] of [['::',128],['::1',128],['64:ff9b::',96],['64:ff9b:1::',48],['100::',64],['2001::',23],['2001:db8::',32],['2002::',16],['3fff::',20],['fc00::',7],['fe80::',10],['fec0::',10],['ff00::',8]] as const)blocked.addSubnet(a,p,'ipv6');
+const globalV6=new BlockList();globalV6.addSubnet('2000::',3,'ipv6');
 const loop=new BlockList();loop.addSubnet('127.0.0.0',8,'ipv4');loop.addAddress('::1','ipv6');
 
 /** 'public' | 'loopback' | 'blocked' for one literal IP address. IPv4-mapped IPv6 is judged by its IPv4 part. */
 export function classifyIp(ip:string):'public'|'loopback'|'blocked'{
  const v=isIP(ip);if(!v)return 'blocked';
- if(v===6){const m=/^::ffff:(\d+\.\d+\.\d+\.\d+)$/i.exec(ip);if(m)return classifyIp(m[1]);}
+ if(v===6){
+  if(ip.includes('%'))return 'blocked';
+  const normalized=new URL(`http://[${ip}]/`).hostname.slice(1,-1);
+  const mapped=/^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/i.exec(normalized);
+  if(mapped){const a=parseInt(mapped[1],16),b=parseInt(mapped[2],16);return classifyIp([a>>8,a&255,b>>8,b&255].join('.'));}
+ }
  const t=v===4?'ipv4':'ipv6';
  if(loop.check(ip,t))return 'loopback';
- return blocked.check(ip,t)?'blocked':'public';
+ return blocked.check(ip,t)||(v===6&&!globalV6.check(ip,'ipv6'))?'blocked':'public';
 }
 
 /** URL-level rule (before DNS). Returns a reason or null. */
@@ -88,13 +95,24 @@ export async function fetchManifest(url:string,o:FetchOptions):Promise<ManifestR
  const fetchedAt=new Date().toISOString();const r=(status:ManifestStatus,detail?:string):ManifestResult=>({status,url,fetchedAt,...(detail?{detail}:{})});
  const why=checkManifestUrl(url,o.local);if(why)return r('ENDPOINT_BLOCKED',why);
  const u=new URL(url);const host=u.hostname.replace(/^\[|\]$/g,'');
+ const timeoutMs=o.timeoutMs??MANIFEST_LIMITS.timeoutMs,maxBytes=o.maxBytes??MANIFEST_LIMITS.maxBytes;
+ const deadline=performance.now()+timeoutMs;
  let answers:Answer[];
  if(isIP(host))answers=[{address:host,family:isIP(host)}];
- else{try{answers=o.resolve?await o.resolve(host):await dnsLookup(host,{all:true,verbatim:true});}catch(e){return r('DNS_FAILED',String((e as Error).message).slice(0,80));}}
+ else{
+  let timer:ReturnType<typeof setTimeout>|undefined;
+  try{
+   const resolution=o.resolve?o.resolve(host):dnsLookup(host,{all:true,verbatim:true});
+   const result=await Promise.race([resolution,new Promise<null>(resolve=>{timer=setTimeout(()=>resolve(null),timeoutMs);})]);
+   if(result===null)return r('TIMEOUT','DNS lookup exceeded the fetch deadline');
+   answers=result;
+  }catch(e){return r('DNS_FAILED',String((e as Error).message).slice(0,80));}
+  finally{clearTimeout(timer);}
+ }
  if(!answers.length)return r('DNS_FAILED','no addresses');
  for(const a of answers){const c=classifyIp(a.address);if(c==='blocked'||(c==='loopback'&&!o.local))return r('ENDPOINT_BLOCKED','host resolves to a non-public address');}
  const pin=answers[0];
- const timeoutMs=o.timeoutMs??MANIFEST_LIMITS.timeoutMs,maxBytes=o.maxBytes??MANIFEST_LIMITS.maxBytes;
+ const remaining=deadline-performance.now();if(remaining<=0)return r('TIMEOUT','DNS lookup exhausted the fetch deadline');
  const got=await new Promise<{status:ManifestStatus;detail?:string;body?:Buffer}>(done=>{
   let settled=false;const fin=(v:{status:ManifestStatus;detail?:string;body?:Buffer})=>{if(settled)return;settled=true;clearTimeout(timer);req.destroy();done(v);};
   const lib=u.protocol==='https:'?https:http;
@@ -111,7 +129,7 @@ export async function fetchManifest(url:string,o:FetchOptions):Promise<ManifestR
    res.on('end',()=>fin({status:'OK',body:Buffer.concat(chunks)}));
    res.on('error',e=>fin({status:'FETCH_FAILED',detail:String(e.message).slice(0,80)}));
   });
-  const timer=setTimeout(()=>fin({status:'TIMEOUT',detail:`no complete response in ${timeoutMs} ms`}),timeoutMs);
+  const timer=setTimeout(()=>fin({status:'TIMEOUT',detail:`no complete response in ${timeoutMs} ms`}),remaining);
   req.on('error',e=>fin({status:'FETCH_FAILED',detail:String(e.message).slice(0,80)}));
   req.end();
  });

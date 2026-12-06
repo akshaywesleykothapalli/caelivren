@@ -19,7 +19,7 @@ describe('ENSv2 provider resolution (fail closed)',()=>{
  it('ENDPOINT_MISSING when the text record is absent',async()=>{expect((await resolveProvider(reader({'caelivren-supplier.eth':{addr:SUP,endpoint:null}}),'caelivren-supplier.eth',expectSup)).status).toBe('ENDPOINT_MISSING');});
  it('ENDPOINT_MALFORMED for non-URL, non-local http, javascript: and credentials',async()=>{for(const ep of ['not a url','http://evil.example/x','javascript:alert(1)','https://u:p@host/x','https://'+'a'.repeat(300)]){expect((await resolveProvider(reader({'caelivren-supplier.eth':{addr:SUP,endpoint:ep}}),'caelivren-supplier.eth',expectSup)).status).toBe('ENDPOINT_MALFORMED');}});
  it('INVALID_NAME for non-normalized input',async()=>{expect((await resolveProvider(reader({}),'Caelivren-Supplier.eth',expectSup)).status).toBe('INVALID_NAME');});
- it('RESOLUTION_ERROR when the RPC fails',async()=>{expect((await resolveProvider(reader({},100n,true),'caelivren-supplier.eth',expectSup)).status).toBe('RESOLUTION_ERROR');});
+ it('RESOLUTION_ERROR when the RPC fails without exposing provider diagnostics',async()=>{const r=await resolveProvider(reader({},100n,true),'caelivren-supplier.eth',expectSup);expect(r.status).toBe('RESOLUTION_ERROR');expect(r.detail).toBe('Sepolia ENS resolution could not complete. Retry shortly.');});
  it('a changed endpoint invalidates a prior resolution; fresh discovery picks up the new value without code edits',async()=>{
   const rd=reader({'caelivren-supplier.eth':{addr:SUP,endpoint:EP}});const first=await resolveProvider(rd,'caelivren-supplier.eth',expectSup);expect(first.status).toBe('OK');
   rd.bump();rd.set('caelivren-supplier.eth',{addr:SUP,endpoint:'https://supplier.example/manifest'});

@@ -15,8 +15,8 @@ type Gate={id:string;label:string;status:'VERIFIED'|'PENDING'|'ERROR';detail:str
 const json=async(p:Promise<string>)=>JSON.parse(await p);
 export async function GET(){
  const c=sepoliaClient();const gates:Gate[]=[];
- const guard=async(g:Omit<Gate,'status'|'detail'>,f:()=>Promise<[boolean,string]>)=>{try{const [ok,detail]=await f();gates.push({...g,status:ok?'VERIFIED':'PENDING',detail});}catch(e){gates.push({...g,status:'ERROR',detail:String((e as Error).message).slice(0,160)});}};
- const block=await c.getBlockNumber().catch(()=>null);
+ const guard=async(g:Omit<Gate,'status'|'detail'>,f:()=>Promise<[boolean,string]>)=>{try{const [ok,detail]=await f();gates.push({...g,status:ok?'VERIFIED':'PENDING',detail});}catch{gates.push({...g,status:'ERROR',detail:'Sepolia verification could not complete. Retry shortly.'});}};
+ const block=await (async()=>{try{if(await c.getChainId()!==11155111)return null;return (await c.getBlock({blockTag:'finalized'})).number;}catch{return null;}})();
  if(block===null)return NextResponse.json({error:'Sepolia RPC unavailable.'},{status:503});
  const setup=await json(readFile(resolve(process.cwd(),'evidence/governed-setup.json'),'utf8')).catch(()=>null);
  const regAbi=(await json(readFile(resolve(process.cwd(),'out/PolicyRegistry.sol/PolicyRegistry.json'),'utf8'))).abi as Abi,exAbi=(await json(readFile(resolve(process.cwd(),'out/ConsentExecutor.sol/ConsentExecutor.json'),'utf8'))).abi as Abi;
@@ -28,7 +28,7 @@ export async function GET(){
   return [enrolled&&refused,enrolled?`Account ${S.account.slice(0,8)}… enrolled through the governed path (Treasury policy v${p.version} read now).${refused?' Three refused submissions recorded.':' Refusal evidence incomplete.'}`:'Account not enrolled.'];
  });
  await guard({id:'ens',label:'ENSv2 names resolve to the expected addresses',evidence:'evidence/ensv2-resolution.json'},async()=>{
-  const rs=await Promise.all(ENS_NAMES.map(n=>resolveProvider(c as never,n.name,{addr:n.addr,endpointRequired:n.endpoint!==null},block)));
+  const rs=await Promise.all(ENS_NAMES.map(n=>resolveProvider(c as never,n.name,{addr:n.addr,endpointRequired:n.endpointRequired},block)));
   return [rs.every(r=>r.status==='OK'),rs.map(r=>`${r.name}: ${r.status}`).join(' · ')];
  });
  await guard({id:'pool',label:'Real Uniswap v3 WETH/USDC pools on Sepolia',evidence:'evidence/P3-swap-preflight.json'},async()=>{
@@ -41,8 +41,9 @@ export async function GET(){
   if(!settleTx||!swap?.intentId||!setup?.steps?.executor?.address)return [false,'No settlement recorded.'];
   const executor=setup.steps.executor.address as Address;
   const [status,rc]=await Promise.all([c.readContract({address:executor,abi:exAbi,functionName:'status',args:[swap.intentId],blockNumber:block}) as Promise<number>,c.getTransactionReceipt({hash:settleTx})]);
-  const ev=rc.logs.filter(l=>l.address.toLowerCase()===executor.toLowerCase()).map(l=>{try{return decodeEventLog({abi:exAbi,data:l.data,topics:l.topics});}catch{return null;}}).find(e=>e?.eventName==='IntentSettled') as {args:{amountOut:bigint;recipient:Address}}|undefined;
-  const ok=Number(status)===2&&rc.status==='success'&&!!ev;
+  const ev=rc.logs.filter(l=>l.address.toLowerCase()===executor.toLowerCase()).map(l=>{try{return decodeEventLog({abi:exAbi,data:l.data,topics:l.topics});}catch{return null;}}).find(e=>e?.eventName==='IntentSettled') as {args:{intentId:Hex;account:Address;amountOut:bigint;recipient:Address}}|undefined;
+  const canonical=rc.blockNumber<=block&&(await c.getBlock({blockNumber:rc.blockNumber})).hash===rc.blockHash;
+  const ok=Number(status)===2&&rc.status==='success'&&canonical&&!!ev&&ev.args.intentId.toLowerCase()===swap.intentId.toLowerCase()&&ev.args.account.toLowerCase()===S.account.toLowerCase()&&ev.args.recipient.toLowerCase()===S.signers[1].toLowerCase();
   return [ok,ok?`Intent SETTLED (read now). ${Number(ev!.args.amountOut)/1e6} test USDC to ${ev!.args.recipient.slice(0,8)}… in block ${rc.blockNumber}.`:`Intent status ${status}; receipt ${rc.status}.`];
  });
  return NextResponse.json({chainId:11155111,block:block.toString(),gates,note:'Sepolia test assets only. Read-only.'});

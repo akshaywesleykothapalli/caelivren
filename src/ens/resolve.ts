@@ -38,7 +38,7 @@ export async function resolveProvider(r:EnsReader,name:string,expect:{addr:Addre
   if(addr.toLowerCase()!==expect.addr.toLowerCase())return {...res,status:'ADDRESS_MISMATCH',detail:`resolved ${addr}, expected ${expect.addr}`};
   if(expect.endpointRequired){if(!endpoint)return {...res,status:'ENDPOINT_MISSING'};const bad=checkEndpoint(endpoint);if(bad)return {...res,status:'ENDPOINT_MALFORMED',detail:bad};}
   return {...res,status:'OK'};
- }catch(e){return {...base,status:'RESOLUTION_ERROR',detail:String((e as Error).message).slice(0,160)};}
+ }catch{return {...base,status:'RESOLUTION_ERROR',detail:'Sepolia ENS resolution could not complete. Retry shortly.'};}
 }
 /** A prior resolution is usable only if a fresh read at a later block returns the same addr and endpoint. */
 export async function assertStillCurrent(r:EnsReader,prev:Resolution,expect:{addr:Address;endpointRequired:boolean}):Promise<Resolution>{
