@@ -109,12 +109,16 @@ export async function submitSigned(pc:PublicClient,wallet:WalletClient,cfg:Setup
  * Both the signed outer request and the independent inner call are simulated. An outer eth_call
  * alone cannot prove inner execution, so the mined receipt still needs assertInnerSuccess.
  */
-export async function prepareDirectGovernedSubmission(pc:PublicClient,cfg:SetupConfig,req:MetaRequest,signed:MetaTransaction){
+export function encodeDirectGovernedSubmission(cfg:SetupConfig,req:MetaRequest,signed:MetaTransaction){
  assertSignedMatches(signed,cfg,req);
  const abi=(ABIS as unknown as Record<string,Abi>)[req.kind==='role'?'RuntimeRBAC':'GuardController'];
  const functionName=req.kind==='role'?'roleConfigBatchRequestAndApprove':req.kind==='guard'?'guardConfigBatchRequestAndApprove':'requestAndApproveExecution';
  const data=encodeFunctionData({abi,functionName,args:[signed as never]});
  if(data.slice(0,10).toLowerCase()!==req.handlerSelector.toLowerCase())throw Error('Unexpected direct handler.');
+ return data;
+}
+export async function prepareDirectGovernedSubmission(pc:PublicClient,cfg:SetupConfig,req:MetaRequest,signed:MetaTransaction){
+ const data=encodeDirectGovernedSubmission(cfg,req,signed);
  const signedInnerGas=signed.txRecord.params.gasLimit;
  if(signedInnerGas!==INNER_GAS_LIMIT)throw Error('Signed inner gas cap changed.');
  const block=await pc.getBlock();

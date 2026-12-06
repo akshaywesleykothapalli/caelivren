@@ -9,7 +9,7 @@ export async function api<T>(path:string,init:{method?:'GET'|'POST';body?:unknow
   if(!r.ok||!s.authenticated)throw new ApiFailure('AUTH_REQUIRED','Sign in with your test wallet using the sign-in bar.',false);
   const eth=(window as unknown as {ethereum?:{request:(o:{method:string})=>Promise<unknown>}}).ethereum;
   const accounts=eth?await eth.request({method:'eth_accounts'}) as string[]:[];
-  if(accounts[0]?.toLowerCase()!==s.address?.toLowerCase())throw new ApiFailure('AUTH_REQUIRED','Your wallet account changed. Sign in as the current test account.',false);
+  if(!accounts.some(a=>a.toLowerCase()===s.address?.toLowerCase()))throw new ApiFailure('AUTH_REQUIRED','Your wallet account changed. Sign in as the current test account.',false);
   headers['x-csrf-token']=s.csrfToken;headers['idempotency-key']=init.idempotencyKey??crypto.randomUUID();
  }
  const r=await fetch(`/api/v1${path}`,{method:init.method??'GET',headers,cache:'no-store',body:init.body===undefined?undefined:JSON.stringify(init.body,(_k,v)=>typeof v==='bigint'?v.toString():v)});

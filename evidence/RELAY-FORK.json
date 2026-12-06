@@ -1,0 +1,54 @@
+{
+  "mode": "local-sepolia-fork rehearsal (disposable accounts; not public evidence)",
+  "sourceBlock": "12282850",
+  "checkedAt": "2026-12-06T14:41:54.374Z",
+  "steps": [
+    {
+      "name": "guard",
+      "hash": "0x860d0a27bf90780c07eb69d42b6531ec9a4c6de36cfe458d7986f020d842fe58",
+      "verifiedNext": "role"
+    },
+    {
+      "name": "role",
+      "hash": "0xf87b8c302ea27e4ab6ef19e7a32efb0ff34c1df67e35e1664d2b336bc809626f",
+      "verifiedNext": "enroll"
+    },
+    {
+      "name": "enroll",
+      "hash": "0x936d7afffa6ad4431616b15214ce7371f6f1e4d894aa28ba2f13f6e79905713a",
+      "verifiedNext": "revoke"
+    },
+    {
+      "name": "revoke",
+      "hash": "0xdf8eebdfee03a33ad60d05dae6fd54339f0552f2f3a1fdeffef858b79cd81ff0",
+      "verifiedNext": "ready"
+    },
+    {
+      "name": "second treasury ready",
+      "account": "0x5F2400035cE7253cD52AaeE2da577df705478591",
+      "sharedRegistry": "0x045e4db6b4251a36aabbe08d3e9172d54121aaf8",
+      "sharedExecutor": "0x40c7d1cce7f76d5b168c90fe1b519edaf78c7af6"
+    },
+    {
+      "name": "dedicated relay enabled for exact owner and enrolled broadcaster",
+      "account": "0x5F2400035cE7253cD52AaeE2da577df705478591",
+      "broadcaster": "0x196A94C9b2789Cd5A287882EB2BcDF692521B26f"
+    },
+    {
+      "name": "occurrence 1 settled before local finality",
+      "invoiceId": "a7ca7a04-21fe-4a26-bd3c-85b92a4380c0",
+      "intentId": "0x7eaec352108b672e23e95fecf5f41d47920b736788f077ba46eb00ded93cd053",
+      "hash": "0xff0f0c5ff3930aed69dde69d0cecf116c076d92e21b42e684f53b78048582333",
+      "measuredUsdc": "7002504"
+    },
+    {
+      "name": "distinct occurrence 1 settled and invoice reconciled",
+      "invoiceId": "a7ca7a04-21fe-4a26-bd3c-85b92a4380c0",
+      "intentId": "0x7eaec352108b672e23e95fecf5f41d47920b736788f077ba46eb00ded93cd053",
+      "hash": "0xff0f0c5ff3930aed69dde69d0cecf116c076d92e21b42e684f53b78048582333",
+      "measuredUsdc": "7002504",
+      "consents": 1
+    }
+  ],
+  "status": "PASS"
+}

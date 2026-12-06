@@ -15,3 +15,21 @@ describe('test-only wallet boundary',()=>{
  it('blocks an unfunded test account without requesting a transaction',async()=>{const w=wallet(owner,'0xaa36a7','0x0');await expect(sendTestAccountRequest(w.provider,owner,broadcaster,recovery,request())).rejects.toThrow('free Sepolia');expect(w.calls).not.toContain('eth_sendTransaction');});
  it('prepares exactly one zero-value Sepolia wallet request for a valid separate account',async()=>{const w=wallet();await sendTestAccountRequest(w.provider,owner,broadcaster,recovery,request());expect(w.calls.filter(c=>c==='eth_sendTransaction')).toHaveLength(1);expect(w.calls).not.toContain('eth_signTypedData_v4');});
 });
+
+describe('explicit connected role selection',()=>{
+ it('accepts the second explicitly connected role without relying on the first account',async()=>{
+  const {requireTestWalletRole}=await import('../src/wallet/testnet');const calls:string[]=[];
+  const p:Provider={request:async({method})=>{calls.push(method);return method==='eth_chainId'?'0xaa36a7':[owner,broadcaster];}};
+  expect((await requireTestWalletRole(p,broadcaster)).toLowerCase()).toBe(broadcaster.toLowerCase());expect(calls).toEqual(['eth_chainId','eth_accounts']);
+ });
+ it('fails closed for unconnected and protected roles and wrong chain',async()=>{
+  const {requireTestWalletRole}=await import('../src/wallet/testnet');await expect(requireTestWalletRole(wallet(owner).provider,broadcaster)).rejects.toThrow('exact required test role');
+  await expect(requireTestWalletRole(wallet(owner).provider,PROTECTED_TEST_WALLET)).rejects.toThrow('protected');
+  await expect(requireTestWalletRole(wallet(owner,'0x1').provider,owner)).rejects.toThrow('Sepolia');
+ });
+ it('asks permission only via the explicit connect helper, excludes protected accounts',async()=>{
+  const {connectPaymentRoles}=await import('../src/wallet/testnet');const calls:string[]=[];
+  const p:Provider={request:async({method})=>{calls.push(method);return method==='eth_chainId'?'0xaa36a7':method==='eth_accounts'?[owner,broadcaster,PROTECTED_TEST_WALLET]:[];}};
+  expect((await connectPaymentRoles(p,owner,broadcaster)).map(x=>x.toLowerCase())).toEqual([owner,broadcaster]);expect(calls).toEqual(['eth_chainId','wallet_requestPermissions','eth_accounts']);
+ });
+});

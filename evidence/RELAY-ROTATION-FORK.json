@@ -1,0 +1,65 @@
+{
+  "mode": "local-sepolia-fork rehearsal (disposable accounts; not public evidence)",
+  "sourceBlock": "12282869",
+  "checkedAt": "2026-12-06T14:45:46.386Z",
+  "steps": [
+    {
+      "name": "guard",
+      "hash": "0x974e47013a4516b10a61cfc7942acf371111ed1fb877c73561c17d408cc3f72d",
+      "verifiedNext": "role"
+    },
+    {
+      "name": "role",
+      "hash": "0x4e2c48dbe93a2c319a2689c802452de99c29299dc10cd1597fd1d87077bfd990",
+      "verifiedNext": "enroll"
+    },
+    {
+      "name": "enroll",
+      "hash": "0x0b646d3124c60c01e01e84edfdcd0864f6097ee955a8131fd1b348941a331f1b",
+      "verifiedNext": "revoke"
+    },
+    {
+      "name": "revoke",
+      "hash": "0x053da47874ac042f31535d0d6d6a2c4833b2589d29653505520e839a25392c3b",
+      "verifiedNext": "ready"
+    },
+    {
+      "name": "second treasury ready",
+      "account": "0x5F2400035cE7253cD52AaeE2da577df705478591",
+      "sharedRegistry": "0x045e4db6b4251a36aabbe08d3e9172d54121aaf8",
+      "sharedExecutor": "0x40c7d1cce7f76d5b168c90fe1b519edaf78c7af6"
+    },
+    {
+      "name": "owner requested exact broadcaster replacement",
+      "hash": "0xd8407e96e60e43c857af844826f1e521399e0204dbc09c8394c6290deca2a1a3",
+      "txId": "5"
+    },
+    {
+      "name": "existing broadcaster replaced by dedicated relay; payment roles preserved",
+      "hash": "0x3f220b7aef44a5c32370aa941984d86443d367c52e347ecd706529d7304876e4",
+      "oldBroadcaster": "0x3712C87A36c4EF75480BD11F5Be3cD99d9A66742",
+      "newBroadcaster": "0x53CdB965E89e2baBdB4c1fCA7dceAC4B62A61739"
+    },
+    {
+      "name": "dedicated relay enabled for exact owner and enrolled broadcaster",
+      "account": "0x5F2400035cE7253cD52AaeE2da577df705478591",
+      "broadcaster": "0x53CdB965E89e2baBdB4c1fCA7dceAC4B62A61739"
+    },
+    {
+      "name": "occurrence 1 settled before local finality",
+      "invoiceId": "8ebc0038-e649-4e98-bca5-5f2997dc0efd",
+      "intentId": "0x7eaec352108b672e23e95fecf5f41d47920b736788f077ba46eb00ded93cd053",
+      "hash": "0xe47a84e6fc580a5a1dba6767a5828e6e3a802e1d5973456d6dd64ca66a59c5f4",
+      "measuredUsdc": "7002504"
+    },
+    {
+      "name": "distinct occurrence 1 settled and invoice reconciled",
+      "invoiceId": "8ebc0038-e649-4e98-bca5-5f2997dc0efd",
+      "intentId": "0x7eaec352108b672e23e95fecf5f41d47920b736788f077ba46eb00ded93cd053",
+      "hash": "0xe47a84e6fc580a5a1dba6767a5828e6e3a802e1d5973456d6dd64ca66a59c5f4",
+      "measuredUsdc": "7002504",
+      "consents": 1
+    }
+  ],
+  "status": "PASS"
+}

@@ -235,3 +235,16 @@ CREATE TABLE business_invoice_cancelled_intents (
  finalized_block TEXT NOT NULL,
  created_at TEXT NOT NULL
 );
+-- Explicit, owner-authorized testnet relay attempts. Repeated signed calldata is never resubmitted.
+CREATE TABLE relay_attempts (
+ request_hash TEXT PRIMARY KEY,
+ governed_account TEXT NOT NULL,
+ actor TEXT NOT NULL,
+ signer TEXT NOT NULL,
+ state TEXT NOT NULL CHECK(state IN ('RESERVED','SUBMITTED','CONFIRMED','FAILED','UNKNOWN')),
+ max_fee_wei TEXT NOT NULL,
+ tx_hash TEXT UNIQUE,
+ created_at TEXT NOT NULL,
+ updated_at TEXT NOT NULL
+);
+CREATE INDEX relay_attempts_signer_date ON relay_attempts(signer,created_at);

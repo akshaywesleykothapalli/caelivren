@@ -37,3 +37,21 @@ export async function sendTestAccountRequest(provider:Provider,owner:string,broa
  // Explicit chainId keeps the wallet request tied to Sepolia if the user switches networks mid-flow.
  return await provider.request({method:'eth_sendTransaction',params:[{chainId:SEPOLIA_CHAIN_HEX,from:owner,to:request.to,value:'0x0',gas:request.gas,data:request.data}]}) as Hex;
 }
+
+/** Request an exact already-authorized role, never infer authority from the selected account. */
+export async function requireTestWalletRole(provider:Provider,expected:Address){
+ if(!isAddress(expected)||/^0x0{40}$/i.test(expected)||isProtectedWallet(expected))throw Error('Invalid or protected test role.');
+ const chain=String(await provider.request({method:'eth_chainId'}));
+ if(chain!==SEPOLIA_CHAIN_HEX)throw Error('Select Ethereum Sepolia; nothing was requested.');
+ const value=await provider.request({method:'eth_accounts'});
+ if(!Array.isArray(value)||!value.some(a=>typeof a==='string'&&a.toLowerCase()===expected.toLowerCase()))throw Error('Connect the exact required test role '+expected+'; nothing was requested.');
+ return getAddress(expected);
+}
+/** Explicit click only; the wallet chooses which test accounts the user permits. */
+export async function connectPaymentRoles(provider:Provider,owner:Address,broadcaster:Address){
+ if(owner.toLowerCase()===broadcaster.toLowerCase()||isProtectedWallet(owner)||isProtectedWallet(broadcaster))throw Error('Separate test roles required.');
+ if(String(await provider.request({method:'eth_chainId'}))!==SEPOLIA_CHAIN_HEX)throw Error('Select Sepolia first.');
+ await provider.request({method:'wallet_requestPermissions',params:[{eth_accounts:{}}]});
+ const a=await provider.request({method:'eth_accounts'});if(!Array.isArray(a))throw Error('Wallet returned invalid account permissions.');
+ return a.filter((x):x is Address=>typeof x==='string'&&isAddress(x)&&!isProtectedWallet(x)).map(x=>getAddress(x));
+}
