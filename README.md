@@ -98,6 +98,10 @@ When submitting as broadcaster:
 4. **Live run:** Integration checks → panel 05 → **Start a new intent**, then steps 1–6. This makes new Sepolia writes and needs test ETH.
 5. **Demo:** [`DEMO.md`](DEMO.md).
 
+## Sponsor verification tools
+
+The hosted page independently displays ENS agent text records, actual Uniswap pool active liquidity/tick, and the live Bloxchain selector-level permission matrix. External clients can call read-only MCP at `https://caelivren-supplier.pages.dev/mcp` (compatibility revision 2025-11-25), with `discover_and_plan` and `inspect_governance` tools. See [enhancement evidence](evidence/SPONSOR-ENHANCEMENTS.md), [MCP dispatch](src/public-demo/mcp.ts), [Bloxchain audit](src/public-demo/governance.ts), and [public worker](src/public-demo/worker.ts). No tool signs or executes transactions.
+
 ## Code pointers
 
 - Enforcement:

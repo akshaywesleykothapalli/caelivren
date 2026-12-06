@@ -43,3 +43,5 @@ Sponsor qualification follow-up: the owner confirmed Classic track, requested th
 - Sponsor follow-up (6 Dec 2026): AI assistance implemented the public read-only planning agent, adversarial tests, hosted inference, and compliance evidence. Owner directed sponsor priorities, selected free hosting and excluded repository publication/video. Actual deployed model advice is separately gated by deterministic eligible candidates; no signature or transaction is generated.
 
 - ENS metadata follow-up: owner reviewed and personally submitted the two ENS text records using their separate Sepolia test wallet; assistant prepared and simulated calldata and independently verified receipt, finality and exact text values.
+
+- Sponsor depth follow-up: assistant implemented and verified public MCP tools, ENS metadata resolution, live V3 pool reads and Bloxchain permission audit. Owner requested greater integration depth in the three chosen sponsors. No new wallet writes were made by assistant.

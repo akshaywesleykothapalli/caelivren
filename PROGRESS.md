@@ -146,3 +146,8 @@ Classic track confirmed by owner. GitHub remains private at owner request. Prepa
 ## Sponsor technical follow-up — 6 Dec 2026
 
 Implemented real read-only Workers AI planning on the existing free Pages deployment; two genuine model responses and immutable-cap rejection verified. Shared deterministic solver and contracts unchanged. Uniswap and Bloxchain compliance consolidated in [technical audit](evidence/SPONSOR-TECHNICAL-AUDIT.md). 162 tests, typecheck and production build passed. ENSIP-26 metadata submitted by the test owner and verified at finality (block 12281506); canonical exact two-record multicall, zero ETH value, treasury and supplier records unchanged. Private GitHub and video excluded. Sponsor feedback next; no forms submitted.
+
+
+## Sponsor depth follow-up (6 Dec 2026)
+
+Deployed and verified live ENS metadata reads, MCP read-only planner/governance tools, pinned Uniswap pool state, and Bloxchain five-selector permission matrix. [Evidence](evidence/SPONSOR-ENHANCEMENTS.md). 167 app tests, 34 Solidity tests, 16 parity checks, build/typecheck and audit passed. Prepared and simulated ENS MCP metadata; awaiting user test-wallet approval. No repo push or video.
