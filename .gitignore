@@ -9,3 +9,5 @@ data/*.sqlite*
 .DS_Store
 *.tsbuildinfo
 broadcast/
+
+.next-ui/
