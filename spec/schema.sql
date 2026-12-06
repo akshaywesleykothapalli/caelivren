@@ -177,3 +177,50 @@ CREATE TABLE request_keys (
  expires_at TEXT NOT NULL,
  PRIMARY KEY(session_id,route,idempotency_key)
 );
+
+-- Local business workspaces are metadata, not on-chain authorities.
+CREATE TABLE business_workspaces (
+ id TEXT PRIMARY KEY,
+ account TEXT NOT NULL,
+ owner TEXT NOT NULL,
+ name TEXT NOT NULL,
+ created_at TEXT NOT NULL,
+ UNIQUE(account,name)
+);
+CREATE INDEX business_workspace_account ON business_workspaces(account);
+CREATE TABLE business_invoices (
+ id TEXT PRIMARY KEY,
+ workspace_id TEXT NOT NULL REFERENCES business_workspaces(id),
+ supplier_name TEXT NOT NULL,
+ supplier_address TEXT NOT NULL,
+ manifest_digest TEXT NOT NULL,
+ reference TEXT NOT NULL,
+ amount_usdc TEXT NOT NULL,
+ created_at TEXT NOT NULL,
+ UNIQUE(workspace_id,reference)
+);
+CREATE TABLE business_schedules (
+ id TEXT PRIMARY KEY,
+ workspace_id TEXT NOT NULL REFERENCES business_workspaces(id),
+ invoice_id TEXT NOT NULL REFERENCES business_invoices(id),
+ next_due TEXT NOT NULL,
+ interval_days INTEGER NOT NULL CHECK(interval_days BETWEEN 1 AND 365),
+ status TEXT NOT NULL CHECK(status IN ('ACTIVE','PAUSED')),
+ created_at TEXT NOT NULL,
+ UNIQUE(workspace_id,invoice_id)
+);
+CREATE TABLE business_invoice_payments (
+ invoice_id TEXT PRIMARY KEY REFERENCES business_invoices(id),
+ tx_hash TEXT NOT NULL UNIQUE,
+ intent_id TEXT NOT NULL,
+ received_usdc TEXT NOT NULL,
+ verified_block TEXT NOT NULL,
+ created_at TEXT NOT NULL
+);
+CREATE TABLE business_schedule_occurrences (
+ id TEXT PRIMARY KEY,
+ schedule_id TEXT NOT NULL REFERENCES business_schedules(id),
+ due_at TEXT NOT NULL,
+ created_at TEXT NOT NULL,
+ UNIQUE(schedule_id,due_at)
+);

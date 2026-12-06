@@ -1,0 +1,88 @@
+/** Local, session-gated business metadata. No schedule or invoice grants transaction authority. */
+import {randomUUID} from 'node:crypto';
+import {getAddress,isAddress,decodeEventLog,parseUnits,type Address,type Hex} from 'viem';
+import {GuardController,inspectAccount} from '@bloxchain/sdk';
+import {sepolia} from 'viem/chains';
+import {getDb,now,tx} from './db';
+import {ctx,rpc} from './context';
+import {accountActor} from './mutation';
+import {ApiError} from './errors';
+import {inspectSupplier} from './suppliers';
+type Workspace={id:string;account:Address;owner:Address;name:string;created_at:string};
+const string=(v:unknown,max:number)=>{if(typeof v!=='string'||!v.trim()||v.length>max)throw new ApiError('INVALID_SCHEMA','Invalid text field');return v.trim();};
+export async function workspaceFor(id:unknown,actor:Address){
+ if(typeof id!=='string'||!/^[-a-f0-9]{36}$/.test(id))throw new ApiError('INVALID_SCHEMA','Workspace id required');
+ const w=getDb().prepare('SELECT * FROM business_workspaces WHERE id=?').get(id) as Workspace|undefined;
+ if(!w)throw new ApiError('NOT_FOUND','Workspace not found');
+ await accountActor(w.account,actor);return w;
+}
+export async function listBusinessWorkspaces(actor:Address,accountRaw:unknown){
+ if(typeof accountRaw!=='string'||!isAddress(accountRaw))throw new ApiError('INVALID_SCHEMA','Governed account required');
+ const account=getAddress(accountRaw);await accountActor(account,actor);
+ return getDb().prepare('SELECT * FROM business_workspaces WHERE account=? ORDER BY created_at').all(account.toLowerCase());
+}
+export async function createBusinessWorkspace(actor:Address,input:Record<string,unknown>){
+ const accountRaw=input.account;if(typeof accountRaw!=='string'||!isAddress(accountRaw))throw new ApiError('INVALID_SCHEMA','Governed account required');
+ const account=getAddress(accountRaw),name=string(input.name,80);const c=ctx();const inspected=await rpc(()=>inspectAccount(c.pc,account));if(!inspected.isAccount)throw new ApiError('HARD_CONSTRAINT','Account is not a verified Bloxchain account.');const g=new GuardController(c.pc,undefined,account,sepolia);const owner=await rpc(()=>g.owner());
+ if(owner.toLowerCase()!==actor.toLowerCase())throw new ApiError('AUTHORITY_MISMATCH','Only the current governed owner can create its workspace.');
+ const db=getDb();const existing=db.prepare('SELECT * FROM business_workspaces WHERE account=? AND name=?').get(account.toLowerCase(),name);if(existing)return existing;
+ const id=randomUUID();db.prepare('INSERT INTO business_workspaces VALUES(?,?,?,?,?)').run(id,account.toLowerCase(),actor.toLowerCase(),name,now());return db.prepare('SELECT * FROM business_workspaces WHERE id=?').get(id);
+}
+export async function workspaceDetail(id:unknown,actor:Address){
+ const w=await workspaceFor(id,actor);const invoices=getDb().prepare('SELECT i.*,p.tx_hash,p.received_usdc,p.verified_block FROM business_invoices i LEFT JOIN business_invoice_payments p ON p.invoice_id=i.id WHERE i.workspace_id=? ORDER BY i.created_at').all(w.id);const schedules=getDb().prepare('SELECT * FROM business_schedules WHERE workspace_id=? ORDER BY next_due').all(w.id);
+ const occurrences=getDb().prepare('SELECT o.* FROM business_schedule_occurrences o JOIN business_schedules s ON s.id=o.schedule_id WHERE s.workspace_id=? ORDER BY o.due_at DESC').all(w.id);return {workspace:w,invoices,schedules,occurrences};
+}
+export async function createInvoice(actor:Address,input:Record<string,unknown>){
+ const w=await workspaceFor(input.workspaceId,actor),ref=string(input.reference,100),amount=string(input.amountUsdc,20);
+ if(!/^\d{1,6}(?:\.\d{1,6})?$/.test(amount)||Number(amount)<=0)throw new ApiError('INVALID_SCHEMA','Positive exact test USDC invoice amount required');
+ const supplier=await inspectSupplier(input.supplierName);const c=ctx();if(!supplier.manifest.acceptedOutputTokens.some(t=>t.toLowerCase()===c.tokenOut.toLowerCase()))throw new ApiError('HARD_CONSTRAINT','Supplier does not accept configured test USDC');
+ const db=getDb();const found=db.prepare('SELECT * FROM business_invoices WHERE workspace_id=? AND reference=?').get(w.id,ref);if(found)throw new ApiError('IDEMPOTENCY_CONFLICT','Invoice reference already exists');
+ const id=randomUUID();db.prepare('INSERT INTO business_invoices VALUES(?,?,?,?,?,?,?,?)').run(id,w.id,supplier.name,supplier.address.toLowerCase(),supplier.digest!,ref,amount,now());return db.prepare('SELECT * FROM business_invoices WHERE id=?').get(id);
+}
+export async function createSchedule(actor:Address,input:Record<string,unknown>){
+ const w=await workspaceFor(input.workspaceId,actor);const invoiceId=string(input.invoiceId,36);const invoice=getDb().prepare('SELECT id FROM business_invoices WHERE id=? AND workspace_id=?').get(invoiceId,w.id);if(!invoice)throw new ApiError('NOT_FOUND','Invoice not in this workspace');
+ const interval=input.intervalDays,due=string(input.nextDue,32);const time=Date.parse(due);
+ if(!Number.isInteger(interval)||Number(interval)<1||Number(interval)>365||!Number.isFinite(time)||time<=Date.now())throw new ApiError('INVALID_SCHEMA','Choose a future due date and interval of 1–365 days.');
+ const db=getDb();if(db.prepare('SELECT id FROM business_schedules WHERE workspace_id=? AND invoice_id=?').get(w.id,invoiceId))throw new ApiError('IDEMPOTENCY_CONFLICT','Invoice already has a schedule');
+ const id=randomUUID();db.prepare('INSERT INTO business_schedules VALUES(?,?,?,?,?,?,?)').run(id,w.id,invoiceId,new Date(time).toISOString(),Number(interval),'ACTIVE',now());return db.prepare('SELECT * FROM business_schedules WHERE id=?').get(id);
+}
+export async function updateSchedule(actor:Address,input:Record<string,unknown>){
+ const w=await workspaceFor(input.workspaceId,actor),id=string(input.scheduleId,36);const status=input.status;if(status!=='ACTIVE'&&status!=='PAUSED')throw new ApiError('INVALID_SCHEMA','Invalid schedule status');
+ const r=getDb().prepare('UPDATE business_schedules SET status=? WHERE id=? AND workspace_id=?').run(status,id,w.id);if(r.changes!==1)throw new ApiError('NOT_FOUND','Schedule not found');return {id,status};
+}
+
+
+/** Link a real finalized, measured executor payment to exactly one local invoice. */
+export async function verifyInvoicePayment(actor:Address,input:Record<string,unknown>){
+ const w=await workspaceFor(input.workspaceId,actor),invoiceId=string(input.invoiceId,36),hash=string(input.txHash,66);
+ if(!/^0x[0-9a-fA-F]{64}$/.test(hash))throw new ApiError('INVALID_SCHEMA','Transaction hash required');
+ const i=getDb().prepare('SELECT * FROM business_invoices WHERE id=? AND workspace_id=?').get(invoiceId,w.id) as {supplier_address:string;amount_usdc:string}|undefined;if(!i)throw new ApiError('NOT_FOUND','Invoice not in workspace');
+ const c=ctx(),finalized=await rpc(()=>c.pc.getBlock({blockTag:'finalized'})),r=await rpc(()=>c.pc.getTransactionReceipt({hash:hash as Hex}));
+ if(r.status!=='success'||r.blockNumber>finalized.number||(await rpc(()=>c.pc.getBlock({blockNumber:r.blockNumber}))).hash!==r.blockHash)throw new ApiError('HARD_CONSTRAINT','Receipt is failed or not finalized');
+ const matches=r.logs.filter(l=>l.address.toLowerCase()===c.executor.toLowerCase()).flatMap(l=>{try{return [decodeEventLog({abi:c.executorAbi,data:l.data,topics:l.topics})]}catch{return [];}}).filter(e=>e.eventName==='IntentSettled');
+ const found=matches.find(e=>{const a=e.args as unknown as {account:Address;recipient:Address;tokenOut:Address;amountOut:bigint};return a.account.toLowerCase()===w.account.toLowerCase()&&a.recipient.toLowerCase()===i.supplier_address.toLowerCase()&&a.tokenOut.toLowerCase()===c.tokenOut.toLowerCase()&&a.amountOut>=parseUnits(i.amount_usdc,6);});
+ if(!found)throw new ApiError('HARD_CONSTRAINT','No matching finalized settlement for this invoice');
+ const a=found.args as unknown as {intentId:Hex;amountOut:bigint};const status=await rpc(()=>c.pc.readContract({address:c.executor,abi:c.executorAbi,functionName:'status',args:[a.intentId],blockNumber:finalized.number}));
+ if(Number(status)!==2)throw new ApiError('HARD_CONSTRAINT','Intent not settled at finality');
+ const db=getDb();if(db.prepare('SELECT invoice_id FROM business_invoice_payments WHERE invoice_id=? OR tx_hash=?').get(invoiceId,hash.toLowerCase()))throw new ApiError('IDEMPOTENCY_CONFLICT','Invoice or receipt already linked');
+ db.prepare('INSERT INTO business_invoice_payments VALUES(?,?,?,?,?,?)').run(invoiceId,hash.toLowerCase(),a.intentId,a.amountOut.toString(),finalized.number.toString(),now());return {invoiceId,hash,status:'VERIFIED'};
+}
+/** Atomic due-item materialization. This deliberately cannot access any wallet or chain write client. */
+function materializeDue(id:string,workspaceId:string,at:number){
+ const db=getDb(),s=db.prepare('SELECT * FROM business_schedules WHERE id=? AND workspace_id=?').get(id,workspaceId) as {status:string;next_due:string;interval_days:number;invoice_id:string}|undefined;
+ if(!s)throw new ApiError('NOT_FOUND','Schedule not in this workspace');
+ if(s.status!=='ACTIVE'||Date.parse(s.next_due)>at)throw new ApiError('HARD_CONSTRAINT','Schedule is paused or not due');
+ const occurrence=randomUUID();db.prepare('INSERT INTO business_schedule_occurrences VALUES(?,?,?,?)').run(occurrence,id,s.next_due,now());
+ const next=new Date(Date.parse(s.next_due)+s.interval_days*86400000).toISOString();
+ db.prepare('UPDATE business_schedules SET next_due=? WHERE id=?').run(next,id);
+ return {id:occurrence,dueAt:s.next_due,nextDue:next,invoiceId:s.invoice_id,status:'REVIEW_REQUIRED',note:'Review item only. No intent, signature or transaction created.'};
+}
+export async function prepareDueOccurrence(actor:Address,input:Record<string,unknown>){
+ const w=await workspaceFor(input.workspaceId,actor),id=string(input.scheduleId,36);
+ return tx(()=>materializeDue(id,w.id,Date.now()));
+}
+/** Operator worker queues due review items only. Limit one occurrence per schedule per poll; no private keys. */
+export function materializeDueReviews(at=Date.now(),maximum=25){
+ if(!Number.isInteger(maximum)||maximum<1||maximum>100||!Number.isSafeInteger(at))throw new Error('Invalid review batch');
+ return tx(()=>{const rows=getDb().prepare("SELECT id,workspace_id FROM business_schedules WHERE status='ACTIVE' AND next_due<=? ORDER BY next_due,id LIMIT ?").all(new Date(at).toISOString(),maximum) as {id:string;workspace_id:string}[];return rows.map(row=>materializeDue(row.id,row.workspace_id,at));});
+}

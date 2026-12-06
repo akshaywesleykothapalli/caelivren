@@ -25,7 +25,8 @@
     "release:preflight": "tsx scripts/release-preflight.ts",
     "verify:manifest": "tsx scripts/verify-public-manifest.ts",
     "start:hosted": "node scripts/start-hosted.mjs",
-    "build:public-demo": "node scripts/build-public-demo.mjs"
+    "build:public-demo": "node scripts/build-public-demo.mjs",
+    "schedules:review": "tsx scripts/review-schedules.ts"
   },
   "engines": {
     "node": ">=22.14.0"
