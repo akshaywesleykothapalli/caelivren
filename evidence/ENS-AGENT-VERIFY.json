@@ -1,0 +1,34 @@
+{
+  "mode": "verify",
+  "chainId": 11155111,
+  "block": "12281506",
+  "blockHash": "0x8458a828a88ed662968caeb923789a1dfd8b684eb61728b45f674db031d349d6",
+  "name": "caelivren-treasury.eth",
+  "owner": "0x6A1eF9a9BEd3416FcECB75e0F7E6C210B2Ab493f",
+  "governedAccount": "0xd23036Ce512D177D03268aea8d35e1202B98494b",
+  "resolver": "0x8163665CF1226F43846001b3a7C35988750901Ce",
+  "supplier": {
+    "name": "caelivren-supplier.eth",
+    "address": "0x5988851532b4f80751A94E39C7B48814e7bC25B2",
+    "key": "com.caelivren.endpoint",
+    "endpoint": "https://caelivren-supplier.pages.dev/manifest.json"
+  },
+  "records": {
+    "agent-context": "Caelivren is a read-only AI supplier-payment planner on Ethereum Sepolia. Resolves ENS supplier terms, compares Uniswap V3 quotes and evaluates governed consent. No wallet signing or transaction submission. Discover the web interface via agent-endpoint[web].",
+    "agent-endpoint[web]": "https://caelivren-supplier.pages.dev/"
+  },
+  "current": {
+    "agent-context": "Caelivren is a read-only AI supplier-payment planner on Ethereum Sepolia. Resolves ENS supplier terms, compares Uniswap V3 quotes and evaluates governed consent. No wallet signing or transaction submission. Discover the web interface via agent-endpoint[web].",
+    "agent-endpoint[web]": "https://caelivren-supplier.pages.dev/"
+  },
+  "receipt": {
+    "hash": "0xfec63a865c12db72caa7b38ba9de168c13634a583f29803fd5970cc9b268a5ec",
+    "block": "12281497",
+    "blockHash": "0x3d7f6e875e12e24d912e61eaaff906999c859960255b1956ae06456f27e1c455",
+    "from": "0x6a1ef9a9bed3416fcecb75e0f7e6c210b2ab493f",
+    "to": "0x8163665cf1226f43846001b3a7c35988750901ce",
+    "status": "success",
+    "exactCalldata": true
+  },
+  "status": "PASS"
+}
