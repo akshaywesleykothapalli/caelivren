@@ -40,4 +40,4 @@ const [nonce,bal,ownerCode]=await Promise.all([c.getTransactionCount({address:ex
 checks.push({name:'Owner after creation',status:'INFO',detail:{nonce,testEth:formatEther(bal),code:ownerCode??'0x',eip7702Delegate:ownerCode?.startsWith('0xef0100')?'0x'+ownerCode.slice(8):null}});
 report.status=checks.every(x=>x.status!=='FAIL')?'PASS':'FAIL';
 report.scope='Public Sepolia reads of a user-signed transaction. Creation alone does not configure settlement permissions or pass the Bloxchain sponsor gate.';
-await writeFile('evidence/account-creation.json',JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report,null,2));
+await writeFile(process.argv[3]??'evidence/account-creation.json',JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report,null,2));

@@ -1,0 +1,78 @@
+{
+  "account": "0xed195b41a3cD6Db6D5fcC0c428f8CC1a59548F99",
+  "owner": "0x6A1eF9a9BEd3416FcECB75e0F7E6C210B2Ab493f",
+  "broadcaster": "0x6E99Df9334aeA3988403Ee53abB2327741652dE6",
+  "recovery": "0x1Aa33f84062d115c710bF9423fe82EbC43328752",
+  "enrolled": false,
+  "verifiedBlock": "12282745",
+  "audit": {
+    "account": "0xed195b41a3cD6Db6D5fcC0c428f8CC1a59548F99",
+    "owner": "0x6A1eF9a9BEd3416FcECB75e0F7E6C210B2Ab493f",
+    "broadcaster": "0x6E99Df9334aeA3988403Ee53abB2327741652dE6",
+    "ownerRole": true,
+    "broadcasterRole": true,
+    "rows": [
+      {
+        "label": "Enroll policy",
+        "selector": "0xc15596b7",
+        "target": "0x045E4Db6b4251A36AaBbe08D3E9172d54121AaF8",
+        "revoked": true,
+        "owner": [],
+        "broadcaster": [],
+        "targets": [],
+        "exactTarget": false,
+        "roleMatch": true,
+        "pass": false
+      },
+      {
+        "label": "Register intent",
+        "selector": "0xd34058f8",
+        "target": "0x40C7D1Cce7F76D5B168c90fe1B519EdaF78c7Af6",
+        "revoked": false,
+        "owner": [],
+        "broadcaster": [],
+        "targets": [],
+        "exactTarget": false,
+        "roleMatch": false,
+        "pass": false
+      },
+      {
+        "label": "Approve WETH",
+        "selector": "0x095ea7b3",
+        "target": "0xfFf9976782d46CC05630D1f6eBAb18b2324d6B14",
+        "revoked": false,
+        "owner": [],
+        "broadcaster": [],
+        "targets": [],
+        "exactTarget": false,
+        "roleMatch": false,
+        "pass": false
+      },
+      {
+        "label": "Settle intent",
+        "selector": "0xab91cc5a",
+        "target": "0x40C7D1Cce7F76D5B168c90fe1B519EdaF78c7Af6",
+        "revoked": false,
+        "owner": [],
+        "broadcaster": [],
+        "targets": [],
+        "exactTarget": false,
+        "roleMatch": false,
+        "pass": false
+      },
+      {
+        "label": "Cancel intent",
+        "selector": "0xd55f960d",
+        "target": "0x40C7D1Cce7F76D5B168c90fe1B519EdaF78c7Af6",
+        "revoked": false,
+        "owner": [],
+        "broadcaster": [],
+        "targets": [],
+        "exactTarget": false,
+        "roleMatch": false,
+        "pass": false
+      }
+    ],
+    "pass": false
+  }
+}
