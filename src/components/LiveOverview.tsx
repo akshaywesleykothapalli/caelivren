@@ -5,22 +5,16 @@ export const liveSections:{id:LiveSection;title:string;icon:string;description:s
  {id:'payments',title:'Payments',icon:'▣',description:'Review, authorize and settle a payment',anchor:'live-settlement'},
  {id:'business',title:'Invoices & schedules',icon:'▤',description:'Manage invoices, due reviews and reconciliation',anchor:'live-business'},
  {id:'suppliers',title:'Suppliers & ENS',icon:'◎',description:'Discover and verify counterparty identities',anchor:'live-identity'},
- {id:'governance',title:'Treasuries & policies',icon:'◇',description:'Manage independent authorities and account permissions',anchor:'live-governance'},
- {id:'integrations',title:'Integration checks',icon:'⌁',description:'Verify deployments and create test accounts',anchor:'live-infrastructure'},
+ {id:'governance',title:'Treasuries & policies',icon:'◇',description:'Manage authorities and account permissions',anchor:'live-governance'},
+ {id:'integrations',title:'Integration checks',icon:'⌁',description:'Verify deployments and configure test accounts',anchor:'live-infrastructure'},
 ];
 export function sectionForHash(hash:string){return liveSections.find(s=>'#'+s.anchor===hash)?.id;}
 export function LiveOverview({gateCount,total,block,navigate}:{gateCount:number|null;total:number;block?:string|null;navigate:(s:LiveSection)=>void}){
  const cards=[
-  {id:'payments' as const,title:'Create a payment',description:'Start with a supplier and a payment amount. Review one precise on-chain plan.',icon:'▣',label:'Open payments'},
-  {id:'business' as const,title:'Manage invoices',description:'Record invoices, schedule recurring reviews and reconcile actual settlement receipts.',icon:'▤',label:'Open business'},
-  {id:'suppliers' as const,title:'Discover a supplier',description:'Resolve ENS identities and validate the supplier’s live capabilities before paying.',icon:'◎',label:'Find suppliers'},
-  {id:'governance' as const,title:'Manage treasury',description:'Inspect governed accounts, independent policy authorities and narrowly scoped permissions.',icon:'◇',label:'Treasury controls'}
+  {id:'payments' as const,title:'Payments',description:'Create, review and settle a supplier payment.',icon:'▣',label:'Prepare payment'},
+  {id:'business' as const,title:'Invoices & schedules',description:'Track invoices and prepare recurring payments.',icon:'▤',label:'Manage invoices'},
+  {id:'suppliers' as const,title:'Suppliers',description:'Verify identities and discover service providers.',icon:'◎',label:'Find suppliers'},
+  {id:'governance' as const,title:'Treasuries & policies',description:'Manage governed accounts and authorization rules.',icon:'◇',label:'Manage treasury'}
  ];
- return <div className="overview-page">
-  <section className="workspace-welcome"><div><span className="editorial-kicker">Payment workspace</span><h2>Manage your payments</h2><p>Prepare transfers, review invoices and manage treasury permissions.</p></div><button className="button primary" onClick={()=>navigate('payments')}>New payment </button></section>
-  <div className="overview-metrics"><article><span>NETWORK</span><strong>Sepolia <i className="metric-dot"/></strong><small>Test assets only</small></article><article><span>LIVE INTEGRATION CHECKS</span><strong>{gateCount===null?'Checking…':gateCount+' / '+total}</strong><small>{block?'Verified at block '+block:'Independent on-chain reads'}</small></article><article><span>POLICY DOMAINS</span><strong>3 authorities</strong><small>Treasury · Supplier · Security</small></article><article><span>PAYMENT MODEL</span><strong>Exact consent</strong><small>Signed bounds, verified settlement</small></article></div>
-  <div className="overview-section-heading"><div><h2>Workspace</h2><p>Choose what you want to do next.</p></div><span className="overview-section-label">WORKFLOWS</span></div>
-  <div className="overview-cards">{cards.map(c=><article className="overview-card" key={c.id}><div className="overview-card-icon">{c.icon}</div><h3>{c.title}</h3><p>{c.description}</p><button className="text-button" onClick={()=>navigate(c.id)}>{c.label} </button></article>)}</div>
-  <section className="overview-process"><div className="overview-section-heading"><div><h2>From intent to settlement</h2><p>Autonomy for planning. Human control for authority.</p></div></div><div className="process-steps"><div><span>01</span><strong>Discover</strong><p>Verify the supplier’s ENS identity and accepted terms.</p></div><div><span>02</span><strong>Plan</strong><p>Compare real Uniswap quotes within immutable bounds.</p></div><div><span>03</span><strong>Authorize & settle</strong><p>Collect only required consent and confirm the governed execution.</p></div></div></section>
- </div>;
+ return <div className="overview-page"><section className="workspace-welcome"><div><h2>Manage your payments</h2><p>Prepare a transfer or review the accounts and permissions that govern it.</p></div><button className="button primary" onClick={()=>navigate('payments')}>New payment</button></section><div className="overview-section-heading"><div><h2>Quick access</h2></div></div><div className="overview-cards">{cards.map(c=><article className="overview-card" key={c.id}><div className="overview-card-icon">{c.icon}</div><h3>{c.title}</h3><p>{c.description}</p><button className="button compact overview-card-action" onClick={()=>navigate(c.id)}>{c.label}</button></article>)}</div><section className="overview-status"><div><span className="status-dot"/><strong>Integration status</strong><p>{gateCount===null?'Checking Sepolia':gateCount+' of '+total+' checks verified'}{block?' at block '+block:''}. Test assets only.</p></div><button className="button compact" onClick={()=>navigate('integrations')}>View checks</button></section></div>
 }
