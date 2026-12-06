@@ -1,6 +1,6 @@
 # Data schema and persistence
 
-Executable SQLite DDL is in spec/schema.sql. It is a proposed initial migration, validated only as DDL during documentation checks. No app database is deployed.
+Executable SQLite DDL is in spec/schema.sql. It is implemented locally with built-in node:sqlite; the database remains a cache and audit store, never settlement authority.
 
 ## Representation
 
@@ -32,3 +32,11 @@ Retain sanitized demo evidence and signed artifacts until judging finishes; expo
 ## Validation layering
 
 Request schema -> semantic validator -> EIP-712 recomputation -> current chain preflight -> contract execution. Each layer can reject independently. Malformed JSON cannot reach wallets; a valid JSON object is not necessarily an authorized plan.
+
+## F5 recovery implementation
+
+`chain_sync` stores a per-chain/executor durable cursor. `chain_checkpoints` retains verified event-block and batch-boundary identities, including empty ranges. `operation_receipts` persists block identity and sanitized operation evidence. Scans are limited to 256 blocks per batch and eight batches per API pass; the independent read-only worker continues catch-up. A batch advances its cursor and applies projections atomically, with a cursor comparison for concurrent workers.
+
+The default target is the RPC finalized block; an explicit depth override is named in evidence. Receipt inclusion is separate from confirmation. On a changed canonical checkpoint, events beyond the last agreed checkpoint become noncanonical; affected plans become ORPHANED and consents require fresh review. Replay updates intent state and recovers matching operations, including PREPARED operations with no recorded hash. Nothing is resubmitted.
+
+Migration from CF-1-db-1 to CF-1-db-2 uses a consistent VACUUM INTO backup, additive tables/indexes and a transaction. Unknown versions fail closed. Close/reopen, backup/restore, missing browser acknowledgement, re-inclusion and empty-branch reorg tests are in tests/reconcile.test.ts; a real disposable-fork proof is in evidence/F5-recovery-rehearsal.json.

@@ -1,7 +1,7 @@
 import {describe,expect,it,beforeEach} from 'vitest';
 import {fromWire,toWire,stringify} from '../src/server/codec';
 import {codeFor} from '../src/server/plans';
-import {ApiError,fail} from '../src/server/errors';
+import {ApiError,fail,ok} from '../src/server/errors';
 import {resetDbForTests,getDb,tx,SCHEMA_VERSION} from '../src/server/db';
 
 describe('codec',()=>{
@@ -25,6 +25,8 @@ describe('error envelope',()=>{
  });
  it('hides unexpected errors',async()=>{const r=fail(new Error('secret stack detail'),'rid-2');const b=await r.json();expect(r.status).toBe(500);expect(JSON.stringify(b)).not.toContain('secret');});
 });
+
+describe('evidence labels',()=>{it('labels fork responses explicitly without substituting fixtures',async()=>{process.env.CAELIVREN_EVIDENCE_MODE='fork';try{expect((await ok({status:'ok'}).json()).mode).toBe('fork');expect((await fail(new ApiError('RPC_UNAVAILABLE','offline')).json()).mode).toBe('fork');}finally{delete process.env.CAELIVREN_EVIDENCE_MODE;}});});
 
 describe('database',()=>{
  beforeEach(()=>{process.env.CAELIVREN_DB=':memory:';resetDbForTests();});

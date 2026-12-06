@@ -124,5 +124,56 @@ CREATE TABLE sessions (
   chain_id TEXT NOT NULL,
   created_at TEXT NOT NULL,
   expires_at TEXT NOT NULL,
-  revoked_at TEXT
+  revoked_at TEXT,
+  audience TEXT NOT NULL DEFAULT ''
+);
+
+-- F5: durable indexing checkpoints and receipt evidence. Heights remain decimal TEXT.
+CREATE TABLE chain_sync (
+  chain_id TEXT NOT NULL,
+  executor TEXT NOT NULL,
+  indexed_through TEXT NOT NULL,
+  block_hash TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  PRIMARY KEY(chain_id,executor)
+);
+CREATE TABLE chain_checkpoints (
+  chain_id TEXT NOT NULL,
+  executor TEXT NOT NULL,
+  block_number TEXT NOT NULL,
+  block_hash TEXT NOT NULL,
+  parent_hash TEXT NOT NULL,
+  PRIMARY KEY(chain_id,executor,block_number)
+);
+CREATE TABLE operation_receipts (
+  operation_id TEXT PRIMARY KEY REFERENCES operations(operation_id),
+  block_number TEXT,
+  block_hash TEXT,
+  detail_json TEXT NOT NULL CHECK(json_valid(detail_json))
+);
+
+CREATE INDEX events_by_executor_tx ON chain_events(chain_id,contract_address,tx_hash,canonical);
+CREATE INDEX events_by_plan ON chain_events(chain_id,contract_address,event_name,canonical,lower(json_extract(decoded_json,'$.planHash')));
+CREATE INDEX events_by_intent ON chain_events(chain_id,contract_address,event_name,canonical,lower(json_extract(decoded_json,'$.intentId')));
+CREATE INDEX operations_by_status ON operations(status,route,updated_at);
+
+CREATE TABLE rate_limits (
+ bucket_key TEXT NOT NULL,
+ bucket_start INTEGER NOT NULL,
+ count INTEGER NOT NULL,
+ expires_at INTEGER NOT NULL,
+ PRIMARY KEY(bucket_key,bucket_start)
+);
+CREATE TABLE request_keys (
+ session_id TEXT NOT NULL,
+ route TEXT NOT NULL,
+ idempotency_key TEXT NOT NULL,
+ request_digest TEXT NOT NULL,
+ state TEXT NOT NULL CHECK(state IN ('IN_PROGRESS','DONE','RETRYABLE')),
+ owner TEXT NOT NULL,
+ lease_until TEXT NOT NULL,
+ status_code INTEGER,
+ response_json TEXT CHECK(response_json IS NULL OR json_valid(response_json)),
+ expires_at TEXT NOT NULL,
+ PRIMARY KEY(session_id,route,idempotency_key)
 );

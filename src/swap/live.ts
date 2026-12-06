@@ -75,8 +75,8 @@ export function deltaFor(atom:RequiredAtom,plan:SettlementPlan,chainId:number,ex
 }
 
 /** eth_call settle as the governed account; returns the decoded custom error name, or 'OK'. Read-only. */
-export async function simulateSettle(pc:PublicClient,executor:Address,executorAbi:Abi,account:Address,args:readonly unknown[]):Promise<string>{
- try{await pc.simulateContract({account,address:executor,abi:executorAbi,functionName:'settle',args:args as unknown[]});return 'OK';}
+export async function simulateSettle(pc:PublicClient,executor:Address,executorAbi:Abi,account:Address,args:readonly unknown[],blockNumber?:bigint):Promise<string>{
+ try{await pc.simulateContract({account,address:executor,abi:executorAbi,functionName:'settle',args:args as unknown[],blockNumber});return 'OK';}
  catch(e){let d:unknown=e;while(d&&typeof d==='object'&&!('data' in d&&typeof (d as {data?:unknown}).data==='string')&&'cause' in d)d=(d as {cause:unknown}).cause;
   const data=(d as {data?:Hex})?.data;if(data&&data.length>=10){try{return decodeErrorResult({abi:executorAbi,data}).errorName;}catch{return `revert ${data.slice(0,10)}`;}}
   const name=(e as {cause?:{data?:{errorName?:string}}}).cause?.data?.errorName;return name??`error: ${String((e as Error).message).slice(0,100)}`;}

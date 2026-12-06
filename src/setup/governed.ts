@@ -10,7 +10,7 @@ export type Artifact={abi:Abi;bytecode:Hex};
 export type SetupConfig={chain:Chain;account:Address;owner:Address;broadcaster:Address;guardDefinitions:Address;rbacDefinitions:Address;uniswapFactory:Address;uniswapRouter:Address;tokenIn:Address;tokenOut:Address;signers:readonly [Address,Address,Address]};
 export type Contracts={registry:Address;executor:Address};
 /** One owner-signed, broadcaster-submitted governed operation. */
-export type MetaRequest={id:'guard'|'role'|'revoke'|'enroll'|'registerIntent'|'approve'|'settle';label:string;kind:'guard'|'role'|'call';target:Address;executionSelector:Hex;executionParams:Hex;operation:Hex;handlerSelector:Hex;summary:string[]};
+export type MetaRequest={id:'guard'|'role'|'revoke'|'enroll'|'registerIntent'|'approve'|'settle'|'cancelGuard'|'cancelRole'|'cancel';label:string;kind:'guard'|'role'|'call';target:Address;executionSelector:Hex;executionParams:Hex;operation:Hex;handlerSelector:Hex;summary:string[]};
 
 const labelHash=(s:string):Hex=>keccak256(stringToHex(s));
 // SDK 2.0.2 ROLES exports double-encode the label; derive canonical bytes32 hashes (as in fork-settlement.ts).
@@ -37,14 +37,20 @@ export function functionDefs(cfg:SetupConfig,c:Contracts,abis:{registry:Abi;exec
  return [pick(abis.registry,'enroll',c.registry,'PolicyRegistry.enroll'),pick(abis.executor,'registerIntent',c.executor,'ConsentExecutor.registerIntent'),pick(erc20,'approve',cfg.tokenIn,'WETH.approve'),pick(abis.executor,'settle',c.executor,'ConsentExecutor.settle')];
 }
 
-export function guardRequest(pc:PublicClient,cfg:SetupConfig,defs:ReturnType<typeof functionDefs>):MetaRequest{
- const actions=defs.flatMap(d=>[{actionType:GuardConfigActionType.REGISTER_FUNCTION,data:encodeRegisterFunction(pc,cfg.guardDefinitions,d.signature,'CF_ACTION',[TxAction.SIGN_META_REQUEST_AND_APPROVE,TxAction.EXECUTE_META_REQUEST_AND_APPROVE])},{actionType:GuardConfigActionType.ADD_TARGET_TO_WHITELIST,data:encodeAddTargetToWhitelist(pc,cfg.guardDefinitions,d.selector,d.address)}]);
- return {id:'guard',label:'Register 4 functions and whitelist their targets',kind:'guard',target:cfg.account,executionSelector:GS.GUARD_CONFIG_BATCH_EXECUTE_SELECTOR as Hex,executionParams:guardConfigBatchExecutionParams(pc,cfg.guardDefinitions,actions) as Hex,operation:GO.CONTROLLER_CONFIG_BATCH as Hex,handlerSelector:GS.GUARD_CONFIG_BATCH_META_SELECTOR as Hex,summary:defs.map(d=>`${d.label} ${d.selector} → only target ${d.address}`)};
+/** FR-14: ConsentExecutor.cancelIntent, enabled separately from the P1 set (guard registration + role grants). */
+export function cancelDefs(c:Contracts,executorAbi:Abi):ReturnType<typeof functionDefs>{
+ const fn=executorAbi.find(a=>a.type==='function'&&a.name==='cancelIntent');if(!fn||fn.type!=='function')throw new Error('ABI lacks cancelIntent');
+ return [{label:'ConsentExecutor.cancelIntent',address:c.executor,signature:toFunctionSignature(fn),selector:toFunctionSelector(fn)}];
 }
 
-export function roleRequest(pc:PublicClient,cfg:SetupConfig,defs:ReturnType<typeof functionDefs>):MetaRequest{
+export function guardRequest(pc:PublicClient,cfg:SetupConfig,defs:ReturnType<typeof functionDefs>,id:'guard'|'cancelGuard'='guard'):MetaRequest{
+ const actions=defs.flatMap(d=>[{actionType:GuardConfigActionType.REGISTER_FUNCTION,data:encodeRegisterFunction(pc,cfg.guardDefinitions,d.signature,'CF_ACTION',[TxAction.SIGN_META_REQUEST_AND_APPROVE,TxAction.EXECUTE_META_REQUEST_AND_APPROVE])},{actionType:GuardConfigActionType.ADD_TARGET_TO_WHITELIST,data:encodeAddTargetToWhitelist(pc,cfg.guardDefinitions,d.selector,d.address)}]);
+ return {id,label:`Register ${defs.length} function${defs.length===1?'':'s'} and whitelist ${defs.length===1?'its target':'their targets'}`,kind:'guard',target:cfg.account,executionSelector:GS.GUARD_CONFIG_BATCH_EXECUTE_SELECTOR as Hex,executionParams:guardConfigBatchExecutionParams(pc,cfg.guardDefinitions,actions) as Hex,operation:GO.CONTROLLER_CONFIG_BATCH as Hex,handlerSelector:GS.GUARD_CONFIG_BATCH_META_SELECTOR as Hex,summary:defs.map(d=>`${d.label} ${d.selector} → only target ${d.address}`)};
+}
+
+export function roleRequest(pc:PublicClient,cfg:SetupConfig,defs:ReturnType<typeof functionDefs>,id:'role'|'cancelRole'='role'):MetaRequest{
  const actions=defs.flatMap(d=>[{actionType:RoleConfigActionType.ADD_FUNCTION_TO_ROLE,data:encodeAddFunctionToRole(pc,cfg.rbacDefinitions,ROLES.OWNER_ROLE,{functionSelector:d.selector,grantedActionsBitmap:1<<TxAction.SIGN_META_REQUEST_AND_APPROVE})},{actionType:RoleConfigActionType.ADD_FUNCTION_TO_ROLE,data:encodeAddFunctionToRole(pc,cfg.rbacDefinitions,ROLES.BROADCASTER_ROLE,{functionSelector:d.selector,grantedActionsBitmap:1<<TxAction.EXECUTE_META_REQUEST_AND_APPROVE})}]);
- return {id:'role',label:'Owner may sign, broadcaster may execute — these 4 functions only',kind:'role',target:cfg.account,executionSelector:RS.ROLE_CONFIG_BATCH_EXECUTE_SELECTOR as Hex,executionParams:roleConfigBatchExecutionParams(pc,cfg.rbacDefinitions,actions) as Hex,operation:RO.ROLE_CONFIG_BATCH as Hex,handlerSelector:RS.ROLE_CONFIG_BATCH_META_SELECTOR as Hex,summary:defs.map(d=>`${d.label}: OWNER sign-only, BROADCASTER execute-only`)};
+ return {id,label:`Owner may sign, broadcaster may execute — ${defs.length===1?defs[0].label+' only':`these ${defs.length} functions only`}`,kind:'role',target:cfg.account,executionSelector:RS.ROLE_CONFIG_BATCH_EXECUTE_SELECTOR as Hex,executionParams:roleConfigBatchExecutionParams(pc,cfg.rbacDefinitions,actions) as Hex,operation:RO.ROLE_CONFIG_BATCH as Hex,handlerSelector:RS.ROLE_CONFIG_BATCH_META_SELECTOR as Hex,summary:defs.map(d=>`${d.label}: OWNER sign-only, BROADCASTER execute-only`)};
 }
 
 /** Revocation: remove the given functions from OWNER_ROLE (sign) and BROADCASTER_ROLE (execute) in one role batch.
@@ -65,7 +71,7 @@ export function enrollRequest(cfg:SetupConfig,c:Contracts,registryAbi:Abi,maxInp
 
 /** Owner signs (eth_signTypedData_v4). The SDK recovers the signer from the contract-computed digest and throws on mismatch. */
 /** Generic governed call (owner signs, broadcaster submits) to a whitelisted target/selector. */
-export function callRequest(id:'registerIntent'|'approve'|'settle',label:string,target:Address,abi:Abi,functionName:string,args:readonly unknown[],summary:string[]):MetaRequest{
+export function callRequest(id:'registerIntent'|'approve'|'settle'|'cancel',label:string,target:Address,abi:Abi,functionName:string,args:readonly unknown[],summary:string[]):MetaRequest{
  const data=encodeFunctionData({abi,functionName,args:args as unknown[]});
  return {id,label,kind:'call',target,executionSelector:data.slice(0,10) as Hex,executionParams:`0x${data.slice(10)}`,operation:CF_ACTION,handlerSelector:GS.REQUEST_AND_APPROVE_EXECUTION_SELECTOR as Hex,summary};
 }

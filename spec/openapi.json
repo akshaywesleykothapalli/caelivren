@@ -68,6 +68,26 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "Must equal the fixed application origin. Browsers send this automatically."
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "description": "Obtain from the current authenticated GET /auth/session response."
           }
         ],
         "requestBody": {
@@ -222,6 +242,26 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "Must equal the fixed application origin. Browsers send this automatically."
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "description": "Obtain from the current authenticated GET /auth/session response."
           }
         ],
         "requestBody": {
@@ -358,6 +398,26 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "Must equal the fixed application origin. Browsers send this automatically."
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "description": "Obtain from the current authenticated GET /auth/session response."
           }
         ],
         "requestBody": {
@@ -366,6 +426,43 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/SignedDelta"
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "Read stored consent metadata without signatures.",
+        "security": [],
+        "parameters": [
+          {
+            "name": "planHash",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^0x[0-9a-f]{64}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Redacted consent metadata; no signature export.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Stable error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
               }
             }
           }
@@ -437,8 +534,38 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "Must equal the fixed application origin. Browsers send this automatically."
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "description": "Obtain from the current authenticated GET /auth/session response."
           }
-        ]
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
       }
     },
     "/plans/{planHash}/settle": {
@@ -456,7 +583,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Operation"
+                  "$ref": "#/components/schemas/PreparedOperation"
                 }
               }
             },
@@ -506,6 +633,26 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "Must equal the fixed application origin. Browsers send this automatically."
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "description": "Obtain from the current authenticated GET /auth/session response."
           }
         ],
         "requestBody": {
@@ -531,7 +678,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Operation"
+                  "$ref": "#/components/schemas/OperationStatus"
                 }
               }
             },
@@ -591,7 +738,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Operation"
+                  "$ref": "#/components/schemas/PreparedOperation"
                 }
               }
             },
@@ -641,8 +788,38 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "Must equal the fixed application origin. Browsers send this automatically."
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "description": "Obtain from the current authenticated GET /auth/session response."
           }
-        ]
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
       }
     },
     "/health": {
@@ -742,7 +919,19 @@
               }
             }
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "Must equal the fixed application origin. Browsers send this automatically."
+          }
+        ]
       }
     },
     "/auth/session": {
@@ -797,7 +986,19 @@
               }
             }
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "Must equal the fixed application origin. Browsers send this automatically."
+          }
+        ]
       },
       "delete": {
         "summary": "Revoke cookie session; requires origin and CSRF checks",
@@ -808,13 +1009,380 @@
           }
         ],
         "responses": {
-          "204": {
-            "description": "Session revoked",
-            "headers": {
-              "X-Request-ID": {
-                "description": "Opaque request correlation ID",
+          "200": {
+            "description": "Success; no chain transaction is sent by this endpoint.",
+            "content": {
+              "application/json": {
                 "schema": {
-                  "type": "string"
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "mode": {
+                      "enum": [
+                        "live",
+                        "fork"
+                      ]
+                    },
+                    "schemaVersion": {
+                      "const": "CF-1"
+                    },
+                    "authenticated": {
+                      "const": false
+                    }
+                  },
+                  "required": [
+                    "mode",
+                    "schemaVersion",
+                    "authenticated"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Success; no chain transaction is sent by this endpoint.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "Must equal the fixed application origin. Browsers send this automatically."
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "description": "Obtain from the current authenticated GET /auth/session response."
+          }
+        ]
+      },
+      "get": {
+        "summary": "Read current session and CSRF token; no wallet prompt.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success; no chain transaction is sent by this endpoint.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionState"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Success; no chain transaction is sent by this endpoint.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/intents/{intentId}/candidates": {
+      "get": {
+        "summary": "Export frozen candidate diagnostics and evidence; no consent signatures.",
+        "security": [],
+        "parameters": [
+          {
+            "name": "intentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^0x[0-9a-f]{64}$"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 256
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success; no chain transaction is sent by this endpoint.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "CF-1 bounded candidate manifest with diagnostics, discovery evidence, explicit mode, ranking scope and nextCursor. Signatures and session metadata are redacted."
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Success; no chain transaction is sent by this endpoint.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/plans/{planHash}/consents/{digest}/burn": {
+      "post": {
+        "summary": "Prepare a nonce burn; only the current consent authority.",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "planHash",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^0x[0-9a-f]{64}$"
+            }
+          },
+          {
+            "name": "digest",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^0x[0-9a-f]{64}$"
+            }
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "Must equal the fixed application origin. Browsers send this automatically."
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "description": "Obtain from the current authenticated GET /auth/session response."
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Success; no chain transaction is sent by this endpoint.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PreparedOperation"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Success; no chain transaction is sent by this endpoint.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/operations/{operationId}/submitted": {
+      "post": {
+        "summary": "Record a wallet-submitted hash; current participant access required.",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "operationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "Must equal the fixed application origin. Browsers send this automatically."
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "description": "Obtain from the current authenticated GET /auth/session response."
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "txHash"
+                ],
+                "properties": {
+                  "txHash": {
+                    "type": "string",
+                    "pattern": "^0x[0-9a-f]{64}$"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Success; no chain transaction is sent by this endpoint.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Prepared request or acknowledgement only; never evidence of settlement."
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Success; no chain transaction is sent by this endpoint.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/plans/{planHash}/consent-request": {
+      "get": {
+        "summary": "Read exact unsigned EIP-712 payload for one required exception. No authority is delegated.",
+        "security": [],
+        "parameters": [
+          {
+            "name": "planHash",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^0x[0-9a-f]{64}$"
+            }
+          },
+          {
+            "name": "atom",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 7,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Full typed data for independent client verification; no signature.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Stable error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             }
@@ -828,7 +1396,8 @@
       "sessionCookie": {
         "type": "apiKey",
         "in": "cookie",
-        "name": "cf_session"
+        "name": "__Host-caelivren-session",
+        "description": "HttpOnly, Secure, host-only, SameSite=Lax; eight-hour EOA session. Explicit loopback HTTP development uses caelivren-session without Secure. Tokens are hashed at rest."
       }
     },
     "schemas": {
@@ -1318,38 +1887,71 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "requestId": {
-            "type": "string"
-          },
           "mode": {
             "enum": [
-              "fixture",
-              "fork",
-              "live"
+              "live",
+              "fork"
             ]
+          },
+          "schemaVersion": {
+            "const": "CF-1"
+          },
+          "intentId": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{64}$"
           },
           "status": {
             "const": "DRAFT"
           },
-          "to": {
+          "account": {
             "type": "string",
-            "pattern": "^0x[0-9a-f]{40}$"
+            "pattern": "^0x[0-9a-fA-F]{40}$"
           },
-          "data": {
+          "target": {
+            "type": "string",
+            "pattern": "^0x[0-9a-fA-F]{40}$"
+          },
+          "calldata": {
             "type": "string",
             "pattern": "^0x[0-9a-f]+$"
           },
-          "value": {
-            "const": "0"
+          "hardConstraints": {
+            "$ref": "#/components/schemas/HardConstraints"
+          },
+          "hardHash": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{64}$"
+          },
+          "registrationNonce": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "checkedBlock": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "checkedBlockHash": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{64}$"
+          },
+          "note": {
+            "type": "string"
           }
         },
         "required": [
-          "requestId",
           "mode",
+          "schemaVersion",
+          "intentId",
           "status",
-          "to",
-          "data",
-          "value"
+          "account",
+          "target",
+          "calldata",
+          "hardConstraints",
+          "hardHash",
+          "registrationNonce",
+          "checkedBlock",
+          "checkedBlockHash",
+          "note"
         ]
       },
       "IntentView": {
@@ -1712,39 +2314,112 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "status": {
-            "enum": [
-              "ok",
-              "degraded"
-            ]
-          },
           "mode": {
             "enum": [
-              "fixture",
-              "fork",
-              "live"
+              "live",
+              "fork"
             ]
           },
+          "schemaVersion": {
+            "const": "CF-1"
+          },
+          "status": {
+            "const": "ok"
+          },
           "chainId": {
+            "const": 11155111
+          },
+          "executor": {
             "type": "string",
-            "pattern": "^(0|[1-9][0-9]*)$",
-            "maxLength": 78
+            "pattern": "^0x[0-9a-fA-F]{40}$"
+          },
+          "registry": {
+            "type": "string",
+            "pattern": "^0x[0-9a-fA-F]{40}$"
+          },
+          "block": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "blockAgeSeconds": {
+            "type": "integer"
+          },
+          "db": {
+            "type": "string"
           },
           "rpcFresh": {
-            "type": "boolean"
+            "const": true
           },
           "versionManifestDigest": {
             "type": "string",
             "pattern": "^0x[0-9a-f]{64}$"
+          },
+          "recovery": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "indexedThrough": {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]*)$"
+                  },
+                  "blockHash": {
+                    "type": "string",
+                    "pattern": "^0x[0-9a-f]{64}$"
+                  },
+                  "updatedAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                },
+                "required": [
+                  "indexedThrough",
+                  "blockHash",
+                  "updatedAt"
+                ]
+              }
+            ]
+          },
+          "confirmationPolicy": {
+            "oneOf": [
+              {
+                "const": "finalized"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "confirmations": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1024
+                  }
+                },
+                "required": [
+                  "confirmations"
+                ]
+              }
+            ]
           }
         },
         "required": [
-          "status",
           "mode",
+          "schemaVersion",
+          "status",
           "chainId",
+          "executor",
+          "registry",
+          "block",
+          "blockAgeSeconds",
+          "db",
           "rpcFresh",
           "versionManifestDigest",
-          "mode"
+          "recovery",
+          "confirmationPolicy"
         ]
       },
       "RequiredAtom": {
@@ -1804,12 +2479,17 @@
         "properties": {
           "address": {
             "type": "string",
-            "pattern": "^0x[0-9a-f]{40}$"
+            "pattern": "^0x[0-9a-fA-F]{40}$"
           },
           "chainId": {
-            "type": "string",
-            "pattern": "^(0|[1-9][0-9]*)$",
-            "maxLength": 78
+            "oneOf": [
+              {
+                "const": 11155111
+              },
+              {
+                "const": "11155111"
+              }
+            ]
           }
         },
         "required": [
@@ -1821,29 +2501,34 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
+          "mode": {
+            "enum": [
+              "live",
+              "fork"
+            ]
+          },
+          "schemaVersion": {
+            "const": "CF-1"
+          },
           "challengeId": {
-            "type": "string"
+            "type": "string",
+            "format": "uuid"
           },
           "message": {
-            "type": "string"
+            "type": "string",
+            "description": "Exact origin-bound EIP-4361 message; one-use >=128-bit nonce and five-minute expiry."
           },
           "expiresAt": {
             "type": "string",
             "format": "date-time"
-          },
-          "mode": {
-            "enum": [
-              "fixture",
-              "fork",
-              "live"
-            ]
           }
         },
         "required": [
+          "mode",
+          "schemaVersion",
           "challengeId",
           "message",
-          "expiresAt",
-          "mode"
+          "expiresAt"
         ]
       },
       "AuthSessionRequest": {
@@ -1851,11 +2536,12 @@
         "additionalProperties": false,
         "properties": {
           "challengeId": {
-            "type": "string"
+            "type": "string",
+            "format": "uuid"
           },
           "signature": {
             "type": "string",
-            "pattern": "^0x[0-9a-f]{130}$"
+            "pattern": "^0x[0-9a-fA-F]{130}$"
           }
         },
         "required": [
@@ -1867,26 +2553,42 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
+          "mode": {
+            "enum": [
+              "live",
+              "fork"
+            ]
+          },
+          "schemaVersion": {
+            "const": "CF-1"
+          },
+          "authenticated": {
+            "const": true
+          },
           "address": {
             "type": "string",
-            "pattern": "^0x[0-9a-f]{40}$"
+            "pattern": "^0x[0-9a-fA-F]{40}$"
+          },
+          "chainId": {
+            "const": 11155111
           },
           "expiresAt": {
             "type": "string",
             "format": "date-time"
           },
-          "mode": {
-            "enum": [
-              "fixture",
-              "fork",
-              "live"
-            ]
+          "csrfToken": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
           }
         },
         "required": [
+          "mode",
+          "schemaVersion",
+          "authenticated",
           "address",
+          "chainId",
           "expiresAt",
-          "mode"
+          "csrfToken"
         ]
       },
       "PolicySnapshot": {
@@ -2078,6 +2780,192 @@
           "estimatedGas",
           "status"
         ]
+      },
+      "OperationStatus": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "mode": {
+            "enum": [
+              "live",
+              "fork"
+            ]
+          },
+          "schemaVersion": {
+            "const": "CF-1"
+          },
+          "operationId": {
+            "type": "string"
+          },
+          "route": {
+            "enum": [
+              "settle",
+              "cancel",
+              "burn"
+            ]
+          },
+          "status": {
+            "enum": [
+              "PREPARED",
+              "GOVERNANCE_PENDING",
+              "SUBMITTED",
+              "INCLUDED",
+              "CONFIRMED",
+              "FAILED",
+              "ORPHANED"
+            ]
+          },
+          "planHash": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "intentId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "txHash": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "detail": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Persisted canonical receipt evidence or sanitized recovery reason. Finality is finalized by default; explicit depth policy is reported separately."
+          }
+        },
+        "required": [
+          "mode",
+          "schemaVersion",
+          "operationId",
+          "route",
+          "status",
+          "planHash",
+          "intentId",
+          "txHash",
+          "detail"
+        ]
+      },
+      "SessionState": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/AuthSession"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "mode": {
+                "enum": [
+                  "live",
+                  "fork"
+                ]
+              },
+              "schemaVersion": {
+                "const": "CF-1"
+              },
+              "authenticated": {
+                "const": false
+              }
+            },
+            "required": [
+              "mode",
+              "schemaVersion",
+              "authenticated"
+            ]
+          }
+        ]
+      },
+      "PreparedOperation": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "mode": {
+            "enum": [
+              "live",
+              "fork"
+            ]
+          },
+          "schemaVersion": {
+            "const": "CF-1"
+          },
+          "operationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "const": "PREPARED"
+          },
+          "route": {
+            "enum": [
+              "settle",
+              "cancel",
+              "burn"
+            ]
+          },
+          "account": {
+            "type": "string",
+            "pattern": "^0x[0-9a-fA-F]{40}$"
+          },
+          "target": {
+            "type": "string",
+            "pattern": "^0x[0-9a-fA-F]{40}$"
+          },
+          "from": {
+            "type": "string",
+            "pattern": "^0x[0-9a-fA-F]{40}$"
+          },
+          "calldata": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]+$"
+          },
+          "functionName": {
+            "enum": [
+              "settle",
+              "cancelIntent",
+              "burnNonce"
+            ]
+          },
+          "args": {
+            "type": "array"
+          },
+          "planHash": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{64}$"
+          },
+          "intentId": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{64}$"
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^0x[0-9a-f]{64}$"
+          },
+          "checkedBlock": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "mode",
+          "schemaVersion",
+          "operationId",
+          "status",
+          "target",
+          "calldata",
+          "functionName",
+          "args",
+          "note"
+        ],
+        "description": "Original preparation result, not the current operation lifecycle. Requires a participant session; only the wallet can sign/submit."
       }
     }
   }

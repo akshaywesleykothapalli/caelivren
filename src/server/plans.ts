@@ -1,7 +1,7 @@
 /** Discovery, plan storage, consent verification, preflight and settlement preparation (docs/08, FR-01…FR-11, FR-15).
  *  Every decision is recomputed from chain state; the database only caches and audits. Nothing here signs. */
 import {randomUUID,randomBytes} from 'node:crypto';
-import {encodeFunctionData,getAddress,parseAbi,recoverTypedDataAddress,zeroAddress,type Address,type Hex} from 'viem';
+import {encodeFunctionData,getAddress,parseAbi,keccak256,recoverTypedDataAddress,zeroAddress,type Address,type Hex} from 'viem';
 import {domain,hashDelta,hashPlan,policyId} from '../protocol/hashes';
 import {signingTypes} from '../protocol/signing-types';
 import {solve} from '../protocol/solver';
@@ -14,6 +14,9 @@ import {getDb,now,tx} from './db';
 import {ApiError,type Code} from './errors';
 import {fromWire,stringify,toWire} from './codec';
 import {getIntent} from './intents';
+import {requestSessionId} from './request-context';
+import {evidenceMode} from './mode';
+import {requireReconciled,reconcileOperation} from './reconcile';
 
 export const LIMITS={maxCandidates:12,maxAtoms:8,deltaWindow:840n,maxWindow:900n} as const;
 const factoryAbi=parseAbi(['function getPool(address,address,uint24) view returns(address)']);
@@ -71,7 +74,7 @@ export async function discover(intentId:Hex,o:{supplierName:string;amountIn?:big
  const plans=evaluated.map(e=>({hash:hashPlan(e.plan,CHAIN_ID,c.executor),e}));
  tx(()=>{const d=getDb();
   d.prepare('INSERT INTO policy_snapshots(snapshot_id,chain_id,registry,policy_root,source_block,source_block_hash,policies_json,created_at) VALUES(?,?,?,?,?,?,?,?)').run(psId,String(CHAIN_ID),lc(c.registry),root,block.number.toString(),block.hash,stringify(policies),now());
-  d.prepare('INSERT INTO discovery_snapshots(snapshot_id,mode,chain_id,source_block,source_block_hash,manifest_json,ens_evidence_json,failures_json,complete,solver_version,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)').run(dsId,'live',String(CHAIN_ID),block.number.toString(),block.hash,stringify(manifestEvidence),stringify(ens),stringify(failures),failures.length?0:1,'solver-2d-v1',now());
+  d.prepare('INSERT INTO discovery_snapshots(snapshot_id,mode,chain_id,source_block,source_block_hash,manifest_json,ens_evidence_json,failures_json,complete,solver_version,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)').run(dsId,evidenceMode(),String(CHAIN_ID),block.number.toString(),block.hash,stringify(manifestEvidence),stringify(ens),stringify(failures),failures.length?0:1,'solver-2d-v1',now());
   for(const {hash,e} of plans){
    const env:Envelope={plan:e.plan,quote:e.quote,refs,title:e.title,candidateId:e.id,required:e.required,inclusionMinimalSets:e.inclusionMinimalSets,hardRejections:e.hardRejections,paretoStatus:e.paretoStatus,policySnapshotId:psId,discoverySnapshotId:dsId,sourceBlock:block.number,sourceBlockHash:block.hash};
    const status=e.hardRejections.length?'HARD_REJECTED':e.paretoStatus==='DOMINATED'?'DIAGNOSED':e.required.length?'AWAITING_CONSENT':'READY';
@@ -108,9 +111,9 @@ export async function consentRequest(planHash:Hex,atomIndex:number){
  return {domain:domain(CHAIN_ID,c.executor),types:{ConsentDelta:signingTypes.ConsentDelta},primaryType:'ConsentDelta' as const,message};
 }
 export async function getPlan(planHash:Hex){
- const {row,env}=loadPlan(planHash);const intent=await getIntent(env.plan.intentId);
- // Show stored and consumed consents (consumed = used by the confirmed settlement); stale ones are omitted.
- const consents=(getDb().prepare("SELECT delta_digest,delta_json,status FROM consents WHERE plan_hash=? AND status IN ('STORED','CONSUMED') ORDER BY created_at DESC").all(lc(planHash)) as Record<string,string>[]).map(r=>({digest:r.delta_digest,status:r.status,delta:fromWire<ConsentDelta>(JSON.parse(r.delta_json))}));
+ const {env}=loadPlan(planHash);const intent=await getIntent(env.plan.intentId);const {row}=loadPlan(planHash);
+ // Show stored, consumed (used by the confirmed settlement) and burned (revoked on-chain) consents; stale ones are omitted.
+ const consents=(getDb().prepare("SELECT delta_digest,delta_json,status FROM consents WHERE plan_hash=? AND status IN ('STORED','CONSUMED','BURNED') ORDER BY created_at DESC").all(lc(planHash)) as Record<string,string>[]).map(r=>({digest:r.delta_digest,status:r.status,delta:fromWire<ConsentDelta>(JSON.parse(r.delta_json))}));
  const atoms=env.required.map((a,i)=>{const x=consents.find(k=>matchesAtom(k.delta,a));return {index:i,atom:a,consent:x?.digest??null,consentStatus:x?.status??null};});
  return {planHash:lc(planHash),status:row.status,intent:{intentId:intent.intentId,status:intent.status,hard:intent.hard,hardHash:intent.hardHash,registrationTx:intent.registrationTx},plan:env.plan,quote:env.quote,policyRefs:env.refs,title:env.title,paretoStatus:env.paretoStatus,hardRejections:env.hardRejections,inclusionMinimalSets:env.inclusionMinimalSets,requirements:atoms,sourceBlock:env.sourceBlock,sourceBlockHash:env.sourceBlockHash,executor:ctx().executor,chainId:CHAIN_ID};
 }
@@ -118,8 +121,8 @@ const matchesAtom=(d:ConsentDelta,a:RequiredAtom)=>lc(d.policyId)===lc(a.policyI
 
 // ---------- consents ----------
 export async function submitConsent(planHash:Hex,input:{delta:unknown;signature:unknown},requestId?:string){
- const {row,env}=loadPlan(planHash);const c=ctx();
- if(['STALE','EXPIRED','CONFIRMED','HARD_REJECTED','SUBMITTED','INCLUDED'].includes(row.status))throw new ApiError('PLAN_MISMATCH',`Plan is ${row.status}; consent not accepted.`);
+ await requireReconciled();const {row,env}=loadPlan(planHash);const c=ctx();
+ if(['ORPHANED','STALE','EXPIRED','CONFIRMED','HARD_REJECTED','SUBMITTED','INCLUDED'].includes(row.status))throw new ApiError('PLAN_MISMATCH',`Plan is ${row.status}; consent not accepted.`);
  if(typeof input.signature!=='string'||!/^0x[0-9a-fA-F]{130}$/.test(input.signature))throw new ApiError('INVALID_SCHEMA','signature must be a 65-byte hex string.');
  let d:ConsentDelta;try{d=fromWire<ConsentDelta>(input.delta);for(const k of ['planHash','policyId','authority','asset'] as const)if(typeof d[k]!=='string')throw 0;d={...d,authority:getAddress(d.authority),asset:getAddress(d.asset),kind:Number(d.kind)};}catch{throw new ApiError('INVALID_SCHEMA','delta does not match the ConsentDelta schema.');}
  if(lc(d.planHash)!==lc(planHash))throw new ApiError('PLAN_MISMATCH','Consent is bound to a different plan.');
@@ -147,63 +150,117 @@ export async function submitConsent(planHash:Hex,input:{delta:unknown;signature:
 
 // ---------- preflight / settle ----------
 export async function preflight(planHash:Hex){
- const {env}=loadPlan(planHash);const c=ctx();
+ await requireReconciled();const {row,env}=loadPlan(planHash);const c=ctx();
+ if(row.status==='ORPHANED')throw new ApiError('PLAN_MISMATCH','Plan was affected by a chain reorganization. Rediscover and obtain fresh consent.');
  const consents=consentsFor(planHash);const deltas:{delta:ConsentDelta;signature:Hex}[]=[];const missing:RequiredAtom[]=[];
  for(const a of env.required){const x=[...consents].reverse().find(k=>matchesAtom(k.delta,a));if(x)deltas.push({delta:x.delta,signature:x.signature});else missing.push(a);}
  const b=await rpc(()=>c.pc.getBlock());
  const args=[env.plan,env.refs,env.quote,deltas] as const;
- const result=missing.length?'MissingDelta':await rpc(()=>simulateSettle(c.pc,c.executor,c.executorAbi,env.plan.account,args as unknown as unknown[]));
+ const result=missing.length?'MissingDelta':await rpc(()=>simulateSettle(c.pc,c.executor,c.executorAbi,env.plan.account,args as unknown as unknown[],b.number!));
+ if((await rpc(()=>c.pc.getBlock({blockNumber:b.number!}))).hash!==b.hash)throw new ApiError('RPC_UNAVAILABLE','Chain changed during preflight. Retry.',true);
  const ready=result==='OK';
  return {ready,result,code:ready?null:codeFor(result),missing,checkedBlock:b.number!,checkedBlockHash:b.hash!,args:toWire(args),deltas};
 }
 export async function prepareSettle(planHash:Hex,idempotencyKey:string,requestId?:string){
- const {env}=loadPlan(planHash);const c=ctx();
- const existing=getDb().prepare("SELECT * FROM operations WHERE route='settle' AND idempotency_key=?").get(idempotencyKey) as Record<string,string>|undefined;
+ await requireReconciled();const {env}=loadPlan(planHash);const c=ctx();
+ const existing=getDb().prepare("SELECT * FROM operations WHERE session_id=? AND route='settle' AND idempotency_key=?").get(requestSessionId(),idempotencyKey) as Record<string,string>|undefined;
  if(existing){if(existing.plan_hash!==lc(planHash))throw new ApiError('IDEMPOTENCY_CONFLICT','Idempotency-Key already used for a different plan.');return JSON.parse(existing.response_json);}
  const intent=await getIntent(env.plan.intentId);
+ const concurrent=getDb().prepare("SELECT * FROM operations WHERE session_id=? AND route='settle' AND idempotency_key=?").get(requestSessionId(),idempotencyKey) as Record<string,string>|undefined;
+ if(concurrent){if(concurrent.plan_hash!==lc(planHash))throw new ApiError('IDEMPOTENCY_CONFLICT','Idempotency-Key already used for a different plan.');return JSON.parse(concurrent.response_json);}
  if(intent.status!=='ACTIVE')throw new ApiError(intent.status==='EXPIRED'?'EXPIRED':'ALREADY_SETTLED',`Intent is ${intent.status}.`);
- const live=getDb().prepare("SELECT o.operation_id,o.plan_hash FROM operations o JOIN plans p ON p.plan_hash=o.plan_hash WHERE p.intent_id=? AND o.status IN ('SUBMITTED','INCLUDED')").get(env.plan.intentId) as {operation_id:string;plan_hash:string}|undefined;
- if(live)throw new ApiError('ALREADY_SETTLED','A settlement for this intent is already submitted; check its operation first.',false,{operationId:live.operation_id});
+ assertNoSettlement(env.plan.intentId);
  const pf=await preflight(planHash);
  if(!pf.ready)throw new ApiError(pf.code??'INTERNAL',`Preflight failed: ${pf.result}.`,false,{missing:toWire(pf.missing)});
  const calldata=encodeFunctionData({abi:c.executorAbi,functionName:'settle',args:[env.plan,env.refs,env.quote,pf.deltas] as never});
  const operationId=randomUUID();
  const response={operationId,status:'PREPARED',account:env.plan.account,target:c.executor,functionName:'settle',args:pf.args,calldata,checkedBlock:pf.checkedBlock.toString(),note:'Owner signs this exact call as a governed meta-transaction; the broadcaster submits it. A prepared operation is not a settlement.'};
- tx(()=>{getDb().prepare("INSERT INTO operations(operation_id,session_id,route,idempotency_key,request_digest,plan_hash,status,response_json,created_at,updated_at,expires_at) VALUES(?,?,?,?,?,?,'PREPARED',?,?,?,?)")
-  .run(operationId,'local','settle',idempotencyKey,calldata.slice(0,66),lc(planHash),stringify(response),now(),now(),new Date(Date.now()+86400000).toISOString());
-  audit('settle-prepared',{operationId,planHash},{intentId:env.plan.intentId,planHash,requestId});});
- return response;
+ return tx(()=>{
+  const sameKey=getDb().prepare("SELECT * FROM operations WHERE session_id=? AND route='settle' AND idempotency_key=?").get(requestSessionId(),idempotencyKey) as Record<string,string>|undefined;
+  if(sameKey){if(sameKey.plan_hash!==lc(planHash))throw new ApiError('IDEMPOTENCY_CONFLICT','Idempotency-Key already used for a different plan.');return JSON.parse(sameKey.response_json);}
+  assertNoSettlement(env.plan.intentId);
+  getDb().prepare("INSERT INTO operations(operation_id,session_id,route,idempotency_key,request_digest,plan_hash,status,response_json,created_at,updated_at,expires_at) VALUES(?,?,?,?,?,?,'PREPARED',?,?,?,?)")
+  .run(operationId,requestSessionId(),'settle',idempotencyKey,keccak256(calldata),lc(planHash),stringify(response),now(),now(),new Date(Date.now()+86400000).toISOString());
+  audit('settle-prepared',{operationId,planHash},{intentId:env.plan.intentId,planHash,requestId});return response;});
+}
+/** PREPARED also holds the intent lock: a closed browser may have broadcast without acknowledging it. */
+function assertNoSettlement(intentId:string){
+ const live=getDb().prepare("SELECT o.operation_id FROM operations o JOIN plans p ON p.plan_hash=o.plan_hash WHERE p.intent_id=? AND p.chain_id=? AND p.executor=? AND o.route='settle' AND o.status IN ('PREPARED','GOVERNANCE_PENDING','SUBMITTED','INCLUDED','ORPHANED','CONFIRMED') LIMIT 1").get(lc(intentId),String(CHAIN_ID),lc(ctx().executor)) as {operation_id:string}|undefined;
+ if(live)throw new ApiError('ALREADY_SETTLED','A settlement operation already exists for this intent. Recover or review it before creating another.',false,{operationId:live.operation_id});
 }
 export function markSubmitted(operationId:string,txHash:string){
  if(!/^0x[0-9a-fA-F]{64}$/.test(txHash))throw new ApiError('INVALID_SCHEMA','txHash must be a 32-byte hex string.');
- const op=getDb().prepare('SELECT * FROM operations WHERE operation_id=?').get(operationId) as Record<string,string>|undefined;
- if(!op)throw new ApiError('NOT_FOUND','Unknown operation.');
- if(op.tx_hash&&lc(op.tx_hash)!==lc(txHash))throw new ApiError('IDEMPOTENCY_CONFLICT','Operation already has a different transaction.');
- tx(()=>{getDb().prepare("UPDATE operations SET tx_hash=?,status=CASE WHEN status='PREPARED' THEN 'SUBMITTED' ELSE status END,updated_at=? WHERE operation_id=?").run(lc(txHash),now(),operationId);
-  if(!op.tx_hash)audit('operation-submitted',{operationId,txHash:lc(txHash)},{planHash:op.plan_hash,intentId:intentOf(op.plan_hash)});});
- return getDb().prepare('SELECT * FROM operations WHERE operation_id=?').get(operationId);
+ return tx(()=>{
+  const op=getDb().prepare('SELECT * FROM operations WHERE operation_id=?').get(operationId) as Record<string,string>|undefined;
+  if(!op)throw new ApiError('NOT_FOUND','Unknown operation.');
+  if(op.tx_hash&&lc(op.tx_hash)!==lc(txHash))throw new ApiError('IDEMPOTENCY_CONFLICT','Operation already has a different transaction.');
+  getDb().prepare("UPDATE operations SET tx_hash=?,status=CASE WHEN status='PREPARED' THEN 'SUBMITTED' ELSE status END,updated_at=? WHERE operation_id=?").run(lc(txHash),now(),operationId);
+  if(!op.tx_hash)audit('operation-submitted',{operationId,route:op.route,txHash:lc(txHash)},{planHash:op.plan_hash??undefined,intentId:opIntent(op)});
+  return getDb().prepare('SELECT * FROM operations WHERE operation_id=?').get(operationId);
+ });
 }
+
 /** Lifecycle: a receipt alone is not settlement; CONFIRMED needs IntentSettled for this exact plan hash. */
-export async function getOperation(operationId:string){
- const db=getDb();const op=db.prepare('SELECT * FROM operations WHERE operation_id=?').get(operationId) as Record<string,string>|undefined;
- if(!op)throw new ApiError('NOT_FOUND','Unknown operation.');
- let status=op.status;let detail:Record<string,unknown>={};
- if(op.tx_hash&&['SUBMITTED','INCLUDED'].includes(status)){
-  const c=ctx();
-  const rc=await c.pc.getTransactionReceipt({hash:op.tx_hash as Hex}).catch(()=>null);
-  if(rc){
-   const {decodeEventLog}=await import('viem');
-   const evs=rc.logs.filter(l=>lc(l.address)===lc(c.executor)).map(l=>{try{return decodeEventLog({abi:c.executorAbi,data:l.data,topics:l.topics}) as unknown as {eventName:string;args:Record<string,unknown>};}catch{return null;}}).filter(Boolean) as {eventName:string;args:Record<string,unknown>}[];
-   const settled=evs.find(e=>e.eventName==='IntentSettled'&&lc(String(e.args.planHash))===op.plan_hash);
-   status=rc.status==='success'&&settled?'CONFIRMED':'FAILED';
-   detail={blockNumber:rc.blockNumber,gasUsed:rc.gasUsed,receipt:rc.status,innerSettled:!!settled,amountOut:settled?.args.amountOut,recipient:settled?.args.recipient};
-   tx(()=>{db.prepare('UPDATE operations SET status=?,updated_at=? WHERE operation_id=?').run(status,now(),operationId);
-    if(status==='CONFIRMED'){db.prepare("UPDATE plans SET status='CONFIRMED',updated_at=? WHERE plan_hash=?").run(now(),op.plan_hash);db.prepare("UPDATE consents SET status='CONSUMED' WHERE plan_hash=? AND status='STORED'").run(op.plan_hash);}
-    audit('operation',{operationId,status,txHash:op.tx_hash,detail},{planHash:op.plan_hash,intentId:intentOf(op.plan_hash)});});
-  }
- }
- return {operationId,status,planHash:op.plan_hash,txHash:op.tx_hash??null,detail};
+/** Intent an operation belongs to: via its plan, or (cancel) recorded in the prepared response. */
+function opIntent(op:Record<string,string>){return (op.plan_hash?intentOf(op.plan_hash):undefined)??(JSON.parse(op.response_json) as {intentId?:string}).intentId;}
+/** eth_call a function on the executor as `from`; returns 'OK' or the decoded custom error name. */
+async function simExecutor(from:Address,functionName:string,args:unknown[]):Promise<string>{
+ const c=ctx();
+ try{await c.pc.simulateContract({address:c.executor,abi:c.executorAbi,functionName,args,account:from} as never);return 'OK';}
+ catch(e){const {BaseError,ContractFunctionRevertedError}=await import('viem');if(e instanceof BaseError){const r=e.walk(x=>x instanceof ContractFunctionRevertedError) as InstanceType<typeof ContractFunctionRevertedError>|null;if(r?.data?.errorName)return r.data.errorName;}throw new ApiError('RPC_UNAVAILABLE','Simulation failed without a contract error.',true);}
 }
+function existingOp(route:string,key:string,matches:(r:Record<string,unknown>)=>boolean){
+ const ex=getDb().prepare('SELECT response_json FROM operations WHERE session_id=? AND route=? AND idempotency_key=?').get(requestSessionId(),route,key) as {response_json:string}|undefined;
+ if(!ex)return null;const r=JSON.parse(ex.response_json) as Record<string,unknown>;
+ if(!matches(r))throw new ApiError('IDEMPOTENCY_CONFLICT','Idempotency-Key already used for a different request.');return r;
+}
+function storeOp(route:string,key:string,planHash:string|null,calldata:Hex,response:Record<string,unknown>,auditData:Record<string,unknown>,ids:{intentId?:string;planHash?:string;requestId?:string}){
+ tx(()=>{getDb().prepare("INSERT INTO operations(operation_id,session_id,route,idempotency_key,request_digest,plan_hash,status,response_json,created_at,updated_at,expires_at) VALUES(?,?,?,?,?,?,'PREPARED',?,?,?,?)")
+  .run(response.operationId as string,requestSessionId(),route,key,keccak256(calldata),planHash,stringify(response),now(),now(),new Date(Date.now()+86400000).toISOString());
+  audit(`${route}-prepared`,auditData,ids);});
+}
+
+// ---------- cancel / burn (FR-14) ----------
+/** Cancellation calldata for the governed account (owner signs, broadcaster submits). Chain cancellation is required. */
+export async function prepareCancel(intentId:Hex,idempotencyKey:string,requestId?:string){
+ await requireReconciled();
+ const prior=existingOp('cancel',idempotencyKey,r=>r.intentId===lc(intentId));if(prior)return prior;
+ const c=ctx();const intent=await getIntent(intentId);
+ if(intent.status==='SETTLED'||intent.status==='CANCELLED')throw new ApiError('ALREADY_SETTLED',`Intent is ${intent.status}; nothing to cancel.`);
+ const sim=await rpc(()=>simExecutor(intent.account,'cancelIntent',[intent.intentId]));
+ if(sim!=='OK')throw new ApiError(codeFor(sim),`Cancellation simulation returned ${sim}.`);
+ const inflight=getDb().prepare("SELECT o.operation_id FROM operations o JOIN plans p ON p.plan_hash=o.plan_hash WHERE p.intent_id=? AND o.route='settle' AND o.status IN ('SUBMITTED','INCLUDED')").get(intent.intentId) as {operation_id:string}|undefined;
+ const calldata=encodeFunctionData({abi:c.executorAbi,functionName:'cancelIntent',args:[intent.intentId]});
+ const response={operationId:randomUUID(),status:'PREPARED',route:'cancel',intentId:intent.intentId,account:intent.account,target:c.executor,functionName:'cancelIntent',args:[intent.intentId],calldata,
+  note:'Owner signs this exact call as a governed meta-transaction; the broadcaster submits it. The intent is cancelled only when IntentCancelled is mined.'+(inflight?' A settlement for this intent is already submitted: whichever is mined first wins.':'')};
+ storeOp('cancel',idempotencyKey,null,calldata,response,{operationId:response.operationId,intentId:intent.intentId,settleInFlight:!!inflight},{intentId:intent.intentId,requestId});
+ return response;
+}
+/** Nonce burn for one consent. Only the consent's authority, while it is still the policy signer, can send it. */
+export async function prepareBurn(planHash:Hex,digest:Hex,idempotencyKey:string,requestId?:string){
+ await requireReconciled();
+ const prior=existingOp('burn',idempotencyKey,r=>r.digest===lc(digest));if(prior)return prior;
+ const {env}=loadPlan(planHash);const c=ctx();
+ if(!/^0x[0-9a-fA-F]{64}$/.test(digest))throw new ApiError('INVALID_SCHEMA','digest must be bytes32 hex.');
+ const row=getDb().prepare('SELECT * FROM consents WHERE delta_digest=? AND plan_hash=?').get(lc(digest),lc(planHash)) as Record<string,string>|undefined;
+ if(!row)throw new ApiError('NOT_FOUND','No such consent for this plan.');
+ if(row.status==='CONSUMED')throw new ApiError('ALREADY_SETTLED','This consent was already used in settlement.');
+ if(row.status==='BURNED')throw new ApiError('NONCE_CONFLICT','This consent nonce is already burned.');
+ const d=fromWire<ConsentDelta>(JSON.parse(row.delta_json));
+ if(await rpc(()=>c.pc.readContract({address:c.executor,abi:c.executorAbi,functionName:'usedNonce',args:[d.policyId,d.authority,d.nonce]})))throw new ApiError('NONCE_CONFLICT','This consent nonce is already used on-chain.');
+ const p=await rpc(()=>c.pc.readContract({address:c.registry,abi:c.registryAbi,functionName:'getPolicy',args:[d.policyId]})) as {signer:Address;version:bigint};
+ if(lc(p.signer)!==lc(d.authority))throw new ApiError('POLICY_STALE','The policy signer has changed; this consent is already unusable and the old signer cannot burn it.');
+ const sim=await rpc(()=>simExecutor(d.authority,'burnNonce',[d.policyId,d.nonce]));
+ if(sim!=='OK')throw new ApiError(codeFor(sim),`Burn simulation returned ${sim}.`);
+ const calldata=encodeFunctionData({abi:c.executorAbi,functionName:'burnNonce',args:[d.policyId,d.nonce]});
+ const response={operationId:randomUUID(),status:'PREPARED',route:'burn',digest:lc(digest),planHash:lc(planHash),from:d.authority,target:c.executor,functionName:'burnNonce',args:[d.policyId,d.nonce.toString()],calldata,
+  note:'The authority sends this transaction from its own wallet. The consent is revoked only when NonceBurned is mined.'};
+ storeOp('burn',idempotencyKey,lc(planHash),calldata,response,{operationId:response.operationId,digest:lc(digest),authority:d.authority,nonce:d.nonce},{intentId:env.plan.intentId,planHash,requestId});
+ return response;
+}
+
+/** Canonical event + configured finality required; confirmed receipts are rechecked on reads. */
+export async function getOperation(operationId:string){return reconcileOperation(operationId);}
 export function auditTrail(filter:{intentId?:string;planHash?:string}){
  const d=getDb();const rows=filter.planHash?d.prepare('SELECT * FROM audit_entries WHERE plan_hash=? ORDER BY created_at').all(lc(filter.planHash)):d.prepare('SELECT * FROM audit_entries WHERE intent_id=? ORDER BY created_at').all(lc(filter.intentId??''));
  return (rows as Record<string,string>[]).map(r=>({at:r.created_at,category:r.category,data:JSON.parse(r.sanitized_json)}));

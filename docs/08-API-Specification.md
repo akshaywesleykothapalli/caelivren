@@ -8,7 +8,7 @@ Base path /api/v1. Machine-readable endpoints are in spec/openapi.json (OpenAPI 
 | --- | --- | --- |
 | POST /auth/challenge | address, chainId | 201 server-generated EIP-4361-style exact message, one-use nonce, audience and expiry |
 | POST /auth/session | challengeId, wallet signature | 201 verified session cookie; no authorization delegation |
-| DELETE /auth/session | CSRF-protected current session | 204 revoke session |
+| DELETE /auth/session | CSRF-protected current session | 200 revoke session and clear cookie |
 | POST /intents | account, hardConstraints | 201 draft + canonical registerIntent calldata; intent ACTIVE only after chain receipt |
 | GET /intents/{intentId} | query chainId/executor | 200 chain projection, bounds, related plans and asOf block |
 | POST /intents/{intentId}/discover | ENS names, maxCandidates<=12, maxAtoms<=8 | 200 frozen snapshot, plans, failed routes, complete flag |
@@ -59,3 +59,21 @@ Pagination is cursor-based for events/plans (default 25, maximum 100). All data 
 ## Participant access rules
 
 Only a session belonging to an enrolled account actor may prepare registration, discovery, cancel or settlement operations; resolve account-role membership through the current tagged adapter, fail closed when unavailable. A consent submitter must be the recovered enrolled domain authority. Public plan reads redact signatures and auth/session metadata by default; a full signed export requires participant session authorization. No read endpoint leaks wallet credentials. Requests for unregistered drafts remain participant-only.
+
+## F5 operation lifecycle
+
+GET /operations rechecks canonical receipt evidence and returns persisted detail including blockHash, event, amountOut/recipient when present, confirmations, and the configured finality policy. INCLUDED means mined; CONFIRMED requires a matching canonical executor event at the confirmation target. A successful outer receipt without the required inner event becomes FAILED once confirmed. RPC failures and inconsistent finalized/receipt data return RPC_UNAVAILABLE rather than fabricated pending/success results. ORPHANED requires review and is never automatically replayed.
+
+Settlement preparation serializes an intent lock inside the SQLite write transaction, including PREPARED operations. Same-key retries recover the same result; different keys/competing plans return 409 while the lock is held. Only a confirmed deadline with no settlement allows an unacknowledged expired preparation to fail and release its lock.
+
+## F6 implementation checkpoint
+
+Every non-auth POST under /api/v1 uses the authenticated mutation boundary: exact fixed Origin, CSRF token, a fresh participant/authority check, UUID Idempotency-Key and a streamed 128 KiB JSON-object limit. JSON nesting is bounded. Discovery dispatches are limited to 10 per session/minute; all mutation requests to 30 per session/minute. Shared SQLite counters return Retry-After. Untrusted proxy headers never determine identity or origin.
+
+EIP-4361 messages are created by viem/siwe with the deployment origin, Sepolia, a random 128-bit nonce and five-minute expiry. Login atomically consumes the challenge. Raw EOA/EIP-191 recovery is supported (including delegated EOAs); ERC-1271 contract-wallet login is not implemented. HTTPS cookies use __Host-caelivren-session, Secure, HttpOnly, Path=/ and SameSite=Lax. Explicit loopback HTTP development uses a separate cookie name. Session tokens are hashed at rest, rotated on login, bound to the deployment origin and revoked on logout. GET /auth/session returns the current user's CSRF token; no CORS access is enabled.
+
+Idempotency results are stored for 24 hours per session/route/key with a canonical request digest. Completed retries return the original response; changed bodies conflict. An active request lease prevents a second worker dispatch. A five-minute abandoned lease may be reclaimed for local preparation; the independent operation ledger still holds the per-intent payment lock. This server has no automatic chain submission capability. Transient dependency errors remain retryable with the same digest.
+
+POST /intents prepares exact registration calldata and a participant-only DRAFT. It never registers on chain; immutable bounds cannot be replaced under the same nonce. GET /intents/{id}/candidates exports paginated frozen diagnostics and discovery evidence without signatures or session metadata.
+
+Production requires CAELIVREN_ORIGIN to be a fixed HTTPS origin and persistent SQLite storage. Rehearsals explicitly set CAELIVREN_EVIDENCE_MODE=fork and a depth confirmation policy; production defaults to live reads and finalized confirmation. No fixture fallback exists.

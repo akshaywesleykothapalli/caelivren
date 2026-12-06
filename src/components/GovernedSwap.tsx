@@ -11,10 +11,11 @@
  * Only public identifiers (tx hashes, intentId, planHash, operationId, prepared calldata) are kept in localStorage.
  */
 import {useCallback,useEffect,useState} from 'react';
-import {createPublicClient,createWalletClient,custom,decodeFunctionData,formatEther,formatUnits,parseAbi,type Abi,type Address,type Hex,type PublicClient,type WalletClient} from 'viem';
+import {createPublicClient,createWalletClient,custom,http,decodeFunctionData,formatEther,formatUnits,parseAbi,type Abi,type Address,type Hex,type PublicClient,type WalletClient} from 'viem';
 import {sepolia} from 'viem/chains';
 import type {MetaTransaction} from '@bloxchain/sdk';
-import {callRequest,signRequest,submitSigned,confirmGoverned,OUTER_GAS_LIMIT,type SetupConfig,type MetaRequest} from '@/src/setup/governed';
+import {callRequest,signRequest,submitSigned,confirmGoverned,cancelDefs,guardRequest,roleRequest,type SetupConfig,type MetaRequest} from '@/src/setup/governed';
+import {readCancelState,assertCancelStep,type CancelState} from '@/src/setup/cancel-state';
 import {pools,buildHard,intentIdFor,SWAP} from '@/src/swap/live';
 import {hashPlan} from '@/src/protocol/hashes';
 import type {HardConstraints,RequiredAtom,SettlementPlan} from '@/src/protocol/types';
@@ -25,7 +26,7 @@ import {ENS_NAMES} from '@/src/ens/config';
 import {isProtectedWallet,SEPOLIA_CHAIN_HEX,type Provider} from '@/src/wallet/testnet';
 
 type Served={account:Address;owner:Address;broadcaster:Address;signers:[Address,Address,Address];tokenIn:Address;tokenOut:Address;guardDefinitions:Address;rbacDefinitions:Address;uniswapFactory:Address;uniswapRouter:Address;uniswapQuoter:Address;registry:Address;executor:Address;artifacts:{registry:{abi:Abi};executor:{abi:Abi}};error?:string};
-type Rec={fundDepositTx?:Hex;fundTransferTx?:Hex;hard?:HardConstraints;intentId?:Hex;intentTx?:Hex;approveTx?:Hex;planHash?:Hex;snapshotId?:string;settleKey?:string;operationId?:string;prepared?:Hex;settleTx?:Hex};
+type Rec={fundDepositTx?:Hex;fundTransferTx?:Hex;hard?:HardConstraints;intentId?:Hex;intentTx?:Hex;approveTx?:Hex;planHash?:Hex;snapshotId?:string;settleKey?:string;operationId?:string;prepared?:Hex;settleTx?:Hex;cancelGuardTx?:Hex;cancelRoleTx?:Hex;cancelKey?:string;cancelOpId?:string;cancelPrepared?:Hex;cancelTx?:Hex};
 type Summary={planHash:Hex;title:string;fee:number;quotedAmountOut:bigint;minAmountOut:bigint;paretoStatus:string;hardRejections:string[];required:RequiredAtom[]};
 type Discovery={snapshotId:string;sourceBlock:bigint;selectedPlanHash:Hex|null;plans:Summary[];manifest:{url:string;digest:Hex;universe:{fees:number[];excluded:string[]}};ens:{block:string|null}};
 const KEY='caelivren.governedSwap.v1';
@@ -41,20 +42,26 @@ export default function GovernedSwap(){
  const [signed,setSigned]=useState<Partial<Record<MetaRequest['id'],MetaTransaction>>>({});
  const [st,setSt]=useState<{accountWeth?:bigint;allowance?:bigint;status?:number;supplierUsdc?:bigint;ens?:string}>({});
  const [busy,setBusy]=useState('');const [msg,setMsg]=useState('');
+ const [cancelPerm,setCancelPerm]=useState<CancelState|null>(null);const [cancelOp,setCancelOp]=useState<string>('');
  const [disc,setDisc]=useState<Discovery|null>(null);const [pv,setPv]=useState<PlanView|null>(null);const [pf,setPf]=useState<{ready:boolean;result:string;checkedBlock:bigint}|null>(null);const [op,setOp]=useState<{status:string;txHash:Hex|null;detail:Record<string,unknown>}|null>(null);
  useEffect(()=>{fetch('/api/setup/swap-config').then(r=>r.json()).then(setCfgS).catch(()=>setMsg('Swap configuration unavailable.'));try{const s=localStorage.getItem(KEY);if(s)setRec(dec(s));}catch{}},[]);
  useEffect(()=>{const e=eth();if(!e?.on)return;const acc=(a:unknown)=>setConnected(((a as string[])[0]||'').toLowerCase());e.on('accountsChanged',acc);e.request({method:'eth_accounts'}).then(a=>acc(a)).catch(()=>{});return()=>{e.removeListener?.('accountsChanged',acc);};},[]);
  const save=(p:Rec)=>setRec(prev=>{const n={...prev,...p};localStorage.setItem(KEY,enc(n));return n;});
- const pc=useCallback(()=>createPublicClient({chain:sepolia,transport:custom(eth()!)}) as PublicClient,[]);
+ const pc=useCallback(()=>createPublicClient({chain:sepolia,transport:eth()?custom(eth()!):http()}) as PublicClient,[]);
  const wallet=useCallback(():WalletClient=>createWalletClient({chain:sepolia,transport:custom(eth()!),account:connected as Address}),[connected]);
  const cfg:SetupConfig|null=cfgS&&!cfgS.error?{chain:sepolia,account:cfgS.account,owner:cfgS.owner,broadcaster:cfgS.broadcaster,guardDefinitions:cfgS.guardDefinitions,rbacDefinitions:cfgS.rbacDefinitions,uniswapFactory:cfgS.uniswapFactory,uniswapRouter:cfgS.uniswapRouter,tokenIn:cfgS.tokenIn,tokenOut:cfgS.tokenOut,signers:cfgS.signers}:null;
  const exAbi=cfgS?.artifacts.executor.abi,regAbi=cfgS?.artifacts.registry.abi;
- const refresh=useCallback(async()=>{if(!cfgS||cfgS.error||!eth())return;if(String(await eth()!.request({method:'eth_chainId'}))!==SEPOLIA_CHAIN_HEX)return;const c=pc();
+ const refresh=useCallback(async()=>{setCancelPerm(null);if(!cfgS||cfgS.error||!eth())return;if(String(await eth()!.request({method:'eth_chainId'}))!==SEPOLIA_CHAIN_HEX)return;const c=pc();
   const [accountWeth,allowance,supplierUsdc]=await Promise.all([c.readContract({address:cfgS.tokenIn,abi:weth,functionName:'balanceOf',args:[cfgS.account]}),c.readContract({address:cfgS.tokenIn,abi:weth,functionName:'allowance',args:[cfgS.account,cfgS.executor]}),c.readContract({address:cfgS.tokenOut,abi:usdc,functionName:'balanceOf',args:[cfgS.signers[1]]})]);
-  const status=rec.intentId?Number(await c.readContract({address:cfgS.executor,abi:cfgS.artifacts.executor.abi,functionName:'status',args:[rec.intentId]})):undefined;setSt(p=>({...p,accountWeth,allowance,supplierUsdc,status}));},[cfgS,pc,rec.intentId]);
+  const status=rec.intentId?Number(await c.readContract({address:cfgS.executor,abi:cfgS.artifacts.executor.abi,functionName:'status',args:[rec.intentId]})):undefined;setSt(p=>({...p,accountWeth,allowance,supplierUsdc,status}));
+  // FR-14: is ConsentExecutor.cancelIntent registered and granted (OWNER sign, BROADCASTER execute)?
+  try{const sel=cancelDefs({registry:cfgS.registry,executor:cfgS.executor},cfgS.artifacts.executor.abi)[0].selector;
+   setCancelPerm(await readCancelState(c,cfgS.account,cfgS.owner,cfgS.executor,sel));}catch{setCancelPerm(null);}
+ },[cfgS,pc,rec.intentId]);
  useEffect(()=>{refresh().catch(()=>{});},[refresh]);
  const loadPlan=useCallback(async()=>{if(!rec.planHash)return setPv(null);try{setPv(await api<PlanView>(`/plans/${rec.planHash}`));}catch(e){setMsg(`Plan: ${(e as Error).message}`);}},[rec.planHash]);
  useEffect(()=>{loadPlan();},[loadPlan]);
+ useEffect(()=>{if(rec.cancelOpId)api<{status:string}>(`/operations/${rec.cancelOpId}`).then(o=>setCancelOp(o.status)).catch(()=>{});},[rec.cancelOpId,rec.cancelTx]);
  useEffect(()=>{if(rec.operationId)api<{status:string;txHash:Hex|null;detail:Record<string,unknown>}>(`/operations/${rec.operationId}`).then(setOp).catch(()=>{});},[rec.operationId,rec.settleTx]);
 
  const role=!cfgS||!connected?'none':connected===cfgS.owner.toLowerCase()?'owner':connected===cfgS.broadcaster.toLowerCase()?'broadcaster':connected===cfgS.signers[0].toLowerCase()?'treasury':isProtectedWallet(connected)?'protected':'other';
@@ -68,30 +75,52 @@ export default function GovernedSwap(){
  /** Decodes the server-prepared settle calldata and checks it is settle() for exactly rec.planHash on this account. */
  const settleArgs=():readonly unknown[]|null=>{if(!rec.prepared||!rec.planHash||!exAbi||!cfgS)return null;try{const d=decodeFunctionData({abi:exAbi,data:rec.prepared});if(d.functionName!=='settle')return null;const p=(d.args as unknown[])[0] as SettlementPlan;
   if(hashPlan(p,11155111,cfgS.executor)!==rec.planHash.toLowerCase()||p.account.toLowerCase()!==cfgS.account.toLowerCase()||p.intentId!==rec.intentId)return null;return d.args as readonly unknown[];}catch{return null;}};
+ /** Decodes the server-prepared cancel calldata: must be cancelIntent(rec.intentId). */
+ const cancelArgs=():readonly unknown[]|null=>{if(!rec.cancelPrepared||!rec.intentId||!exAbi)return null;try{const d=decodeFunctionData({abi:exAbi,data:rec.cancelPrepared});return d.functionName==='cancelIntent'&&(d.args as Hex[])[0]===rec.intentId?d.args as readonly unknown[]:null;}catch{return null;}};
  const requests=(): Partial<Record<MetaRequest['id'],MetaRequest>>=>{if(!cfgS||!exAbi)return {};const r:Partial<Record<MetaRequest['id'],MetaRequest>>={};
   if(rec.hard)r.registerIntent=callRequest('registerIntent','Register the intent (immutable bounds)',cfgS.executor,exAbi,'registerIntent',[rec.hard],[`recipient ${rec.hard.recipient} (caelivren-supplier.eth)`,`tokenIn WETH, absolute max ${formatEther(rec.hard.absoluteMaxInput)} WETH`,`output floor ${formatUnits(rec.hard.outputs[0].minAmount,6)} USDC`,`fees ${rec.hard.fees.join(', ')} · pools ${rec.hard.pools.join(', ')}`,`deadline ${new Date(Number(rec.hard.deadline)*1000).toLocaleString()}`]);
   r.approve=callRequest('approve','Approve the executor for exactly the plan input',cfgS.tokenIn,weth as Abi,'approve',[cfgS.executor,SWAP.amountIn],[`WETH.approve(${cfgS.executor}, ${SWAP.amountIn} wei = ${formatEther(SWAP.amountIn)} WETH)`]);
   const st6=settleArgs();if(st6){const p=st6[0] as SettlementPlan;r.settle=callRequest('settle','Settle the approved plan',cfgS.executor,exAbi,'settle',st6,[`plan ${rec.planHash!.slice(0,18)}… (prepared by the server, decoded and re-hashed here)`,`${formatEther(p.amountIn)} WETH → ≥ ${formatUnits(p.minAmountOut,6)} USDC to ${p.recipient}`,`fee ${p.fee}, deadline ${new Date(Number(p.deadline)*1000).toLocaleTimeString()}`,`${(st6[3] as unknown[]).length} plan-bound consent(s) attached`]);}
+  const cd=cancelDefs({registry:cfgS.registry,executor:cfgS.executor},exAbi);r.cancelGuard=guardRequest(pc(),cfg!,cd,'cancelGuard');r.cancelRole=roleRequest(pc(),cfg!,cd,'cancelRole');
+  const ca=cancelArgs();if(ca)r.cancel=callRequest('cancel','Cancel the intent',cfgS.executor,exAbi,'cancelIntent',ca,[`ConsentExecutor.cancelIntent(${rec.intentId})`,'Only the governed account can cancel; the intent can then never settle']);
   return r;};
- const sign=(id:'registerIntent'|'approve'|'settle')=>run(`Sign ${id}`,'owner',async()=>{const r=requests()[id];if(!r)throw new Error('Not ready.');
+ const checkCancel=async(id:string)=>{if(id!=='cancelGuard'&&id!=='cancelRole'&&id!=='cancel')return;
+  const sel=cancelDefs({registry:cfgS!.registry,executor:cfgS!.executor},exAbi!)[0].selector;
+  const state=await readCancelState(pc(),cfgS!.account,cfgS!.owner,cfgS!.executor,sel);setCancelPerm(state);assertCancelStep(state,id);
+ };
+ const sign=(id:'registerIntent'|'approve'|'settle'|'cancelGuard'|'cancelRole'|'cancel')=>run(`Sign ${id}`,'owner',async()=>{const r=requests()[id];if(!r)throw new Error('Not ready.');await checkCancel(id);
   if(id==='settle'){const f=await api<{ready:boolean;result:string;checkedBlock:bigint}>(`/plans/${rec.planHash}/preflight`,{method:'POST',body:{}});setPf(f);if(!f.ready)throw new Error(`Server preflight returned ${f.result}; not signing.`);}
   if(id==='registerIntent'){const n=await pc().readContract({address:cfgS!.executor,abi:exAbi!,functionName:'accountIntentNonce',args:[cfgS!.account]}) as bigint;save({intentId:intentIdFor(11155111,cfgS!.executor,cfgS!.account,n)});}
   const m=await signRequest(pc(),wallet(),cfg!,r);setSigned(p=>({...p,[id]:m}));setMsg(`Owner signed “${r.label}”. Switch to Caelivren Broadcaster to submit.`);});
- const submit=(id:'registerIntent'|'approve'|'settle',key:'intentTx'|'approveTx'|'settleTx')=>run(`Submit ${id}`,'broadcaster',async()=>{const r=requests()[id];const m=signed[id];if(!r||!m)throw new Error('Owner signature missing.');
+ const submit=(id:'registerIntent'|'approve'|'settle'|'cancelGuard'|'cancelRole'|'cancel',key:'intentTx'|'approveTx'|'settleTx'|'cancelGuardTx'|'cancelRoleTx'|'cancelTx')=>run(`Submit ${id}`,'broadcaster',async()=>{const r=requests()[id];const m=signed[id];if(!r||!m)throw new Error('Owner signature missing.');await checkCancel(id);
   const h=await submitSigned(pc(),wallet(),cfg!,r,m);setSigned(p=>{const n={...p};delete n[id];return n;});
   if(id==='settle'&&rec.operationId){save({settleTx:h});await api(`/operations/${rec.operationId}/submitted`,{method:'POST',body:{txHash:h}}).catch(()=>{});}
-  try{await confirmGoverned(pc(),cfg!,h,[regAbi!,exAbi!]);}catch(err){const used=(await pc().getTransaction({hash:h})).gas;throw new Error(`${h} did not complete (gas limit ${used}${used<OUTER_GAS_LIMIT?`, below ${OUTER_GAS_LIMIT}; untick Added protection and set the gas limit`:''}): ${String((err as Error).message).slice(0,160)}. Sign again before resubmitting.`);}
+  if(id==='cancel'&&rec.cancelOpId){save({cancelTx:h});await api(`/operations/${rec.cancelOpId}/submitted`,{method:'POST',body:{txHash:h}}).catch(()=>{});}
+  try{await confirmGoverned(pc(),cfg!,h,[regAbi!,exAbi!]);}catch(err){throw new Error(`${h}: verification did not complete: ${String((err as Error).message).slice(0,160)}. Stop and verify the canonical receipt, inner events and current state before deciding whether any new request is needed. Do not replay this request.`);}
   save({[key]:h});
+  if(id==='cancel'&&rec.cancelOpId){const o=await api<{status:string}>(`/operations/${rec.cancelOpId}`);setCancelOp(o.status);setMsg(`Cancellation operation ${o.status}.`);return;}
   if(id==='settle'&&rec.operationId){const o=await api<{status:string;txHash:Hex|null;detail:Record<string,unknown>}>(`/operations/${rec.operationId}`);setOp(o);setMsg(`Settlement operation ${o.status}.`);return;}
   setMsg(`${r.label}: confirmed.`);});
 
  if(!cfgS)return <section className="panel setup-panel"><div className="section-kicker">05 / GOVERNED UNISWAP SETTLEMENT</div><p>Loading…</p></section>;
  if(cfgS.error)return <section className="panel setup-panel"><div className="section-kicker">05 / GOVERNED UNISWAP SETTLEMENT</div><p className="notice">{cfgS.error}</p></section>;
- const funded=(st.accountWeth??0n)>=SWAP.amountIn;const approved=st.allowance===SWAP.amountIn;const settled=st.status===2;const busyAny=!!busy;
- const step=(n:string,title:string,ok:boolean,body:React.ReactNode)=><div className="setup-step"><div className="check-row"><strong>{ok?'✓':n} {title}</strong></div>{body}</div>;
+ const funded=(st.accountWeth??0n)>=SWAP.amountIn;const approved=st.allowance===SWAP.amountIn;const settled=st.status===2;const cancelled=st.status===3;const busyAny=!!busy;
+ const step=(n:string,title:string,ok:boolean,body:React.ReactNode)=><div className="setup-step" role="group" aria-label={title}><div className="check-row"><strong>{ok?'✓':n} {title}</strong></div>{body}</div>;
  return <section className="panel setup-panel"><div className="section-kicker">05 / GOVERNED UNISWAP SETTLEMENT</div><h2>Pay the ENS-resolved supplier, within signed bounds.</h2>
-  <p>Connected: <strong>{role}</strong> · account WETH {st.accountWeth===undefined?'—':formatEther(st.accountWeth)} · executor allowance {st.allowance===undefined?'—':formatEther(st.allowance)} · supplier USDC {st.supplierUsdc===undefined?'—':formatUnits(st.supplierUsdc,6)}{rec.intentId&&<> · intent status {['NONE','ACTIVE','SETTLED','CANCELLED'][st.status??0]}</>}</p>
-  <div className="notice">Governed submissions: in MetaMask untick <strong>Added protection</strong>, set gas limit <code>{OUTER_GAS_LIMIT.toString()}</code>, max base fee <code>0.005</code>, priority <code>0.001</code>. Direct owner transfers: keep MetaMask&apos;s gas limit.</div>
+  <p>Connected: <strong>{role}</strong> · account WETH {st.accountWeth===undefined?'—':formatEther(st.accountWeth)} · executor allowance {st.allowance===undefined?'—':formatEther(st.allowance)} · supplier USDC {st.supplierUsdc===undefined?'—':formatUnits(st.supplierUsdc,6)}{rec.intentId&&<> · intent status {st.status===undefined?'— (connect a wallet on Sepolia to read)':['NONE','ACTIVE','SETTLED','CANCELLED'][st.status]}</>}</p>
+  <div className="notice">Before each submission, verify Ethereum Sepolia, the selected role and a fresh simulation. Compare the wallet&apos;s target, calldata and gas with the prepared request: wallet routing can alter them. Review current fees. A mined outer receipt still needs inner-execution verification.</div>
+  {!rec.intentId&&!rec.hard&&<div className="setup-actions"><button className="button compact" disabled={busyAny} onClick={()=>run('Resume intent','any',async()=>{
+   const client=pc();
+   const blockNumber=await client.getBlockNumber();
+   const contract={address:cfgS.executor,abi:cfgS.artifacts.executor.abi,blockNumber};
+   const count=await client.readContract({...contract,functionName:'accountIntentNonce',args:[cfgS.account]}) as bigint;
+   if(count===0n)throw new Error('This governed account has no registered intents.');
+   const intentId=intentIdFor(11155111,cfgS.executor,cfgS.account,count-1n);
+   const status=await client.readContract({...contract,functionName:'status',args:[intentId]});
+   if(Number(status)!==1)throw new Error('The latest registered intent is no longer active.');
+   save({intentId});
+   setMsg(`Resumed intent ${intentId}.`);
+  })}>Resume latest active intent</button></div>}
   {step('1','Fund the governed account with 0.00015 WETH (owner)',funded,<div className="setup-actions">
    <button className="button compact" disabled={busyAny||role!=='owner'||funded} onClick={()=>run('Wrap ETH','owner',async()=>{const h=await wallet().writeContract({chain:sepolia,account:connected as Address,address:cfgS.tokenIn,abi:weth,functionName:'deposit',value:SWAP.amountIn});save({fundDepositTx:h});await pc().waitForTransactionReceipt({hash:h});})}>Wrap {formatEther(SWAP.amountIn)} ETH → WETH</button>{tx(rec.fundDepositTx)}
    <button className="button compact" disabled={busyAny||role!=='owner'||funded} onClick={()=>run('Transfer WETH','owner',async()=>{const h=await wallet().writeContract({chain:sepolia,account:connected as Address,address:cfgS.tokenIn,abi:weth,functionName:'transfer',args:[cfgS.account,SWAP.amountIn]});save({fundTransferTx:h});await pc().waitForTransactionReceipt({hash:h});})}>Send WETH to the account</button>{tx(rec.fundTransferTx)}</div>)}
@@ -106,7 +135,7 @@ export default function GovernedSwap(){
    <ul className="setup-list">{requests().approve?.summary.map(x=><li key={x}><code>{x}</code></li>)}</ul>
    {!approved&&!settled&&<div className="setup-actions"><button className="button compact" disabled={busyAny||role!=='owner'||!rec.intentTx||!funded} onClick={()=>sign('approve')}>{signed.approve?'✓ Signed — re-sign':'Sign as owner'}</button><button className="button compact primary" disabled={busyAny||role!=='broadcaster'||!signed.approve} onClick={()=>submit('approve','approveTx')}>Submit as broadcaster</button></div>}{tx(rec.approveTx)}</>)}
   {step('4','Server discovery: ENS manifest, pinned quotes, solver',!!rec.planHash,<>
-   {!settled&&<div className="setup-actions"><button className="button compact" disabled={busyAny||!approved||!rec.intentId} onClick={()=>run('Discover','any',async()=>{
+   {!settled&&<div className="setup-actions"><button className="button compact" disabled={busyAny||!rec.intentId||st.status!==1} onClick={()=>run('Discover','any',async()=>{
     const r=await api<Discovery>(`/intents/${rec.intentId}/discover`,{method:'POST',body:{supplierName:ENS_NAMES[1].name}});setDisc(r);
     if(!r.selectedPlanHash)throw new Error('No eligible plan (output floor or bounds not met). Nothing to sign.');
     save({planHash:r.selectedPlanHash,snapshotId:r.snapshotId,settleKey:undefined,operationId:undefined,prepared:undefined});setPf(null);setOp(null);})}>{rec.planHash?'Rediscover (needs new consent)':'Discover plans'}</button></div>}
@@ -130,7 +159,22 @@ export default function GovernedSwap(){
    {!settled&&<div className="setup-actions"><button className="button compact" disabled={busyAny||role!=='owner'||!requests().settle} onClick={()=>sign('settle')}>{signed.settle?'✓ Signed — re-sign':'Sign as owner'}</button><button className="button compact primary" disabled={busyAny||role!=='broadcaster'||!signed.settle} onClick={()=>submit('settle','settleTx')}>Submit as broadcaster</button></div>}{tx(rec.settleTx)}
    {op&&<p className="muted">Operation <code>{rec.operationId?.slice(0,8)}</code>: <strong>{op.status}</strong>{op.detail?.amountOut!==undefined?` · ${formatUnits(BigInt(String(op.detail.amountOut)),6)} USDC to ${String(op.detail.recipient)}`:''}</p>}
    {rec.intentId&&<p className="muted"><a href={`/intents/${rec.intentId}`} target="_blank" rel="noreferrer">Intent lifecycle and audit ↗</a></p>}</>)}
-  {settled&&rec.settleTx&&<div className="setup-actions"><span className="muted">This intent is settled and cannot settle again. A new run needs a new intent, new funding/approval, a fresh quote and a new Treasury consent (all new Sepolia writes).</span><button className="button compact" disabled={busyAny} onClick={()=>{const h=JSON.parse(localStorage.getItem(KEY+'.history')||'[]');h.push(localStorage.getItem(KEY));localStorage.setItem(KEY+'.history',JSON.stringify(h));localStorage.removeItem(KEY);setRec({});setSigned({});setMsg('Previous run archived in this browser. The settled intent stays on Sepolia.');}}>Start a new intent</button></div>}
-  {busy&&<p className="notice">{busy}… confirm in MetaMask.</p>}{msg&&<p className="notice">{msg}</p>}
+  {rec.intentId&&step('7','Or cancel the intent instead (FR-14)',cancelled,<>
+   <p className="muted">Cancelling makes the intent permanently unsettleable, including with stored consents. It needs ConsentExecutor.cancelIntent enabled once on the governed account: one guard batch and one role batch, each owner-signed and broadcaster-submitted. Status: {cancelPerm===null?'unknown':cancelPerm.registered&&cancelPerm.executorOnly&&cancelPerm.owner&&cancelPerm.broadcaster?'enabled':'not enabled'}.</p>
+   {cancelPerm&&!(cancelPerm.registered&&cancelPerm.executorOnly&&cancelPerm.owner&&cancelPerm.broadcaster)&&<>
+    <ul className="setup-list">{[...(requests().cancelGuard?.summary??[]),...(requests().cancelRole?.summary??[])].map(x=><li key={x}><code>{x}</code></li>)}</ul>
+    <div className="setup-actions"><button className="button compact" disabled={busyAny||role!=='owner'||cancelPerm.registered} onClick={()=>sign('cancelGuard')}>{signed.cancelGuard?'✓ Signed — re-sign':'7a Sign guard batch (owner)'}</button><button className="button compact primary" disabled={busyAny||role!=='broadcaster'||cancelPerm.registered||!signed.cancelGuard} onClick={()=>submit('cancelGuard','cancelGuardTx')}>Submit</button>{tx(rec.cancelGuardTx)}</div>
+    <div className="setup-actions"><button className="button compact" disabled={busyAny||role!=='owner'||!cancelPerm.registered||!cancelPerm.executorOnly||(cancelPerm.owner&&cancelPerm.broadcaster)} onClick={()=>sign('cancelRole')}>{signed.cancelRole?'✓ Signed — re-sign':'7b Sign role batch (owner)'}</button><button className="button compact primary" disabled={busyAny||role!=='broadcaster'||!cancelPerm.registered||!cancelPerm.executorOnly||(cancelPerm.owner&&cancelPerm.broadcaster)||!signed.cancelRole} onClick={()=>submit('cancelRole','cancelRoleTx')}>Submit</button>{tx(rec.cancelRoleTx)}</div></>}
+   {!settled&&!cancelled&&cancelPerm?.registered&&cancelPerm.executorOnly&&cancelPerm.owner&&cancelPerm.broadcaster&&<>
+    <div className="setup-actions"><button className="button compact" disabled={busyAny||!!rec.cancelPrepared} onClick={()=>run('Prepare cancel','any',async()=>{const key=rec.cancelKey??crypto.randomUUID();save({cancelKey:key});
+     const prep=await api<{operationId:string;calldata:Hex;target:Address;account:Address}>(`/intents/${rec.intentId}/cancel`,{method:'POST',body:{},idempotencyKey:key});
+     if(prep.target.toLowerCase()!==cfgS.executor.toLowerCase()||prep.account.toLowerCase()!==cfgS.account.toLowerCase())throw new Error('Prepared cancel targets an unexpected contract or account. Stop.');
+     save({cancelOpId:prep.operationId,cancelPrepared:prep.calldata});})}>7c Prepare cancelIntent</button></div>
+    {rec.cancelPrepared&&!cancelArgs()&&<p className="notice">Prepared calldata is not cancelIntent for this intent. Do not sign.</p>}
+    <ul className="setup-list">{requests().cancel?.summary.map(x=><li key={x}><code>{x}</code></li>)}</ul>
+    <div className="setup-actions"><button className="button compact" disabled={busyAny||role!=='owner'||!requests().cancel} onClick={()=>sign('cancel')}>{signed.cancel?'✓ Signed — re-sign':'Sign cancel as owner'}</button><button className="button compact primary" disabled={busyAny||role!=='broadcaster'||!signed.cancel} onClick={()=>submit('cancel','cancelTx')}>Submit as broadcaster</button></div></>}
+   {tx(rec.cancelTx)}{cancelOp&&<p className="muted">Cancellation operation: <strong>{cancelOp}</strong></p>}</>)}
+  {(settled&&rec.settleTx||cancelled)&&<div className="setup-actions"><span className="muted">This intent is settled or cancelled and cannot settle again. A new run needs a new intent, new funding/approval, a fresh quote and a new Treasury consent (all new Sepolia writes).</span><button className="button compact" disabled={busyAny} onClick={()=>{const h=JSON.parse(localStorage.getItem(KEY+'.history')||'[]');h.push(localStorage.getItem(KEY));localStorage.setItem(KEY+'.history',JSON.stringify(h));localStorage.removeItem(KEY);setRec({});setSigned({});setMsg('Previous run archived in this browser. The settled intent stays on Sepolia.');}}>Start a new intent</button></div>}
+  {busy&&<p className="notice" role="status">{busy}… review the request in your wallet.</p>}{msg&&<p className="notice" role="status">{msg}</p>}
  </section>;
 }
