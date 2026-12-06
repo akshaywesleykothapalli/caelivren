@@ -97,7 +97,7 @@ export default function ConsentReview({planHash}:{planHash:string}){
   {v.requirements.length===0&&<p className="muted">None: this plan fits every current policy.</p>}
   <table className="setup-table"><thead><tr><th>Exception</th><th>Authority</th><th>Change</th><th>Consent</th><th></th></tr></thead><tbody>
    {v.requirements.map(r=><tr key={r.index}><td>{KIND_LABEL[r.atom.kind]??`kind ${r.atom.kind}`}</td><td><code>{who(r.atom.authority)}</code></td>
-    <td>{r.atom.kind===1?`${amt(p.tokenIn,r.atom.oldValue)} → ${amt(p.tokenIn,r.atom.newValue)}`:`${r.atom.oldValue} → ${r.atom.newValue}`}</td>
+    <td>{r.atom.kind===1?`${amt(p.tokenIn,r.atom.oldValue)}  to  ${amt(p.tokenIn,r.atom.newValue)}`:`${r.atom.oldValue}  to  ${r.atom.newValue}`}</td>
     <td>{r.consent?`${r.consentStatus==='BURNED'?'✗ revoked (nonce burned)':r.consentStatus==='CONSUMED'?'✓ used in settlement':'✓ stored'} ${r.consent.slice(0,10)}…`:'missing'}
      {r.consent&&r.consentStatus==='STORED'&&lc(connected)===lc(r.atom.authority)&&<> <button className="button compact" disabled={!!busy} onClick={()=>burn(r.index)}>Revoke (burn nonce)</button></>}</td>
     <td>{!r.consent&&open&&integrity&&<button className="button compact" disabled={!!busy} onClick={()=>review(r.index)}>{lc(connected)===lc(r.atom.authority)?'Review request':'Review (connect authority)'}</button>}</td></tr>)}
@@ -107,13 +107,13 @@ export default function ConsentReview({planHash}:{planHash:string}){
   {req&&<div className="setup-step"><strong>Typed data you are about to sign (ConsentFrontier v1, chain {CHAIN}, verifying contract {v.executor})</strong>
    <ul className="setup-list">
     <li><code>planHash {req.message.planHash}</code></li>
-    <li><code>{KIND_LABEL[req.message.kind]}: {req.message.kind===1?`${amt(p.tokenIn,req.message.oldValue)} → ${amt(p.tokenIn,req.message.newValue)}`:`${req.message.oldValue} → ${req.message.newValue}`}</code></li>
-    <li><code>valid {time(req.message.validAfter)} → {time(req.message.validUntil)} · single-use nonce {req.message.nonce.toString()}</code></li>
+    <li><code>{KIND_LABEL[req.message.kind]}: {req.message.kind===1?`${amt(p.tokenIn,req.message.oldValue)}  to  ${amt(p.tokenIn,req.message.newValue)}`:`${req.message.oldValue}  to  ${req.message.newValue}`}</code></li>
+    <li><code>valid {time(req.message.validAfter)}  to  {time(req.message.validUntil)} · single-use nonce {req.message.nonce.toString()}</code></li>
    </ul>
    <p className="muted">This consent cannot be reused for any other plan, amount, recipient or route.</p>
    <div className="setup-actions"><button className="button compact primary" disabled={!!busy} onClick={sign}>Sign this consent in wallet</button><button className="button compact" disabled={!!busy} onClick={()=>setReq(null)}>Cancel</button></div></div>}
   {!open&&<p className="notice">This plan no longer accepts consent (plan {v.status}, intent {v.intent.status}).</p>}
   {busy&&<p className="notice">{busy}…</p>}{msg&&<p className="notice" role="status">{msg}</p>}
-  <p className="muted"><a href={`/intents/${v.intent.intentId}`}>Intent lifecycle and audit →</a></p>
+  <p className="muted"><a href={`/intents/${v.intent.intentId}`}>Intent lifecycle and audit  to </a></p>
  </section></main>;
 }

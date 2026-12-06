@@ -15,7 +15,7 @@ import {amt,who} from './ConsentReview';
 type Intent={intentId:Hex;status:string;hard:HardConstraints;hardHash:Hex;registrationTx:Hex;registeredBlock?:bigint};
 type Plan={planHash:Hex;status:string;snapshotId:string;title:string|null;paretoStatus:string|null;createdAt:string};
 type Op={operationId:string;route:string;planHash:Hex|null;status:string;txHash:Hex|null;createdAt:string;updatedAt:string;detail?:Record<string,unknown>};
-const scan=(h:string,kind='tx')=><a href={`https://sepolia.etherscan.io/${kind}/${h}`} target="_blank" rel="noreferrer"><code>{h.slice(0,10)}…{h.slice(-6)}</code> ↗</a>;
+const scan=(h:string,kind='tx')=><a href={`https://sepolia.etherscan.io/${kind}/${h}`} target="_blank" rel="noreferrer"><code>{h.slice(0,10)}…{h.slice(-6)}</code> </a>;
 
 export default function IntentLifecycle({intentId}:{intentId:string}){
  const [d,setD]=useState<{intent:Intent;plans:Plan[];operations:Op[]}|null>(null);const [audit,setAudit]=useState<{at:string;category:string;data:unknown}[]>([]);const [err,setErr]=useState('');

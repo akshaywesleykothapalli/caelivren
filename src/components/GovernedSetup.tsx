@@ -18,8 +18,8 @@ type Rec={registry?:Address;registryTx?:Hex;executor?:Address;executorTx?:Hex;fu
 type ChainState=Awaited<ReturnType<typeof readSetupState>>&{broadcasterWei?:string};
 const KEY='caelivren.governedSetup.v1';
 const REJECT_GAS=30_000_000n; // explicit limit so intended rejections are mined, not blocked by wallet estimation
-const tx=(h?:string)=>h?<a href={`https://sepolia.etherscan.io/tx/${h}`} target="_blank" rel="noreferrer">{h.slice(0,10)}…{h.slice(-6)} ↗</a>:null;
-const addr=(a?:string)=>a?<a href={`https://sepolia.etherscan.io/address/${a}`} target="_blank" rel="noreferrer">{a.slice(0,8)}…{a.slice(-6)} ↗</a>:null;
+const tx=(h?:string)=>h?<a href={`https://sepolia.etherscan.io/tx/${h}`} target="_blank" rel="noreferrer">{h.slice(0,10)}…{h.slice(-6)} </a>:null;
+const addr=(a?:string)=>a?<a href={`https://sepolia.etherscan.io/address/${a}`} target="_blank" rel="noreferrer">{a.slice(0,8)}…{a.slice(-6)} </a>:null;
 
 export default function GovernedSetup(){
  const [served,setServed]=useState<Served|null>(null);const [connected,setConnected]=useState('');const [chainHex,setChainHex]=useState('');

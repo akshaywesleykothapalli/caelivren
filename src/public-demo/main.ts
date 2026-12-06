@@ -32,7 +32,7 @@ function renderPlan(c:EvaluatedCandidate,selected:boolean){
  card.append(node('h3',`${c.plan.fee/10000}% Uniswap pool`),node('span',selected?'Selected · '+c.paretoStatus:c.paretoStatus,'tag'),node('p',formatUnits(c.quote.quotedAmountOut,6)+' USDC','quote'),node('p',`Minimum ${formatUnits(c.plan.minAmountOut,6)} USDC · ${c.required.length} exact exception(s)`,'summary'));
  const atoms=node('div','','atoms');if(c.hardRejections.length)atoms.append(node('p','Ineligible: '+c.hardRejections.join(', ')));
  else if(!c.required.length)atoms.append(node('p','No policy exceptions required.'));
- else for(const a of c.required)atoms.append(node('p',a.kind===1?`Treasury: ${formatEther(a.oldValue)} → ${formatEther(a.newValue)} WETH`:a.kind===2?'Supplier: accept the output asset':`Security: permit fee tier ${a.newValue}`));
+ else for(const a of c.required)atoms.append(node('p',a.kind===1?`Treasury: ${formatEther(a.oldValue)}  to  ${formatEther(a.newValue)} WETH`:a.kind===2?'Supplier: accept the output asset':`Security: permit fee tier ${a.newValue}`));
  card.append(atoms);return card;
 }
 async function proofCard(kind:'settlement'|'cancellation',id:Hex,hash:Hex,finalized:bigint){
@@ -40,12 +40,12 @@ async function proofCard(kind:'settlement'|'cancellation',id:Hex,hash:Hex,finali
  if(receipt.status!=='success'||receipt.blockNumber>finalized||(await pc.getBlock({blockNumber:receipt.blockNumber})).hash!==receipt.blockHash)throw Error('Historical receipt not finalized.');
  const event=receipt.logs.filter(l=>l.address.toLowerCase()===deployment.executor.toLowerCase()).flatMap(l=>{try{return [decodeEventLog({abi:executorAbi,data:l.data,topics:l.topics})]}catch{return []}}).find(e=>kind==='settlement'?e.eventName==='IntentSettled'&&e.args.intentId===id:e.eventName==='IntentCancelled'&&e.args.intentId===id);
  if(!event||Number(status)!==(kind==='settlement'?2:3))throw Error('Historical receipt and status mismatch.');
- const card=node('div','','proof-card');card.append(node('h3',kind==='settlement'?'Settled':'Cancelled'),node('p',event.eventName==='IntentSettled'?`${formatUnits(event.args.amountOut,6)} test USDC delivered`:'Existing intent cannot settle.'),node('p',`Block ${receipt.blockNumber}`,'muted'),link('Verified receipt ↗',`https://sepolia.etherscan.io/tx/${hash}`));return card;
+ const card=node('div','','proof-card');card.append(node('h3',kind==='settlement'?'Settled':'Cancelled'),node('p',event.eventName==='IntentSettled'?`${formatUnits(event.args.amountOut,6)} test USDC delivered`:'Existing intent cannot settle.'),node('p',`Block ${receipt.blockNumber}`,'muted'),link('Verified receipt ',`https://sepolia.etherscan.io/tx/${hash}`));return card;
 }
 async function rejectedProof(finalized:bigint){
  const receipt=await pc.getTransactionReceipt({hash:deployment.rejectedTx});
  if(receipt.status!=='reverted'||receipt.blockNumber>finalized||receipt.to?.toLowerCase()!==S.account.toLowerCase()||receipt.from.toLowerCase()!==S.owner.toLowerCase()||(await pc.getBlock({blockNumber:receipt.blockNumber})).hash!==receipt.blockHash)throw Error('Account-layer rejection receipt mismatch.');
- const card=node('div','','proof-card');card.append(node('h3','Rejected'),node('p','Owner submission without the broadcaster role reverted.'),node('p',`Block ${receipt.blockNumber}`,'muted'),link('Verified receipt ↗',`https://sepolia.etherscan.io/tx/${deployment.rejectedTx}`));return card;
+ const card=node('div','','proof-card');card.append(node('h3','Rejected'),node('p','Owner submission without the broadcaster role reverted.'),node('p',`Block ${receipt.blockNumber}`,'muted'),link('Verified receipt ',`https://sepolia.etherscan.io/tx/${deployment.rejectedTx}`));return card;
 }
 async function refresh(){
  const requestRevision=++revision;button.disabled=true;amountField.disabled=true;
