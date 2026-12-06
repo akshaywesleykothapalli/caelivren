@@ -7,7 +7,7 @@ import {readFileSync,mkdirSync,existsSync} from 'node:fs';
 import {resolve,dirname} from 'node:path';
 
 let db:DatabaseSync|null=null;
-export const SCHEMA_VERSION='CF-1-db-4';
+export const SCHEMA_VERSION='CF-1-db-5';
 
 /** spec/schema.sql made idempotent; plus a small meta table. */
 function migrate(d:DatabaseSync){
@@ -31,7 +31,7 @@ export function getDb():DatabaseSync{
   if(file!==':memory:')opened.exec('PRAGMA journal_mode = WAL;');
   const hasMeta=opened.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='meta'").get();
   const previous=hasMeta?(opened.prepare("SELECT value FROM meta WHERE key='schema_version'").get() as {value:string}|undefined)?.value:undefined;
-  if(previous&&previous!=='CF-1-db-1'&&previous!=='CF-1-db-2'&&previous!=='CF-1-db-3'&&previous!==SCHEMA_VERSION)throw new Error('Unsupported database schema version; refusing automatic migration.');
+  if(previous&&previous!=='CF-1-db-1'&&previous!=='CF-1-db-2'&&previous!=='CF-1-db-3'&&previous!=='CF-1-db-4'&&previous!==SCHEMA_VERSION)throw new Error('Unsupported database schema version; refusing automatic migration.');
   if(file!==':memory:'&&previous&&previous!==SCHEMA_VERSION){
    const backup=file+'.before-'+SCHEMA_VERSION+'.sqlite';
    if(!existsSync(backup))opened.exec("VACUUM INTO '"+backup.replaceAll("'","''")+"';");

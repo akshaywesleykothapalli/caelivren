@@ -8,6 +8,9 @@ import {ctx,rpc} from './context';
 import {accountActor} from './mutation';
 import {ApiError} from './errors';
 import {inspectSupplier} from './suppliers';
+import {getIntent} from './intents';
+import {parseBounds,DEFAULT_BOUNDS} from '../protocol/payment-bounds';
+import {parseEther} from 'viem';
 type Workspace={id:string;account:Address;owner:Address;name:string;created_at:string};
 const string=(v:unknown,max:number)=>{if(typeof v!=='string'||!v.trim()||v.length>max)throw new ApiError('INVALID_SCHEMA','Invalid text field');return v.trim();};
 export async function workspaceFor(id:unknown,actor:Address){
@@ -29,7 +32,7 @@ export async function createBusinessWorkspace(actor:Address,input:Record<string,
  const id=randomUUID();db.prepare('INSERT INTO business_workspaces VALUES(?,?,?,?,?)').run(id,account.toLowerCase(),actor.toLowerCase(),name,now());return db.prepare('SELECT * FROM business_workspaces WHERE id=?').get(id);
 }
 export async function workspaceDetail(id:unknown,actor:Address){
- const w=await workspaceFor(id,actor);const invoices=getDb().prepare('SELECT i.*,p.tx_hash,p.received_usdc,p.verified_block FROM business_invoices i LEFT JOIN business_invoice_payments p ON p.invoice_id=i.id WHERE i.workspace_id=? ORDER BY i.created_at').all(w.id);const schedules=getDb().prepare('SELECT * FROM business_schedules WHERE workspace_id=? ORDER BY next_due').all(w.id);
+ const w=await workspaceFor(id,actor);const invoices=getDb().prepare('SELECT i.*,p.tx_hash,p.received_usdc,p.verified_block,b.intent_id AS bound_intent_id FROM business_invoices i LEFT JOIN business_invoice_payments p ON p.invoice_id=i.id LEFT JOIN business_invoice_intents b ON b.invoice_id=i.id WHERE i.workspace_id=? ORDER BY i.created_at').all(w.id);const schedules=getDb().prepare('SELECT * FROM business_schedules WHERE workspace_id=? ORDER BY next_due').all(w.id);
  const occurrences=getDb().prepare("SELECT o.*,i.reference AS template_reference,i.supplier_name,i.amount_usdc,generated.id AS generated_invoice_id,p.tx_hash FROM business_schedule_occurrences o JOIN business_schedules s ON s.id=o.schedule_id JOIN business_invoices i ON i.id=s.invoice_id LEFT JOIN business_invoices generated ON generated.workspace_id=s.workspace_id AND generated.reference='RECUR-'||o.id LEFT JOIN business_invoice_payments p ON p.invoice_id=generated.id WHERE s.workspace_id=? ORDER BY o.due_at DESC").all(w.id);return {workspace:w,invoices,schedules,occurrences};
 }
 export async function createInvoice(actor:Address,input:Record<string,unknown>){
@@ -62,7 +65,7 @@ export async function verifyInvoicePayment(actor:Address,input:Record<string,unk
  const matches=r.logs.filter(l=>l.address.toLowerCase()===c.executor.toLowerCase()).flatMap(l=>{try{return [decodeEventLog({abi:c.executorAbi,data:l.data,topics:l.topics})]}catch{return [];}}).filter(e=>e.eventName==='IntentSettled');
  const found=matches.find(e=>{const a=e.args as unknown as {account:Address;recipient:Address;tokenOut:Address;amountOut:bigint};return a.account.toLowerCase()===w.account.toLowerCase()&&a.recipient.toLowerCase()===i.supplier_address.toLowerCase()&&a.tokenOut.toLowerCase()===c.tokenOut.toLowerCase()&&a.amountOut>=parseUnits(i.amount_usdc,6);});
  if(!found)throw new ApiError('HARD_CONSTRAINT','No matching finalized settlement for this invoice');
- const a=found.args as unknown as {intentId:Hex;amountOut:bigint};const status=await rpc(()=>c.pc.readContract({address:c.executor,abi:c.executorAbi,functionName:'status',args:[a.intentId],blockNumber:finalized.number}));
+ const a=found.args as unknown as {intentId:Hex;amountOut:bigint};const linked=getDb().prepare('SELECT intent_id FROM business_invoice_intents WHERE invoice_id=?').get(invoiceId) as {intent_id:string}|undefined;if(linked&&linked.intent_id.toLowerCase()!==a.intentId.toLowerCase())throw new ApiError('HARD_CONSTRAINT','Settlement is not the invoice-linked intent');const other=getDb().prepare('SELECT invoice_id FROM business_invoice_intents WHERE intent_id=?').get(a.intentId.toLowerCase()) as {invoice_id:string}|undefined;if(other&&other.invoice_id!==invoiceId)throw new ApiError('IDEMPOTENCY_CONFLICT','Intent is linked to a different invoice');const status=await rpc(()=>c.pc.readContract({address:c.executor,abi:c.executorAbi,functionName:'status',args:[a.intentId],blockNumber:finalized.number}));
  if(Number(status)!==2)throw new ApiError('HARD_CONSTRAINT','Intent not settled at finality');
  const db=getDb();if(db.prepare('SELECT invoice_id FROM business_invoice_payments WHERE invoice_id=? OR tx_hash=?').get(invoiceId,hash.toLowerCase()))throw new ApiError('IDEMPOTENCY_CONFLICT','Invoice or receipt already linked');
  db.prepare('INSERT INTO business_invoice_payments VALUES(?,?,?,?,?,?)').run(invoiceId,hash.toLowerCase(),a.intentId,a.amountOut.toString(),finalized.number.toString(),now());return {invoiceId,hash,status:'VERIFIED'};
@@ -99,4 +102,40 @@ export async function reviewOccurrenceInvoice(actor:Address,input:Record<string,
  return tx(()=>{const db=getDb(),reference='RECUR-'+id,existing=db.prepare('SELECT * FROM business_invoices WHERE workspace_id=? AND reference=?').get(w.id,reference);
  if(existing)return existing;
  const invoiceId=randomUUID();db.prepare('INSERT INTO business_invoices VALUES(?,?,?,?,?,?,?,?)').run(invoiceId,w.id,supplier.name,supplier.address.toLowerCase(),supplier.digest!,reference,row.amount_usdc,now());return db.prepare('SELECT * FROM business_invoices WHERE id=?').get(invoiceId);});
+}
+
+type PaymentInvoice={id:string;reference:string;supplier_name:string;supplier_address:Address;amount_usdc:string};
+async function invoiceForPayment(actor:Address,input:Record<string,unknown>){
+ const w=await workspaceFor(input.workspaceId,actor),id=string(input.invoiceId,36);
+ const i=getDb().prepare('SELECT * FROM business_invoices WHERE id=? AND workspace_id=?').get(id,w.id) as PaymentInvoice|undefined;
+ if(!i)throw new ApiError('NOT_FOUND','Invoice not found in this workspace');
+ if(getDb().prepare('SELECT invoice_id FROM business_invoice_payments WHERE invoice_id=?').get(id))throw new ApiError('IDEMPOTENCY_CONFLICT','Invoice already has a verified payment');
+ return {w,i};
+}
+export async function invoicePaymentDraft(actor:Address,input:Record<string,unknown>){
+ const {w,i}=await invoiceForPayment(actor,input),linked=getDb().prepare('SELECT intent_id FROM business_invoice_intents WHERE invoice_id=?').get(i.id) as {intent_id:Hex}|undefined;
+ const supplier=await inspectSupplier(i.supplier_name,w.account);
+ if(!supplier.supplierSignerMatch||supplier.address.toLowerCase()!==i.supplier_address.toLowerCase()||!supplier.manifest.acceptedOutputTokens.some(t=>t.toLowerCase()===ctx().tokenOut.toLowerCase()))throw new ApiError('HARD_CONSTRAINT','Invoice supplier or current enrolled authority does not match');
+ const amount=string(input.amountWeth,24);if(!/^0\.\d{1,18}$/.test(amount))throw new ApiError('INVALID_SCHEMA','Exact decimal WETH input required');
+ try{parseBounds({...DEFAULT_BOUNDS,floor:i.amount_usdc},parseEther(amount));}catch{throw new ApiError('OUT_OF_BOUNDS','Invoice or input amount is outside the supported Sepolia payment envelope.');}
+ return {workspaceId:w.id,invoiceId:i.id,reference:i.reference,account:w.account,supplier:i.supplier_name,recipient:i.supplier_address,floor:i.amount_usdc,amount,linkedIntent:linked?.intent_id??null};
+}
+export async function bindInvoiceIntent(actor:Address,input:Record<string,unknown>){
+ const {w,i}=await invoiceForPayment(actor,input),id=string(input.intentId,66) as Hex;
+ const intent=await getIntent(id),c=ctx();
+ if(intent.account.toLowerCase()!==w.account.toLowerCase()||intent.hard.recipient.toLowerCase()!==i.supplier_address.toLowerCase()||intent.hard.tokenIn.toLowerCase()!==c.tokenIn.toLowerCase()||intent.hard.outputs.length!==1||intent.hard.outputs[0].token.toLowerCase()!==c.tokenOut.toLowerCase()||intent.hard.outputs[0].minAmount<parseUnits(i.amount_usdc,6)||!['ACTIVE','SETTLED'].includes(intent.status))throw new ApiError('HARD_CONSTRAINT','Registered intent does not match this invoice');
+ return tx(()=>{const d=getDb(),old=d.prepare('SELECT intent_id FROM business_invoice_intents WHERE invoice_id=?').get(i.id) as {intent_id:string}|undefined;if(old&&old.intent_id.toLowerCase()!==id.toLowerCase())throw new ApiError('IDEMPOTENCY_CONFLICT','Invoice already linked to another intent');const duplicate=d.prepare('SELECT invoice_id FROM business_invoice_intents WHERE intent_id=?').get(id.toLowerCase()) as {invoice_id:string}|undefined;if(duplicate&&duplicate.invoice_id!==i.id)throw new ApiError('IDEMPOTENCY_CONFLICT','Intent already linked to another invoice');if(!old)d.prepare('INSERT INTO business_invoice_intents VALUES(?,?,?)').run(i.id,id.toLowerCase(),now());return {invoiceId:i.id,intentId:id};});
+}
+
+/** Only canonical, finalized cancellation permits a replacement; expired active intents remain bound. */
+export async function releaseCancelledInvoiceIntent(actor:Address,input:Record<string,unknown>){
+ const {w,i}=await invoiceForPayment(actor,input),linked=getDb().prepare('SELECT intent_id FROM business_invoice_intents WHERE invoice_id=?').get(i.id) as {intent_id:Hex}|undefined;
+ if(!linked)throw new ApiError('NOT_FOUND','Invoice has no linked intent');
+ const intent=await getIntent(linked.intent_id),c=ctx();
+ if(intent.account.toLowerCase()!==w.account.toLowerCase()||intent.status!=='CANCELLED')throw new ApiError('HARD_CONSTRAINT','Only a cancelled linked intent can be released');
+ const finalized=await rpc(()=>c.pc.getBlock({blockTag:'finalized'}));
+ const status=await rpc(()=>c.pc.readContract({address:c.executor,abi:c.executorAbi,functionName:'status',args:[linked.intent_id],blockNumber:finalized.number}));
+ if(Number(status)!==3||(await rpc(()=>c.pc.getBlock({blockNumber:finalized.number}))).hash!==finalized.hash)throw new ApiError('HARD_CONSTRAINT','Cancellation must be finalized on the canonical chain');
+ return tx(()=>{const d=getDb(),removed=d.prepare('DELETE FROM business_invoice_intents WHERE invoice_id=? AND intent_id=?').run(i.id,linked.intent_id);if(removed.changes!==1)throw new ApiError('IDEMPOTENCY_CONFLICT','Invoice link changed; refresh');
+ d.prepare('INSERT INTO business_invoice_cancelled_intents VALUES(?,?,?,?)').run(linked.intent_id,i.id,finalized.number.toString(),now());return {invoiceId:i.id,cancelledIntent:linked.intent_id,status:'REPLACEMENT_ALLOWED'};});
 }

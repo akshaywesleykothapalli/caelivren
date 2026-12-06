@@ -224,3 +224,14 @@ CREATE TABLE business_schedule_occurrences (
  created_at TEXT NOT NULL,
  UNIQUE(schedule_id,due_at)
 );
+CREATE TABLE business_invoice_intents (
+ invoice_id TEXT PRIMARY KEY REFERENCES business_invoices(id),
+ intent_id TEXT NOT NULL UNIQUE,
+ created_at TEXT NOT NULL
+);
+CREATE TABLE business_invoice_cancelled_intents (
+ intent_id TEXT PRIMARY KEY,
+ invoice_id TEXT NOT NULL REFERENCES business_invoices(id),
+ finalized_block TEXT NOT NULL,
+ created_at TEXT NOT NULL
+);
