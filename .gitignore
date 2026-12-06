@@ -11,3 +11,5 @@ data/*.sqlite*
 broadcast/
 
 .next-ui/
+
+.next-landing/
