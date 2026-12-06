@@ -141,3 +141,8 @@ PASS for local Sepolia release candidate: 157 application tests, 34 contract tes
 ## Sponsor qualification follow-up
 
 Classic track confirmed by owner. GitHub remains private at owner request. Prepared a separate privacy-cleaned review branch; actual excluded wallet still hash-blocked, historical address and prior identity redacted, original main/remote unchanged. Deployed and browser-verified free live ENS demo at https://caelivren-supplier.pages.dev/ with unchanged manifest, dynamic quote/exception comparison, hard-cap rejection, canonical settlement/cancellation/rejection proofs. 157 tests, typecheck, build and zero audit findings passed. See evidence/SPONSOR-ELIGIBILITY.md. Remaining: approved history replacement/public visibility, owner-reviewed sponsor forms, video and final submission.
+
+
+## Sponsor technical follow-up — 6 Dec 2026
+
+Implemented real read-only Workers AI planning on the existing free Pages deployment; two genuine model responses and immutable-cap rejection verified. Shared deterministic solver and contracts unchanged. Uniswap and Bloxchain compliance consolidated in [technical audit](evidence/SPONSOR-TECHNICAL-AUDIT.md). 162 tests, typecheck and production build passed. Optional ENSIP-26 metadata proposed, not submitted. Private GitHub and video excluded. Sponsor feedback next; no forms submitted.

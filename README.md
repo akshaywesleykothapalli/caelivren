@@ -35,7 +35,7 @@ Public configuration: `.env.example`. Local configuration uses optional `SEPOLIA
 
 ## Public read-only live demo
 
-[Open Caelivren live discovery](https://caelivren-supplier.pages.dev/). The free Pages demo resolves both ENSv2 names and the supplier endpoint from Sepolia, reads current policies and actual Uniswap quotes at a pinned block, and applies the same deterministic solver. Change the preview input and refresh to compare the exact exceptions. Recorded settlement, cancellation and rejected-account receipts are independently checked at finality. This is an unregistered prospective read-only flow with no wallet connection; the full wallet-enabled application and SQLite database run locally. Build the demo with `npm run build:public-demo`. See [public demo evidence](evidence/SPONSOR-ELIGIBILITY.md).
+[Open Caelivren live discovery](https://caelivren-supplier.pages.dev/). The free Pages demo resolves both ENSv2 names and the supplier endpoint from Sepolia, reads current policies and actual Uniswap quotes at a pinned block, and applies the same deterministic solver. Change the preview input and refresh to compare the exact exceptions. Recorded settlement, cancellation and rejected-account receipts are independently checked at finality. This is an unregistered prospective read-only flow with no wallet connection; the full wallet-enabled application and SQLite database run locally. The **AI planning agent** independently reads ENS, supplier terms, policy roots and fresh v3 quotes, then asks a real hosted model to recommend a deterministic eligible candidate. The model cannot submit or sign; its recommendation must satisfy the requested objective. Build the demo with `npm run build:public-demo`; deploy the five-file bundle on Cloudflare Pages with an `AI` Workers AI binding. See [public demo evidence](evidence/SPONSOR-ELIGIBILITY.md).
 
 ## Durable recovery (F5)
 
@@ -106,11 +106,13 @@ When submitting as broadcaster:
 - Solver and plans:
   - [`src/protocol/solver.ts`](src/protocol/solver.ts) `solve` :40.
   - [`src/swap/live.ts`](src/swap/live.ts): `candidates` (pinned-block Uniswap quotes) :49, `select` :65, `deltaFor` :71.
-- Bloxchain: [`src/setup/governed.ts`](src/setup/governed.ts): `guardRequest` :40, `roleRequest` :45, `revokeRequest` :52, `callRequest` :68, `simulateGovernedCall` :136.
+- Bloxchain: [`src/setup/governed.ts`](src/setup/governed.ts): `guardRequest` :46, `roleRequest` :51, `revokeRequest` :58, `callRequest` :74, `simulateGovernedCall` :142.
 - ENS:
   - [`src/ens/resolve.ts`](src/ens/resolve.ts): `checkEndpoint` :20, `resolveProvider` :28.
   - Supplier recipient chosen from ENS: [`src/components/GovernedSwap.tsx`](src/components/GovernedSwap.tsx).
-- Uniswap: SwapRouter02 call inside `settle`; factory, pool and QuoterV2 reads in `src/swap/live.ts`.
+- **Uniswap v3:** [official contract addresses](src/swap/deployments.ts#L3-L9), [factory pool discovery](src/swap/live.ts#L35-L39), [pinned QuoterV2 simulation and construction](src/swap/live.ts#L49-L63), [SwapRouter02 call and measured balances](contracts/src/ConsentExecutor.sol#L198-L219), [pool and quote validation](contracts/src/ConsentExecutor.sol#L245-L266). [Actual settlement](https://sepolia.etherscan.io/tx/0xa7010ef91535393fbdf137b16a613c2d578e735988b820ae5dc3f4ce7ae79141).
+- **AI agent:** [worker orchestration](src/public-demo/worker.ts), [bounded model input/output gate](src/public-demo/agent.ts), [adversarial tests](tests/public-agent.test.ts).
+- **Sponsor audit:** [qualification requirements, contract addresses and transaction evidence](evidence/SPONSOR-TECHNICAL-AUDIT.md).
 - Tests: [`contracts/test/ConsentExecutor.t.sol`](contracts/test/ConsentExecutor.t.sol), [`tests/`](tests/).
 
 ## Security limitations
@@ -120,7 +122,7 @@ When submitting as broadcaster:
 - The supplier endpoint resolves to the [public HTTPS manifest](https://caelivren-supplier.pages.dev/manifest.json) on Cloudflare Pages. Production-mode discovery was verified against the finalized ENS update. The full wallet-enabled application and SQLite remain local; a free public read-only demo is available. Public endpoint fetches enforce HTTPS, public addresses and pinned DNS (`src/ens/manifest.ts`).
 - The Bloxchain whitelist fixes the target of `WETH.approve`, not its spender or amount. The executor enforces the plan bounds.
 - `registerIntent`, `approve` and `settle` stay granted to the owner and broadcaster for the demo. Revoking them (R2) is planned for after the demo.
-- The consent frontier is bounded: two pool-fee candidates at one amount. No global optimum is claimed.
+- The consent frontier is bounded: two pool-fee candidates at one amount. No global optimum is claimed. AI rationales are advisory and may be incorrect; the model cannot create or authorize a transaction. Hosted free inference has a quota and may be unavailable.
 - Some refusals are proven by `eth_call` against the deployed contract, not by mined failures; `evidence/P4-e2e-report.md` labels each layer.
 - Signer pause/rotation revocation is unit-tested only.
 

@@ -44,7 +44,7 @@ Friction observed:
 Worked:
 - The official Sepolia ENS app registered both names and set addr and text records.
 - viem's Universal Resolver reads, pinned to a block, resolved them.
-- The supplier endpoint names a free public HTTPS manifest, verified after finalized ENS record publication. The demo reads that endpoint dynamically and uses its accepted fee tiers in discovery.
+- The supplier endpoint names a free public HTTPS manifest, verified after finalized ENS record publication. The demo reads that endpoint dynamically and uses its accepted fee tiers in discovery. The deployed read-only AI planner independently resolves both names and supplier terms, uses live v3 quotes and returns model advice only for deterministic eligible candidates. Two actual inference responses and cap rejection were verified; see [technical audit](evidence/SPONSOR-TECHNICAL-AUDIT.md).
 
 Friction observed:
 1. Registration in the Sepolia app pays in a MockUSDC test token via permit, relayer and a per-owner HCA account. This is not obvious when a user first sees "pay USDC". We checked afterwards that the permit was for the exact amount only.

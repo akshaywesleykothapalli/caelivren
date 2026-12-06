@@ -11,6 +11,10 @@ Deadline: 12:00 EST / 17:00 UTC / 22:30 IST, 6 December 2026. Submission and par
 | ENS — Best Integration of AI Agents with ENSv2 | Both names resolve; supplier identity and endpoint affect real discovery; public HTTPS manifest; free public interactive demo at https://caelivren-supplier.pages.dev/ | Provide working demo URL; judges assess whether identity and agent role meet prize criteria. Public demo is read-only prospective discovery, with finalized historical receipts. Full wallet-enabled workflow remains local. |
 | Hedera and Tachi | No integration | Do not select these sponsor prizes. |
 
+## Current technical qualification
+
+See [updated technical audit](SPONSOR-TECHNICAL-AUDIT.md) for verified actual hosted AI inference, sponsor-specific contract and line references, on-chain receipts, optional ENS records and exclusions. The entries below describe the prior static deployment, not the current five-file deployment.
+
 ## Live public demo
 
 Cloudflare Pages production deployment succeeded. Four public assets were uploaded (HTML, CSS, compiled JS, unchanged 386-byte manifest). No private repository, SQLite database, protected wallet or credentials uploaded.
