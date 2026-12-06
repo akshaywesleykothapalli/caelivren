@@ -1,3 +1,4 @@
+import {readManifest} from './manifest';
 import {createPublicClient,decodeEventLog,fallback,formatEther,formatUnits,http,keccak256,parseAbi,parseEther,toHex,type Address,type Hex,type PublicClient} from 'viem';
 import {sepolia} from 'viem/chains';
 import {ENS_NAMES} from '../ens/config';
@@ -18,21 +19,6 @@ const button=el('refresh') as HTMLButtonElement;
 function node<K extends keyof HTMLElementTagNameMap>(tag:K,content:string,css?:string){const n=document.createElement(tag);n.textContent=content;if(css)n.className=css;return n;}
 function link(label:string,url:string){const a=node('a',label);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a;}
 
-async function readManifest(endpoint:string,supplier:Address){
- const u=new URL(endpoint);
- // Only fetch HTTPS from this deployment's own origin, where the published manifest resides.
- if(u.protocol!=='https:'||u.username||u.password||u.origin!=='https://caelivren-supplier.pages.dev')throw Error('ENS endpoint is outside the verified public demonstration origin.');
- const response=await fetch(u.href,{credentials:'omit',redirect:'error',signal:AbortSignal.timeout(5000),cache:'no-store'});
- if(!response.ok||!response.headers.get('content-type')?.includes('application/json'))throw Error('Supplier manifest unavailable.');
- if(Number(response.headers.get('content-length'))>65536||!response.body)throw Error('Supplier manifest exceeds the size limit.');
- const reader=response.body.getReader();const chunks:Uint8Array[]=[];let size=0;
- try{for(;;){const part=await reader.read();if(part.done)break;size+=part.value.byteLength;if(size>65536){await reader.cancel();throw Error('Supplier manifest exceeds the size limit.');}chunks.push(part.value);}}
- finally{reader.releaseLock();}
- const body=new Uint8Array(size);let offset=0;for(const chunk of chunks){body.set(chunk,offset);offset+=chunk.byteLength;}
- const m=JSON.parse(new TextDecoder().decode(body)) as {schema?:string;name?:string;supplier?:string;chainId?:number;acceptedOutputTokens?:string[];acceptedFeeTiers?:number[]};
- if(m.schema!=='caelivren.supplier-manifest.v1'||m.name!==ENS_NAMES[1].name||m.supplier?.toLowerCase()!==supplier.toLowerCase()||m.chainId!==11155111||!Array.isArray(m.acceptedOutputTokens)||m.acceptedOutputTokens.length<1||m.acceptedOutputTokens.length>8||!m.acceptedOutputTokens.every(t=>typeof t==='string'&&/^0x[0-9a-f]{40}$/i.test(t))||!m.acceptedOutputTokens.some(t=>t.toLowerCase()===S.tokenOut.toLowerCase())||!Array.isArray(m.acceptedFeeTiers)||m.acceptedFeeTiers.length<1||m.acceptedFeeTiers.length>4||!m.acceptedFeeTiers.every(f=>[100,500,3000,10000].includes(f)))throw Error('Supplier manifest identity or terms mismatch.');
- return {fees:SWAP.fees.filter(f=>m.acceptedFeeTiers!.includes(f)),digest:keccak256(toHex(body))};
-}
 function renderPlan(c:EvaluatedCandidate,selected:boolean){
  const card=node('article','',selected?'card selected':'card');
  card.append(node('h3',`${c.plan.fee/10000}% Uniswap pool`),node('span',selected?'Selected · '+c.paretoStatus:c.paretoStatus,'tag'),node('p',formatUnits(c.quote.quotedAmountOut,6)+' USDC','quote'),node('p',`Minimum ${formatUnits(c.plan.minAmountOut,6)} USDC · ${c.required.length} exact exception(s)`,'summary'));
@@ -91,3 +77,19 @@ async function refresh(){
 }
 button.addEventListener('click',()=>void refresh());
 void refresh();
+
+const ask=el('ask-agent') as HTMLButtonElement;
+ask.addEventListener('click',async()=>{
+ ask.disabled=true;text('agent-result','Resolving ENS, fetching supplier terms, reading live pools and requesting inference…');
+ try{
+ const r=await fetch('/api/agent',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({amount:(el('amount') as HTMLInputElement).value,goal:(el('agent-goal') as HTMLSelectElement).value}),signal:AbortSignal.timeout(90000)});
+ const v=await r.json();if(!r.ok)throw Error(v.error??'AI unavailable');
+ if(v.status==='no-eligible-plan'){text('agent-result','No eligible plan at block '+v.trace.block);return;}
+ text('agent-result',`${v.model} · pinned block ${v.trace.block}
+ENS supplier: ${v.trace.supplier}
+Manifest: ${v.trace.manifestDigest}
+Recommended fee: ${v.recommendation.fee/10000}% · ${v.recommendation.authorityCount} authorities
+AI rationale (advisory): ${v.recommendation.reason}
+No authorization, signature or transaction created.`);
+ }catch(e){text('agent-result',e instanceof Error?e.message:'AI unavailable');}finally{ask.disabled=false;}
+});
