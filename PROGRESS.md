@@ -137,3 +137,7 @@ R4 complete: owner ENS update 0x7a74ce9788a07e054b42f66e1027a8a2f549ec4f92447be6
 ## R5 final release verification
 
 PASS for local Sepolia release candidate: 157 application tests, 34 contract tests/1,000 fuzz cases, 16 parity assertions, clean Node 26 and 22 installs/builds/audits, 13-step authenticated HTTP fork, finalized live settlement/cancellation/nonce/ENS and all four sponsor gates. Hardened provider error disclosure and exact finalized settlement gate. Browser lifecycle shows cancelled intent, confirmed burn/cancel and audit. See evidence/R5-RELEASE-VERIFICATION.md. Actual hosted app, independent audit, approved Git release and human submission items remain open. No new public transaction, commit or push.
+
+## Sponsor qualification follow-up
+
+Classic track confirmed by owner. GitHub remains private at owner request. Prepared a separate privacy-cleaned review branch; actual excluded wallet still hash-blocked, historical address and prior identity redacted, original main/remote unchanged. Deployed and browser-verified free live ENS demo at https://caelivren-supplier.pages.dev/ with unchanged manifest, dynamic quote/exception comparison, hard-cap rejection, canonical settlement/cancellation/rejection proofs. 157 tests, typecheck, build and zero audit findings passed. See evidence/SPONSOR-ELIGIBILITY.md. Remaining: approved history replacement/public visibility, owner-reviewed sponsor forms, video and final submission.

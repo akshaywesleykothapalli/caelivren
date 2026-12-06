@@ -2,7 +2,7 @@
 
 Precise, plan-bound consent for autonomous settlement. An agent finds bounded settlement plans for a payment intent. Caelivren computes which authorities must consent to each plan, picks the plan needing the least additional consent, binds that consent to the exact plan, and settles it through a governed account. Everything else stays unchanged.
 
-**Status (5 December 2026): verified on public Ethereum Sepolia with test assets.** A Bloxchain governed account, ENSv2 provider identity and a governed Uniswap v3 swap are each proven by mined transactions. Release readiness is **conditional**: see [Remaining gates](#remaining-gates). Nothing has run on mainnet, and no real funds were used.
+**Status (6 December 2026): verified on public Ethereum Sepolia with test assets.** A Bloxchain governed account, ENSv2 provider identity and a governed Uniswap v3 swap are each proven by mined transactions. Release readiness is **conditional**: see [Remaining gates](#remaining-gates). Nothing has run on mainnet, and no real funds were used.
 
 ## What is verified
 
@@ -32,6 +32,10 @@ Open http://localhost:3010. Use this same origin for wallet sign-in.
 - **Intent lifecycle:** `/intents/<intentId>` shows plans, operations and the audit trail.
 
 Public configuration: `.env.example`. Local configuration uses optional `SEPOLIA_RPC_URL`; non-loopback deployments also require a fixed HTTPS `CAELIVREN_ORIGIN` and persistent SQLite storage; deployed addresses are read from `evidence/` and `src/setup/public-config.ts`. No secrets are needed or stored.
+
+## Public read-only live demo
+
+[Open Caelivren live discovery](https://caelivren-supplier.pages.dev/). The free Pages demo resolves both ENSv2 names and the supplier endpoint from Sepolia, reads current policies and actual Uniswap quotes at a pinned block, and applies the same deterministic solver. Change the preview input and refresh to compare the exact exceptions. Recorded settlement, cancellation and rejected-account receipts are independently checked at finality. This is an unregistered prospective read-only flow with no wallet connection; the full wallet-enabled application and SQLite database run locally. Build the demo with `npm run build:public-demo`. See [public demo evidence](evidence/SPONSOR-ELIGIBILITY.md).
 
 ## Durable recovery (F5)
 
@@ -85,7 +89,7 @@ When submitting as broadcaster:
    - `npx tsx scripts/check-live-refusals.ts evidence/live-refusals-recheck.json` → 10/10.
    - `npx tsx scripts/verify-ens.ts evidence/ensv2-resolution-recheck.json`
    - `npx tsx scripts/check-revocation-state.ts current`
-   - `npx tsx scripts/check-manifest.ts` (ENS endpoint → supplier manifest; needs the dev server on :3010 while the record is local)
+   - `npm run verify:manifest -- published https://caelivren-supplier.pages.dev/manifest.json` (finalized ENS endpoint → public supplier manifest)
 3. **Local fork rehearsals (not public evidence):**
    - `npx tsx scripts/rehearse-swap.ts`
    - `npx tsx scripts/rehearse-revocation.ts`
@@ -113,7 +117,7 @@ When submitting as broadcaster:
 
 - Contracts are **unaudited**. Testnet tokens only. The account owner and recovery remain trusted roots.
 - The demo uses **one person for every role**. Both ENS names are owned by the project owner, so the supplier is not an independent identity. Resolver provenance has not been independently verified.
-- The supplier endpoint resolves to the [public HTTPS manifest](https://caelivren-supplier.pages.dev/manifest.json) on Cloudflare Pages. Production-mode discovery was verified against the finalized ENS update. The full application and SQLite remain local. Public endpoint fetches enforce HTTPS, public addresses and pinned DNS (`src/ens/manifest.ts`).
+- The supplier endpoint resolves to the [public HTTPS manifest](https://caelivren-supplier.pages.dev/manifest.json) on Cloudflare Pages. Production-mode discovery was verified against the finalized ENS update. The full wallet-enabled application and SQLite remain local; a free public read-only demo is available. Public endpoint fetches enforce HTTPS, public addresses and pinned DNS (`src/ens/manifest.ts`).
 - The Bloxchain whitelist fixes the target of `WETH.approve`, not its spender or amount. The executor enforces the plan bounds.
 - `registerIntent`, `approve` and `settle` stay granted to the owner and broadcaster for the demo. Revoking them (R2) is planned for after the demo.
 - The consent frontier is bounded: two pool-fee candidates at one amount. No global optimum is claimed.
@@ -123,8 +127,8 @@ When submitting as broadcaster:
 ## Remaining gates
 
 These need the user and are not done:
-- public repository and license;
-- hosted live URL;
+- public repository visibility following privacy review (MIT license is included);
+- full wallet-enabled hosted application (deferred); public read-only demo is available;
 - 2–4 minute demo video with human narration;
 - Bloxchain Builder and Uniswap Developer feedback forms;
 - recheck of the current rules and track on the Hacker Dashboard.

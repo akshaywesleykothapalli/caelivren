@@ -4,6 +4,8 @@ This script records only what has been verified. Every on-chain claim links a Se
 
 ## Before recording
 
+Public read-only demo: https://caelivren-supplier.pages.dev/. It performs live ENS discovery, quotes and policy evaluation and shows canonical allowed, cancelled and rejected transactions. Change the prospective amount to demonstrate fresh quotes and exact exceptions. The full wallet-enabled application remains local.
+
 1. `npm run dev -- --port 3010`, then open http://localhost:3010 in the browser that has MetaMask.
 2. **Integration checks** → check that the banner reads "Sponsor gates verified on public Sepolia, test assets only." and that all four gates show ● verified. This status is re-read from chain on each load.
 3. Decide which path to record:
@@ -33,7 +35,7 @@ This script records only what has been verified. Every on-chain claim links a Se
 
 - That the frontier is a global optimum.
 - That the supplier is an independent party: both ENS names are owned by the project owner.
-- That the full application is publicly hosted. Only the supplier manifest is hosted on Cloudflare Pages.
+- That the full wallet-enabled application is publicly hosted. The public read-only live discovery demo and supplier manifest are hosted on Cloudflare Pages.
 - That the eth_call refusals were mined failures. Only 6a, 6b and 6d are mined rejections.
 - That anything ran on mainnet or used real funds.
 

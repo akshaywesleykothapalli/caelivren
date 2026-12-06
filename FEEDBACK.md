@@ -1,6 +1,6 @@
 # Builder feedback
 
-**Status:** draft. The AI agent wrote this from observations recorded during the build (5 December 2026), with each source in `evidence/` or `PROGRESS.md`. The user must review and edit it before submitting either feedback form. **No feedback form has been submitted.**
+**Status:** consolidated from recorded builder observations on 5–6 December 2026, ready for the project owner to review before submitting the feedback forms. Sources are linked below and in `evidence/` and `PROGRESS.md`. No form completion is claimed.
 
 ## Bloxchain (SDK 2.0.2, contracts 2.0.0, Sepolia)
 
@@ -14,6 +14,9 @@ Worked:
   - a submission without the broadcaster role (`NoPermission`);
   - a replay (`InvalidNonce`).
 - Removing a function from both roles made a fresh signed request fail with `NoPermission`.
+- A scoped cancelIntent guard and role grant allowed cancellation of an existing intent through the same independent owner/broadcaster workflow. The finalized executor event and lifecycle projection both confirm cancellation.
+
+Evidence: [allowed settlement](https://sepolia.etherscan.io/tx/0xa7010ef91535393fbdf137b16a613c2d578e735988b820ae5dc3f4ce7ae79141), [role rejection](https://sepolia.etherscan.io/tx/0xfb2a44fec1f8e8d672bd756d38c82c9dca0ebe7d808700808513dd8b76d90aa9), [cancellation](https://sepolia.etherscan.io/tx/0xcd92112c617c03165ce6182a333eda2ce33538664b21da570fc31cd59cef1a65).
 
 Friction observed:
 1. **Role hashes:** in 2.0.2, the `ROLES.OWNER_ROLE` / `BROADCASTER_ROLE` exports are 66-byte hex encodings of a hash string, not bytes32. `encodeAddFunctionToRole` rejects them. Workaround: derive `keccak256("OWNER_ROLE")` with viem.
@@ -26,7 +29,10 @@ Friction observed:
 
 Worked:
 - Genuine quotes for WETH/USDC at fees 500 and 3000 at a pinned block.
-- A governed swap through SwapRouter02 from our executor, with Swap event and balance checks.
+- A governed swap through SwapRouter02 from our executor, with Swap event and balance checks. The final output was 7.014287 test USDC for 0.00015 WETH.
+- Live read-only candidate previews compare both fee tiers with current on-chain governance policies and refresh at a pinned block.
+
+Evidence: [settlement receipt](https://sepolia.etherscan.io/tx/0xa7010ef91535393fbdf137b16a613c2d578e735988b820ae5dc3f4ce7ae79141), [public demo](https://caelivren-supplier.pages.dev/).
 
 Friction observed:
 1. QuoterV2 `quoteExactInputSingle` struct field order differs from SwapRouter02 `exactInputSingle`. We used minimal ABIs, checked against the official interfaces.
@@ -38,11 +44,15 @@ Friction observed:
 Worked:
 - The official Sepolia ENS app registered both names and set addr and text records.
 - viem's Universal Resolver reads, pinned to a block, resolved them.
+- The supplier endpoint names a free public HTTPS manifest, verified after finalized ENS record publication. The demo reads that endpoint dynamically and uses its accepted fee tiers in discovery.
 
 Friction observed:
 1. Registration in the Sepolia app pays in a MockUSDC test token via permit, relayer and a per-owner HCA account. This is not obvious when a user first sees "pay USDC". We checked afterwards that the permit was for the exact amount only.
 2. The app connected to whichever MetaMask account was active, which was at first a real-funds wallet. Clearer account confirmation before signing would help.
 3. Deployment addresses for ENSv2 on Sepolia had to be cross-checked between the docs and the app's contract config.
+4. The current resolver text update uses `setText(bytes,string,string)` with a DNS-encoded name; a legacy bytes32-node ABI reverted in simulation. The supported call and finalized record were verified. Clear migration examples would help.
+
+Evidence: [finalized endpoint update](https://sepolia.etherscan.io/tx/0x7a74ce9788a07e054b42f66e1027a8a2f549ec4f92447be612350a6bef0044c7).
 
 ## Tooling (not sponsor-specific)
 

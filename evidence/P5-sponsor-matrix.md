@@ -1,5 +1,7 @@
 # P5 — Sponsor requirement to evidence matrix
 
+Historical 5 December snapshot. See [current sponsor qualification review](SPONSOR-ELIGIBILITY.md) for the 6 December public demo, repository visibility and remaining requirements.
+
 Date: 5 December 2026. Network: Ethereum Sepolia (11155111). Test assets only.
 
 ## Requirement source
