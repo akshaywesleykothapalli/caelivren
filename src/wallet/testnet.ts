@@ -1,12 +1,13 @@
 import {decodeFunctionData,encodeFunctionData,getAddress,isAddress,keccak256,parseAbi,type Address,type Hex} from 'viem';
 export const SEPOLIA_CHAIN_ID=11155111;
 export const SEPOLIA_CHAIN_HEX='0xaa36a7';
-// User expressly excluded this existing real-funds wallet from deployment and approval requests.
+// Hash of the excluded real-funds address; preserve the block without publishing the address.
 const PROTECTED_WALLET_HASH='0xf8fc036869ebca5b6d306f70b5628f4bfc713bc1e5da6500621c76444c1463d8' as Hex;
-export const PROTECTED_WALLET='0x000000000000000000000000000000000000dEaD' as Address;
+// Reserved burn address also fails the wallet boundary and is safe to use in tests.
+export const PROTECTED_TEST_WALLET='0x000000000000000000000000000000000000dEaD' as Address;
 export const BASIC_FACTORY='0xd0B7fb73518a6F02A06213c909EcB9F410C48Da8' as Address;
 export type Provider={request:(request:{method:string;params?:unknown[]})=>Promise<unknown>;on?:(event:string,handler:(...args:unknown[])=>void)=>void;removeListener?:(event:string,handler:(...args:unknown[])=>void)=>void};
-export function isProtectedWallet(address:string){return isAddress(address,{strict:false})&&(address.toLowerCase()===PROTECTED_WALLET.toLowerCase()||keccak256(address.toLowerCase() as Hex)===PROTECTED_WALLET_HASH);}
+export function isProtectedWallet(address:string){return isAddress(address,{strict:false})&&(address.toLowerCase()===PROTECTED_TEST_WALLET.toLowerCase()||keccak256(address.toLowerCase() as Hex)===PROTECTED_WALLET_HASH);}
 export function assertSeparateTestRoles(owner:string,broadcaster:string,recovery:string){
  const addresses=[owner,broadcaster,recovery];
  if(!addresses.every(a=>isAddress(a)&&!/^0x0{40}$/i.test(a)))throw new Error('Three valid nonzero test wallet addresses are required.');
