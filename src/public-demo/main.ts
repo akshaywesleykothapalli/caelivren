@@ -1,3 +1,4 @@
+import {auditGovernance} from './governance';
 import {readManifest} from './manifest';
 import {createPublicClient,decodeEventLog,fallback,formatEther,formatUnits,http,keccak256,parseAbi,parseEther,toHex,type Address,type Hex,type PublicClient} from 'viem';
 import {sepolia} from 'viem/chains';
@@ -67,6 +68,23 @@ async function refresh(){
   el('plans').replaceChildren(...evaluated.map(c=>renderPlan(c,selected?.id===c.id)));
   text('candidate-count',evaluated.length+' LIVE CANDIDATES');
   text('state','Live discovery complete. Quotes and policy exceptions are preview-only.');
+  try{
+   const [context,web]=await Promise.all(['agent-context','agent-endpoint[web]'].map(key=>pc.getEnsText({name:ENS_NAMES[0].name,key,blockNumber:block.number})));
+   if(!context||web!=='https://caelivren-supplier.pages.dev/')throw Error('Metadata mismatch');
+   text('agent-context',context);text('agent-endpoint',web);
+  }catch{text('agent-context','Live agent metadata unavailable.');text('agent-endpoint','—');}
+  try{
+   const audit=await auditGovernance(pc,deployment.executor,deployment.registry,block.number);
+   if((await pc.getBlock({blockNumber:block.number})).hash!==block.hash)throw Error('Chain changed');
+   text('governance-state',audit.pass?'Verified: owner sign-only, broadcaster execute-only; enrollment revoked.':'Permission mismatch — do not treat this as authorized.');
+   el('governance-rows').replaceChildren(...audit.rows.map(r=>node('p',`${r.label} · ${r.selector} · ${r.pass?'PASS':'MISMATCH'} · owner ${r.owner.join(',')||'none'} / broadcaster ${r.broadcaster.join(',')||'none'} · target ${r.targets.join(', ')}`)));
+  }catch{text('governance-state','Live account permissions unavailable. Refresh to retry.');el('governance-rows').replaceChildren();}
+  try{
+   const poolAbi=parseAbi(['function liquidity() view returns (uint128)','function slot0() view returns (uint160,int24,uint16,uint16,uint16,uint8,bool)']);
+   const stats=await Promise.all(Object.entries(poolMap).map(async ([fee,address])=>{const [liquidity,slot]=await Promise.all([pc.readContract({address,abi:poolAbi,functionName:'liquidity',blockNumber:block.number}),pc.readContract({address,abi:poolAbi,functionName:'slot0',blockNumber:block.number})]);return {fee,address,liquidity,tick:slot[1],unlocked:slot[6]};}));
+   if((await pc.getBlock({blockNumber:block.number})).hash!==block.hash)throw Error('Chain changed');
+   el('liquidity-rows').replaceChildren(...stats.map(r=>node('p',`${Number(r.fee)/10000}% pool · ${r.address} · active liquidity ${r.liquidity} · tick ${r.tick} · ${r.unlocked?'unlocked':'locked'}`)));
+  }catch{text('liquidity-rows','Pool state unavailable. Refresh to retry.');}
  }catch(error){el('state').className='status error';text('state',error instanceof Error?error.message.split('\n')[0].slice(0,140)+' Try refreshing.':'Live discovery unavailable. Try refreshing.');}
  try{
   const finalized=await pc.getBlock({blockTag:'finalized'});

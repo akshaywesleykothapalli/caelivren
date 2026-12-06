@@ -26,11 +26,14 @@
   <div class="metrics"><div><label for="amount">Preview input (WETH)</label><input id="amount" inputmode="decimal" type="text" value="0.00015" maxlength="22" aria-label="Preview input in WETH"></div><div><span>Immutable maximum</span><strong>0.0002 WETH</strong></div><div><span>Minimum output</span><strong>6 USDC</strong></div></div>
   <div id="policy" class="muted">Current policies will be read from the registry.</div>
  </section>
+ <section class="panel"><h2>ENS agent discovery</h2><p id="agent-context">Resolving agent-context…</p><p id="agent-endpoint">—</p><p class="muted">Read-only MCP service: /mcp (2025-11-25)</p></section>
  <section class="panel"><div class="section-title"><h2>AI planning agent</h2><span class="tag">READ ONLY</span></div><p>Request live ENS discovery and an AI recommendation among eligible plans. No signing or settlement.</p><label for="agent-goal">Objective</label> <select id="agent-goal"><option value="fewest-authorities">Fewest authorities</option><option value="highest-output">Highest output</option></select> <button id="ask-agent">Ask AI agent</button><pre id="agent-result" role="status" aria-live="polite" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre></section>
  <section class="candidates">
   <div class="section-title"><div><h2>Settlement alternatives</h2><p class="muted">Quotes and authority requirements derive from the same pinned block.</p></div><span id="candidate-count" class="tag">—</span></div>
   <div id="plans" class="plan-grid" aria-live="polite"></div>
  </section>
+ <section class="panel"><h2>Live Uniswap V3 pool state</h2><p class="muted">Active liquidity and tick are pinned to the quote block; liquidity is in raw pool units, not USD.</p><div id="liquidity-rows" class="mono">Loading…</div></section>
+ <section class="panel"><h2>Live Bloxchain permission audit</h2><p id="governance-state">Loading role permissions…</p><div id="governance-rows" class="mono"></div></section>
  <section class="panel">
   <div class="section-title"><h2>Recorded on-chain outcomes</h2><span class="tag">FINALIZED</span></div>
   <p class="muted">Independent reads of the original test settlement, cancellation and account-layer rejection. These receipts are separate from the prospective preview.</p>
