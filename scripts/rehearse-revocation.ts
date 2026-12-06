@@ -1,3 +1,4 @@
+import {foundryBinary} from './foundry-bin.mjs';
 /** LOCAL FORK ONLY. Rehearses permission revocation on a disposable fork of current Sepolia with random throwaway
  *  Anvil accounts: builds the same governed setup as P1 (account, guard, roles, enroll), then
  *  R1 revokes PolicyRegistry.enroll only and checks a fresh owner-signed enroll is refused while registerIntent still works;
@@ -15,7 +16,7 @@ import {functionDefs,guardRequest,roleRequest,revokeRequest,enrollRequest,callRe
 import {buildHard,pools} from '../src/swap/live';
 const port=8554,rpc=`http://127.0.0.1:${port}`;const chain={...sepolia,rpcUrls:{default:{http:[rpc]}}};
 const sourceBlock=((await sepoliaClient().getBlockNumber())-3n).toString(); // a few blocks back: load-balanced RPC nodes may not have the head yet
-const node=spawn('node_modules/.bin/anvil',['--port',String(port),'--silent','--fork-url',process.env.SEPOLIA_RPC_URL||'https://ethereum-sepolia-rpc.publicnode.com','--fork-block-number',sourceBlock,'--no-storage-caching','--gas-limit','200000000','--hardfork','osaka','--mnemonic-random','--accounts','8','--timeout','20000','--retries','1'],{stdio:['ignore','ignore','pipe']});let anvilErr='';node.stderr?.on('data',d=>{anvilErr+=String(d);});
+const node=spawn(foundryBinary('anvil'),['--port',String(port),'--silent','--fork-url',process.env.SEPOLIA_RPC_URL||'https://ethereum-sepolia-rpc.publicnode.com','--fork-block-number',sourceBlock,'--no-storage-caching','--gas-limit','200000000','--hardfork','osaka','--mnemonic-random','--accounts','8','--timeout','20000','--retries','1'],{stdio:['ignore','ignore','pipe']});let anvilErr='';node.stderr?.on('data',d=>{anvilErr+=String(d);});
 const pc=createPublicClient({chain,transport:http(rpc,{timeout:120000,retryCount:0})}) as PublicClient;
 const report:{mode:string;sourceBlock:string;checkedAt:string;steps:Record<string,unknown>[];status:string;error?:string}={mode:'local-sepolia-fork rehearsal (disposable accounts; not public evidence)',sourceBlock,checkedAt:new Date().toISOString(),steps:[],status:'RUNNING'};
 const art=async(f:string,n:string):Promise<Artifact>=>{const j=JSON.parse(await readFile(`out/${f}/${n}.json`,'utf8'));return {abi:j.abi as Abi,bytecode:j.bytecode.object as Hex};};

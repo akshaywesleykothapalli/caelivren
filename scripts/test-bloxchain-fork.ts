@@ -1,3 +1,4 @@
+import {foundryBinary} from './foundry-bin.mjs';
 import {spawn} from 'node:child_process';
 import {readFile,writeFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
@@ -9,7 +10,7 @@ import {forkSettlement} from './fork-settlement';
 import {officialNetwork} from '../src/adapters/bloxchain';
 const evidence=JSON.parse(await readFile('evidence/integration-preflight.json','utf8'));
 const sourceBlock=evidence.blockNumber;const port=8548;const rpc=`http://127.0.0.1:${port}`;
-const node=spawn('node_modules/.bin/anvil',['--port',String(port),'--silent','--fork-url',process.env.SEPOLIA_RPC_URL||'https://ethereum-sepolia-rpc.publicnode.com','--fork-block-number',sourceBlock,'--no-storage-caching','--chain-id','31337','--gas-limit','150000000','--hardfork','osaka','--timeout','10000','--retries','1'],{stdio:'ignore'});
+const node=spawn(foundryBinary('anvil'),['--port',String(port),'--silent','--fork-url',process.env.SEPOLIA_RPC_URL||'https://ethereum-sepolia-rpc.publicnode.com','--fork-block-number',sourceBlock,'--no-storage-caching','--chain-id','31337','--gas-limit','150000000','--hardfork','osaka','--timeout','10000','--retries','1'],{stdio:'ignore'});
 const pc=createPublicClient({chain:anvil,transport:http(rpc,{timeout:20000,retryCount:0})});
 const report:{mode:string;sourceChainId:number;sourceBlock:string;localChainId:number;checkedAt:string;checks:Record<string,unknown>[];status:string;error?:string}={mode:'local-sepolia-fork',sourceChainId:11155111,sourceBlock,localChainId:31337,checkedAt:new Date().toISOString(),checks:[],status:'RUNNING'};
 await writeFile('evidence/bloxchain-fork.json',JSON.stringify(report,null,2)+'\n');

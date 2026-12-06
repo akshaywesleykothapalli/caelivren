@@ -15,7 +15,16 @@
     "test:parity": "tsx scripts/test-parity.ts",
     "quotes": "tsx scripts/quotes.ts",
     "test:fork": "tsx scripts/test-bloxchain-fork.ts",
-    "test:api": "tsx scripts/smoke-api.ts"
+    "test:api": "tsx scripts/smoke-api.ts",
+    "reconcile": "tsx scripts/reconcile.ts",
+    "reproduce": "node scripts/reproduce.mjs",
+    "check": "npm run contracts:compile && npm test && npm run typecheck && npm run test:contracts && npm run test:parity && npm run build && npm run audit:dependencies",
+    "audit:dependencies": "npm audit --audit-level=moderate",
+    "db:backup": "tsx scripts/database-maintenance.ts backup",
+    "db:restore": "tsx scripts/database-maintenance.ts restore",
+    "release:preflight": "tsx scripts/release-preflight.ts",
+    "verify:manifest": "tsx scripts/verify-public-manifest.ts",
+    "start:hosted": "node scripts/start-hosted.mjs"
   },
   "engines": {
     "node": ">=22.14.0"
@@ -41,5 +50,10 @@
     "react-dom": "19.3.1",
     "viem": "2.58.10",
     "zod": "4.6.7"
+  },
+  "overrides": {
+    "solc": {
+      "tmp": "0.2.7"
+    }
   }
 }

@@ -1,3 +1,4 @@
+import {foundryBinary} from './foundry-bin.mjs';
 // P1 diagnostic: simulate official BasicAccount creation with the real public role addresses on a
 // disposable local fork of current Ethereum Sepolia. Impersonation exists only on the local fork.
 // Sends nothing to a public network and needs no key.
@@ -10,7 +11,7 @@ import {officialNetwork,sepoliaClient} from '../src/adapters/bloxchain';
 const roles={owner:'0x6A1eF9a9BEd3416FcECB75e0F7E6C210B2Ab493f',broadcaster:'0x6E99Df9334aeA3988403Ee53abB2327741652dE6',recovery:'0x1Aa33f84062d115c710bF9423fe82EbC43328752'} as const satisfies Record<string,Address>;
 const {mint,gas}=officialNetwork();const pub=sepoliaClient();const sourceBlock=(await pub.getBlockNumber()).toString();
 const port=8549,rpc=`http://127.0.0.1:${port}`;
-const node=spawn('node_modules/.bin/anvil',['--port',String(port),'--silent','--fork-url',process.env.SEPOLIA_RPC_URL||'https://ethereum-sepolia-rpc.publicnode.com','--fork-block-number',sourceBlock,'--no-storage-caching','--gas-limit','200000000','--hardfork','osaka','--timeout','20000','--retries','1'],{stdio:'ignore'});
+const node=spawn(foundryBinary('anvil'),['--port',String(port),'--silent','--fork-url',process.env.SEPOLIA_RPC_URL||'https://ethereum-sepolia-rpc.publicnode.com','--fork-block-number',sourceBlock,'--no-storage-caching','--gas-limit','200000000','--hardfork','osaka','--timeout','20000','--retries','1'],{stdio:'ignore'});
 const pc=createPublicClient({chain:anvil,transport:http(rpc,{timeout:120000,retryCount:0})});
 const report:Record<string,unknown>={mode:'local-sepolia-fork (diagnostic only, not public evidence)',sourceChainId:11155111,sourceBlock,checkedAt:new Date().toISOString(),factory:mint.factory,catalogSendGas:gas.toString(),roles,checks:[] as unknown[]};
 const checks=report.checks as unknown[];

@@ -1,20 +1,26 @@
+import {foundryBinary} from './foundry-bin.mjs';
 /** LOCAL FORK ONLY. End-to-end rehearsal of the /api/v1 services (src/server/*) against a disposable fork of
  *  current Sepolia with an in-memory database. The governed account is impersonated (anvil) instead of
  *  meta-transactions, and the Treasury signer is rotated on the fork to a throwaway key so a real EIP-712
  *  consent can be signed. Sends nothing to a public network. Output: argv[2] or evidence/F2-api-rehearsal.json (F1 run kept in evidence/F1-api-rehearsal.json). */
+// Local-fork evidence uses one block, not Ethereum consensus finality.
+process.env.CAELIVREN_CONFIRMATIONS='1';
+process.env.CAELIVREN_EVIDENCE_MODE='fork';
 import {spawn} from 'node:child_process';
 import nodeHttp from 'node:http';
 import type {AddressInfo} from 'node:net';
-import {writeFile} from 'node:fs/promises';
+import {writeFile,unlink} from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import {createPublicClient,createTestClient,createWalletClient,http,parseAbi,parseEther,type Abi,type Address,type Hex,type PublicClient} from 'viem';
 import {sepolia} from 'viem/chains';
 import {privateKeyToAccount,generatePrivateKey} from 'viem/accounts';
 import {sepoliaClient} from '../src/adapters/bloxchain';
+const recovery=process.argv.includes('--recovery');
 const port=8555,rpc=`http://127.0.0.1:${port}`;
 const sourceBlock=((await sepoliaClient().getBlockNumber())-3n).toString();
-process.env.SEPOLIA_RPC_URL=rpc;process.env.CAELIVREN_DB=':memory:';process.env.CAELIVREN_LOCAL_ENDPOINTS='1';
-const node=spawn('node_modules/.bin/anvil',['--port',String(port),'--silent','--fork-url','https://ethereum-sepolia-rpc.publicnode.com','--fork-block-number',sourceBlock,'--no-storage-caching','--gas-limit','200000000','--hardfork','osaka','--timeout','20000','--retries','2'],{stdio:['ignore','ignore','pipe']});let err='';node.stderr?.on('data',d=>{err+=String(d);});
+process.env.SEPOLIA_RPC_URL=rpc;process.env.CAELIVREN_DB=recovery?'data/f5-recovery-rehearsal.sqlite':':memory:';
+if(recovery)for(const suffix of ['', '-wal','-shm'])await unlink(process.env.CAELIVREN_DB+suffix).catch(()=>{});process.env.CAELIVREN_LOCAL_ENDPOINTS='1';
+const node=spawn(foundryBinary('anvil'),['--port',String(port),'--silent','--fork-url','https://ethereum-sepolia-rpc.publicnode.com','--fork-block-number',sourceBlock,'--no-storage-caching','--gas-limit','200000000','--hardfork','osaka','--timeout','20000','--retries','2'],{stdio:['ignore','ignore','pipe']});let err='';node.stderr?.on('data',d=>{err+=String(d);});
 const chain={...sepolia,rpcUrls:{default:{http:[rpc]}}};
 const pc=createPublicClient({chain,transport:http(rpc,{timeout:120000})}) as PublicClient;const tc=createTestClient({chain,mode:'anvil',transport:http(rpc)});
 const report:{mode:string;sourceBlock:string;checkedAt:string;steps:Record<string,unknown>[];status:string;error?:string}={mode:'local-sepolia-fork API rehearsal (impersonated account, rotated Treasury key on fork; not public evidence)',sourceBlock,checkedAt:new Date().toISOString(),steps:[],status:'RUNNING'};
@@ -87,13 +93,24 @@ try{
  assert.equal(await code(S.prepareSettle(other.planHash,key)),'IDEMPOTENCY_CONFLICT');
  step('Settle prepared; same Idempotency-Key returns the same operation; reuse for another plan refused',{operationId:prep.operationId});
  await tc.impersonateAccount({address:acct});const w=createWalletClient({chain,account:acct,transport:http(rpc)});
+ const recoverySnapshot=recovery?await tc.snapshot():null;
  const h=await w.sendTransaction({chain,account:acct,to:prep.target,data:prep.calldata});await pc.waitForTransactionReceipt({hash:h});
- S.markSubmitted(prep.operationId,h);const op=await S.getOperation(prep.operationId);assert.equal(op.status,'CONFIRMED');
+ if(!recovery)S.markSubmitted(prep.operationId,h);const op=await S.getOperation(prep.operationId);assert.equal(op.status,'CONFIRMED');
  step('Prepared calldata settled on fork; operation CONFIRMED only after IntentSettled for this plan',{txHash:h,detail:op.detail});
  assert.equal(await code(S.prepareSettle(sel.planHash,crypto.randomUUID())),'ALREADY_SETTLED');
  assert.equal(await code(S.discover(intentId,{supplierName:'caelivren-supplier.eth'})),'ALREADY_SETTLED');
  step('After settlement: new settle prepare and rediscovery refused',{code:'ALREADY_SETTLED'});
  const trail=S.auditTrail({intentId});assert(trail.length>=3);step('Audit trail recorded',{categories:trail.map(t=>t.category)});
+ if(recovery){
+  assert.equal(op.txHash,h);step('Recovery found the settlement hash without markSubmitted (simulated browser-close gap)',{operationId:prep.operationId,txHash:op.txHash});
+  const {closeDb}=await import('../src/server/db');closeDb();const reopened=await S.getOperation(prep.operationId);assert.equal(reopened.status,'CONFIRMED');assert.equal(String(reopened.detail.blockHash),String(op.detail.blockHash));
+  step('Closed and reopened persistent SQLite: operation, receipt details and index cursor recovered',{operationId:prep.operationId,status:reopened.status});
+  await tc.revert({id:recoverySnapshot!});await tc.mine({blocks:1});
+  const {reconcileChain}=await import('../src/server/reconcile');const sync=await reconcileChain();assert(sync.reorg);
+  const orphan=await S.getOperation(prep.operationId);assert.equal(orphan.status,'ORPHANED');assert.equal((await getIntent(intentId)).status,'ACTIVE');
+  assert.equal(await code(S.prepareSettle(sel.planHash,crypto.randomUUID())),'ALREADY_SETTLED');assert.equal(await code(S.preflight(sel.planHash)),'PLAN_MISMATCH');
+  step('Anvil reorg removed settlement: event noncanonical, operation/plan ORPHANED, intent ACTIVE, duplicate preparation and old-plan preflight blocked',{status:orphan.status,indexedThrough:sync.indexedThrough});closeDb();
+ }
  report.status='PASS';
 }catch(e){report.status='FAIL';report.error=String((e as Error).stack??e).slice(0,1500);console.error(report.error);}
 finally{mfServerRef?.close();node.kill('SIGTERM');await writeFile(process.argv[2]??'evidence/F2-api-rehearsal.json',JSON.stringify(report,null,2)+'\n');console.log(report.status);process.exit(report.status==='PASS'?0:1);}

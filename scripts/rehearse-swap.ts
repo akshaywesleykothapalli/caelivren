@@ -1,3 +1,4 @@
+import {foundryBinary} from './foundry-bin.mjs';
 /** LOCAL FORK ONLY. Rehearses src/swap/live.ts against a disposable fork of current Sepolia, impersonating the real
  *  governed account (anvil_impersonateAccount) instead of governed meta-transactions. The real Treasury key is not
  *  available, so consent-requiring plans are only checked for refusal; the success path uses a zero-consent plan.
@@ -15,7 +16,7 @@ import {domain,hashPlan,policyId} from '../src/protocol/hashes';
 import {signingTypes} from '../src/protocol/signing-types';
 const port=8553,rpc=`http://127.0.0.1:${port}`;const chain={...sepolia,rpcUrls:{default:{http:[rpc]}}};
 const sourceBlock=(await sepoliaClient().getBlockNumber()).toString();
-const node=spawn('node_modules/.bin/anvil',['--port',String(port),'--silent','--fork-url',process.env.SEPOLIA_RPC_URL||'https://ethereum-sepolia-rpc.publicnode.com','--fork-block-number',sourceBlock,'--no-storage-caching','--gas-limit','200000000','--hardfork','osaka','--timeout','20000','--retries','1'],{stdio:['ignore','ignore','pipe']});let err='';node.stderr?.on('data',d=>{err+=String(d);});
+const node=spawn(foundryBinary('anvil'),['--port',String(port),'--silent','--fork-url',process.env.SEPOLIA_RPC_URL||'https://ethereum-sepolia-rpc.publicnode.com','--fork-block-number',sourceBlock,'--no-storage-caching','--gas-limit','200000000','--hardfork','osaka','--timeout','20000','--retries','1'],{stdio:['ignore','ignore','pipe']});let err='';node.stderr?.on('data',d=>{err+=String(d);});
 const pc=createPublicClient({chain,transport:http(rpc,{timeout:120000,retryCount:0})}) as PublicClient;
 const tc=createTestClient({chain,mode:'anvil',transport:http(rpc)});
 const report:{mode:string;sourceBlock:string;checkedAt:string;steps:Record<string,unknown>[];status:string;error?:string}={mode:'local-sepolia-fork rehearsal, impersonated account (not public evidence)',sourceBlock,checkedAt:new Date().toISOString(),steps:[],status:'RUNNING'};

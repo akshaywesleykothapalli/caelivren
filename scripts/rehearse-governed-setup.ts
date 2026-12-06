@@ -1,3 +1,4 @@
+import {foundryBinary} from './foundry-bin.mjs';
 /** LOCAL FORK ONLY. Rehearses src/setup/governed.ts against a disposable fork of current Ethereum Sepolia with
  *  random throwaway Anvil accounts. Sends nothing to a public network. Fork gas is NOT predictive of Sepolia gas
  *  (anvil 1.7.1 cannot run the Amsterdam fork; osaka is used). */
@@ -12,7 +13,7 @@ import {PUBLIC_SETUP} from '../src/setup/public-config';
 import {functionDefs,guardRequest,roleRequest,enrollRequest,signRequest,submitSigned,mutateEnroll,deploy,readSetupState,confirmGoverned,receiptStatus,type SetupConfig,type Artifact} from '../src/setup/governed';
 const port=8552,rpc=`http://127.0.0.1:${port}`;const chain={...sepolia,rpcUrls:{default:{http:[rpc]}}};
 const sourceBlock=(await sepoliaClient().getBlockNumber()).toString();
-const node=spawn('node_modules/.bin/anvil',['--port',String(port),'--silent','--fork-url',process.env.SEPOLIA_RPC_URL||'https://ethereum-sepolia-rpc.publicnode.com','--fork-block-number',sourceBlock,'--no-storage-caching','--gas-limit','200000000','--hardfork','osaka','--mnemonic-random','--accounts','8','--timeout','20000','--retries','1'],{stdio:['ignore','ignore','pipe']});let anvilErr='';node.stderr?.on('data',d=>{anvilErr+=String(d);});
+const node=spawn(foundryBinary('anvil'),['--port',String(port),'--silent','--fork-url',process.env.SEPOLIA_RPC_URL||'https://ethereum-sepolia-rpc.publicnode.com','--fork-block-number',sourceBlock,'--no-storage-caching','--gas-limit','200000000','--hardfork','osaka','--mnemonic-random','--accounts','8','--timeout','20000','--retries','1'],{stdio:['ignore','ignore','pipe']});let anvilErr='';node.stderr?.on('data',d=>{anvilErr+=String(d);});
 const pc=createPublicClient({chain,transport:http(rpc,{timeout:120000,retryCount:0})}) as PublicClient;
 const report:{mode:string;sourceBlock:string;checkedAt:string;steps:Record<string,unknown>[];status:string;error?:string}={mode:'local-sepolia-fork rehearsal (disposable accounts; not public evidence)',sourceBlock,checkedAt:new Date().toISOString(),steps:[],status:'RUNNING'};
 const art=async(f:string,n:string):Promise<Artifact>=>{const j=JSON.parse(await readFile(`out/${f}/${n}.json`,'utf8'));return {abi:j.abi as Abi,bytecode:j.bytecode.object as Hex};};

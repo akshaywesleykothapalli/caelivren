@@ -45,6 +45,21 @@ Local fixture: mock accounts/router, deterministic sample quotes, conspicuous la
 
 Host Next.js in a Node runtime with HTTPS and persistent SQLite storage. If using an ephemeral/serverless host, move persistence to a supported persistent database service rather than pretending local SQLite survives redeployment. Use server-only RPC credentials, rate limits, origin checks and HTTPS. A public read-only demo must not expose test private keys. Builder wallets can sign during live judging; third parties should be able to explore read-only evidence without signing.
 
+## Hosted startup and recovery
+
+Use a single Node host with a TLS reverse proxy in front of the loopback Next.js listener, a private persistent disk, and a supervised reconciliation worker. Install from the pinned lockfile, including build and worker tooling. Compile the contract artifacts before building the application. The app and worker must share the same database and environment.
+
+Set the exact HTTPS `CAELIVREN_ORIGIN`, absolute persistent `CAELIVREN_DB`, `CAELIVREN_LOCAL_ENDPOINTS=0`, `CAELIVREN_EVIDENCE_MODE=live`, and a server-side `SEPOLIA_RPC_URL`. Leave `CAELIVREN_CONFIRMATIONS` empty to use finalized indexing. Initialize a fresh database through the existing database module or restore a verified snapshot. Run `npm run release:preflight` before exposing the server; it checks configuration, SQLite integrity, fresh Sepolia blocks and deployed bytecode. Start the worker with `npm run reconcile` and web process with `npm run start`. Configure the process supervisor to restart failed processes and monitor health and reconciliation lag.
+
+### Backup and restore
+
+- Back up a current database using `npm run db:backup -- <source.sqlite> <new-backup.sqlite>`. Use a new filename on a private persistent volume. The online SQLite snapshot includes committed WAL state and is integrity-checked. Restrict backup directories and off-host storage to the application operator.
+- Restore separately with `npm run db:restore -- <backup.sqlite> <new-database.sqlite>`. It refuses an existing destination, verifies schema and integrity, and invalidates restored sessions and sign-in challenges.
+- Stop the web process and worker before switching their database path. Retain the previous database and its WAL files. Point both services at the restored file, run release preflight and reconcile until the index is ready, then verify intent status and operation/audit history before accepting new requests. Reopen wallet sessions through normal sign-in.
+- Schedule encrypted off-host snapshots using the hosting provider's backup facility and rehearse restoration after changes to storage/schema. Never copy a running SQLite main file alone or restore directly over the active file.
+
+The R3 rehearsal used a private copy of the existing database and a placeholder HTTPS origin. Actual host TLS, disk durability, backup scheduling and service supervision require verification on the chosen host.
+
 ## Rollback
 
 Pause new discovery/submission, retain submitted tx hashes and reconcile chain before retrying. Redeploying an executor changes domain and invalidates old signatures for the new deployment; old deployed executor still exists, so cancel old active intents/revoke account permission and allowance. Never label a frontend redeploy as on-chain rollback. On irreversible successful settlement, record completion; do not automatically compensate or pay again.

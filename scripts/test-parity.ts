@@ -1,3 +1,4 @@
+import {foundryBinary} from './foundry-bin.mjs';
 import {spawn} from 'node:child_process';
 import {readFile,writeFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
@@ -7,7 +8,7 @@ import {createFixture} from '../src/protocol/fixtures';
 import {hashHard,hashPlan,hashQuote,hashDelta,labelHash} from '../src/protocol/hashes';
 import {wire} from '../src/protocol/view';
 import type {Candidate,ConsentDelta} from '../src/protocol/types';
-const port=8547;const processNode=spawn('node_modules/.bin/anvil',['--port',String(port),'--silent'],{stdio:'ignore'});
+const port=8547;const processNode=spawn(foundryBinary('anvil'),['--port',String(port),'--silent'],{stdio:'ignore'});
 const publicClient=createPublicClient({chain:anvil,transport:http(`http://127.0.0.1:${port}`,{timeout:1000,retryCount:0})});
 try{
  let ready=false;for(let i=0;i<40;i++){try{await publicClient.getChainId();ready=true;break;}catch{await new Promise(r=>setTimeout(r,200));}}assert(ready,'Local Anvil did not start.');
