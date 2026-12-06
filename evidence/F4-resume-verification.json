@@ -1,0 +1,213 @@
+{
+  "checkedAt": "2026-12-05T18:39:22.725Z",
+  "mode": "read-only public Sepolia; no signatures or transactions",
+  "chainId": 11155111,
+  "readBlocks": {
+    "start": "12277545",
+    "end": "12277545"
+  },
+  "transactionHash": "0xf133439532da17ba7cd7963edc81597faa53c024dfc79a817c4ab0bd2edb4f62",
+  "receipt": {
+    "status": "success",
+    "blockNumber": "12276950",
+    "blockHash": "0x7bb7751c4bfef880346b9428dd48fb84ca543ba4019c6358e957f036f1308c54",
+    "from": "0x6e99df9334aea3988403ee53abb2327741652de6",
+    "to": "0xd23036ce512d177d03268aea8d35e1202b98494b",
+    "gasUsed": "4886491"
+  },
+  "innerOutcomes": [
+    {
+      "txId": "18",
+      "status": 5,
+      "statusName": "COMPLETED",
+      "address": "0xd23036ce512d177d03268aea8d35e1202b98494b",
+      "functionHash": "0x0be9292f",
+      "requester": "0x6E99Df9334aeA3988403Ee53abB2327741652dE6",
+      "target": "0xd23036Ce512D177D03268aea8d35e1202B98494b",
+      "operationType": "0x2b9e88690b050042faa396871659a885042376b371933328b1b4a670edb9a061",
+      "result": "0x"
+    }
+  ],
+  "events": [
+    {
+      "address": "0xd23036ce512d177d03268aea8d35e1202b98494b",
+      "eventName": "TransactionEvent",
+      "args": {
+        "txId": "18",
+        "functionHash": "0x0be9292f",
+        "requester": "0x6E99Df9334aeA3988403Ee53abB2327741652dE6",
+        "status": 1,
+        "target": "0xd23036Ce512D177D03268aea8d35e1202B98494b",
+        "operationType": "0x2b9e88690b050042faa396871659a885042376b371933328b1b4a670edb9a061",
+        "resultHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    },
+    {
+      "address": "0xd0b7fb73518a6f02a06213c909ecb9f410c48da8",
+      "eventName": "CloneEventForwarded",
+      "args": {
+        "cloneAddress": "0xd23036Ce512D177D03268aea8d35e1202B98494b",
+        "txId": "18",
+        "functionSelector": "0x0be9292f",
+        "status": 1,
+        "requester": "0x6E99Df9334aeA3988403Ee53abB2327741652dE6",
+        "target": "0xd23036Ce512D177D03268aea8d35e1202B98494b",
+        "operationType": "0x2b9e88690b050042faa396871659a885042376b371933328b1b4a670edb9a061",
+        "resultHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    },
+    {
+      "address": "0xd23036ce512d177d03268aea8d35e1202b98494b",
+      "eventName": "ComponentEvent",
+      "args": {
+        "functionSelector": "0x0be9292f",
+        "data": "0x0000000000000000000000000000000000000000000000000000000000000002d55f960d000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      }
+    },
+    {
+      "address": "0xd23036ce512d177d03268aea8d35e1202b98494b",
+      "eventName": "ComponentEvent",
+      "args": {
+        "functionSelector": "0x0be9292f",
+        "data": "0x0000000000000000000000000000000000000000000000000000000000000000d55f960d0000000000000000000000000000000000000000000000000000000000000000000000000000000040c7d1cce7f76d5b168c90fe1b519edaf78c7af6"
+      }
+    },
+    {
+      "address": "0xd23036ce512d177d03268aea8d35e1202b98494b",
+      "eventName": "TransactionEvent",
+      "args": {
+        "txId": "18",
+        "functionHash": "0x0be9292f",
+        "requester": "0x6E99Df9334aeA3988403Ee53abB2327741652dE6",
+        "status": 5,
+        "target": "0xd23036Ce512D177D03268aea8d35e1202B98494b",
+        "operationType": "0x2b9e88690b050042faa396871659a885042376b371933328b1b4a670edb9a061",
+        "resultHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    },
+    {
+      "address": "0xd0b7fb73518a6f02a06213c909ecb9f410c48da8",
+      "eventName": "CloneEventForwarded",
+      "args": {
+        "cloneAddress": "0xd23036Ce512D177D03268aea8d35e1202B98494b",
+        "txId": "18",
+        "functionSelector": "0x0be9292f",
+        "status": 5,
+        "requester": "0x6E99Df9334aeA3988403Ee53abB2327741652dE6",
+        "target": "0xd23036Ce512D177D03268aea8d35e1202B98494b",
+        "operationType": "0x2b9e88690b050042faa396871659a885042376b371933328b1b4a670edb9a061",
+        "resultHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    },
+    {
+      "address": "0xd23036ce512d177d03268aea8d35e1202b98494b",
+      "eventName": "TxExecutionResult",
+      "args": {
+        "txId": "18",
+        "result": "0x"
+      }
+    }
+  ],
+  "account": {
+    "isAccount": true,
+    "address": "0xd23036Ce512D177D03268aea8d35e1202B98494b",
+    "rejection": null,
+    "reason": null,
+    "checks": {
+      "codeSize": 45,
+      "owner": "0x6A1eF9a9BEd3416FcECB75e0F7E6C210B2Ab493f",
+      "initialized": true,
+      "supportsSecureOwnable": true
+    }
+  },
+  "nextApproval": {
+    "step": "7b",
+    "chainId": 11155111,
+    "owner": "0x6A1eF9a9BEd3416FcECB75e0F7E6C210B2Ab493f",
+    "broadcaster": "0x6E99Df9334aeA3988403Ee53abB2327741652dE6",
+    "value": "0",
+    "request": {
+      "id": "cancelRole",
+      "label": "Owner may sign, broadcaster may execute — ConsentExecutor.cancelIntent only",
+      "kind": "role",
+      "target": "0xd23036Ce512D177D03268aea8d35e1202B98494b",
+      "executionSelector": "0xb8fa7b40",
+      "executionParams": "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000001800000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000e0b19546dff01e856fb3f010c267a7b1c60363cf8a4664e21cc89c26224620214e0000000000000000000000000000000000000000000000000000000000000040d55f960d00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001d55f960d000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000e04a20cc833c13f0b7e71c8c74810a8f97737829513da1fbb806c0d9d370cf497e0000000000000000000000000000000000000000000000000000000000000040d55f960d00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001d55f960d00000000000000000000000000000000000000000000000000000000",
+      "operation": "0x40cc0376ca6b16a60a08eaa48e282d7600a51397dbd34880beb01aac0dfb72e3",
+      "handlerSelector": "0xdfcd4035",
+      "summary": [
+        "ConsentExecutor.cancelIntent: OWNER sign-only, BROADCASTER execute-only"
+      ]
+    },
+    "innerSimulation": {
+      "status": "success",
+      "result": "0x",
+      "scope": "Inner role batch only; account as eth_call sender. Outer signed meta-transaction must be simulated after user approval."
+    },
+    "approval": "Not requested or signed. Requires explicit user approval before any wallet request. Re-read chain state and estimate current fees; historical gas settings are not approval."
+  },
+  "configuredRoles": {
+    "ownerWallets": [
+      "0x6A1eF9a9BEd3416FcECB75e0F7E6C210B2Ab493f"
+    ],
+    "broadcasterWallets": [
+      "0x6E99Df9334aeA3988403Ee53abB2327741652dE6"
+    ],
+    "broadcasters": [
+      "0x6E99Df9334aeA3988403Ee53abB2327741652dE6"
+    ],
+    "recovery": "0x1Aa33f84062d115c710bF9423fe82EbC43328752"
+  },
+  "cancelIntent": {
+    "registered": true,
+    "executorOnly": true,
+    "owner": false,
+    "broadcaster": false,
+    "schema": {
+      "functionSignature": "cancelIntent(bytes32)",
+      "functionSelector": "0xd55f960d",
+      "operationType": "0xf8496b7b2939d4e8ba3320fa6a1b5a76e725f9fdae080b157a06aa18dde8879b",
+      "operationName": "CF_ACTION",
+      "supportedActionsBitmap": 72,
+      "enforceHandlerRelations": true,
+      "isProtected": false,
+      "isGrantRevocable": true,
+      "handlerForSelectors": [
+        "0xd55f960d"
+      ]
+    }
+  },
+  "wallets": [
+    {
+      "address": "0x6A1eF9a9BEd3416FcECB75e0F7E6C210B2Ab493f",
+      "balanceEth": "0.039386328109803665",
+      "nonce": 14,
+      "pendingNonce": 14,
+      "pending": false
+    },
+    {
+      "address": "0x6E99Df9334aeA3988403Ee53abB2327741652dE6",
+      "balanceEth": "0.009726061165021398",
+      "nonce": 24,
+      "pendingNonce": 24,
+      "pending": false
+    },
+    {
+      "address": "0x5456b67FB48489665A82Dc6eC18ae7d94F552eD3",
+      "balanceEth": "0.000299527966411842",
+      "nonce": 1,
+      "pendingNonce": 1,
+      "pending": false
+    }
+  ],
+  "intent": {
+    "id": "0x368f5d36ecb91caf894642296c0800478fe52723f153992579068be4e3d7f00c",
+    "status": "ACTIVE"
+  },
+  "burnedNonce": {
+    "policyId": "0x493240051703c4b6f0a873d72386177c55b6ecb334382a19079cc67d49bc3b56",
+    "nonce": "11764021286457495001",
+    "usedNonce": true
+  },
+  "next": "7b pending: owner signs scoped role batch, broadcaster submits, only after user approval and fresh simulation"
+}

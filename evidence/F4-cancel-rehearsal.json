@@ -1,0 +1,71 @@
+{
+  "mode": "local-sepolia-fork rehearsal (disposable accounts and deployment; not public evidence)",
+  "sourceBlock": "12276800",
+  "checkedAt": "2026-12-05T15:48:36.110Z",
+  "steps": [
+    {
+      "name": "Setup as P1 with throwaway accounts: account, guard, roles, enroll; governed registerIntent; account funded (fork)",
+      "account": "0x726aeff7dc7BB547723a1234922E5C25E3CA7F63",
+      "executor": "0x6aad7e03916ab76cc4c6b1ddcb3f24219cad9705",
+      "intentId": "0x0870816e2b8bf3bfa508b77fd5a15c1ca94c43bb422025374f01e80ac743d688"
+    },
+    {
+      "name": "Before enabling: owner-signed governed cancelIntent is refused (ResourceNotFound: not registered in the guard; mined revert on fork)",
+      "simulation": "ResourceNotFound",
+      "receipt": "reverted"
+    },
+    {
+      "name": "Direct cancelIntent from the broadcaster or owner EOA is refused by the executor (eth_call)",
+      "broadcaster": "WrongAccount",
+      "owner": "WrongAccount"
+    },
+    {
+      "name": "Enable governed cancel: guard batch (register cancelIntent, whitelist executor) + role batch (OWNER sign, BROADCASTER execute)",
+      "selector": "0xd55f960d",
+      "guardForkGas": "1175777",
+      "roleForkGas": "1216261"
+    },
+    {
+      "name": "Server (pointed at this fork): discover, Treasury consent stored, preflight ready",
+      "planHash": "0x4a57e2c7ccf6a740e32c78f869d37b664a2456187d816ba95d16628d1e29091a",
+      "digest": "0xff26cfb3a72e5e7b7bdc814f7fbc6b19c1b628b134a838b6e6459f42380bd806"
+    },
+    {
+      "name": "Burn: non-authority burnNonce refused (WrongAccount); Treasury burns via server-prepared tx → CONFIRMED (NonceBurned); preflight no longer ready; settle with the burned consent → NonceUsed; second burn refused",
+      "unauthorized": "WrongAccount",
+      "burnTx": "0x4d6d7aed5e66c105120712b9268981e8a1266eddaf2036db69474a133dbb2613",
+      "operation": "CONFIRMED",
+      "preflightAfter": "MissingDelta",
+      "settleWithBurned": "NonceUsed"
+    },
+    {
+      "name": "Cancel: fresh consent stored and preflight ready; server-prepared cancelIntent (same key → same op) signed by owner, submitted by broadcaster → CONFIRMED (IntentCancelled); intent CANCELLED",
+      "cancelTx": "0xeaac46c029d03288fa09bbfe16224432e363ca54a4f6f48bc1d0e9438b2be8eb",
+      "forkGas": "413954",
+      "operation": "CONFIRMED"
+    },
+    {
+      "name": "After cancel: settle with a valid consent → IntentInactive; prepare settle, rediscover and cancel again refused; plan STALE",
+      "settle": "IntentInactive",
+      "prepareSettle": "ALREADY_SETTLED",
+      "discover": "ALREADY_SETTLED",
+      "cancelAgain": "ALREADY_SETTLED",
+      "plan": "STALE"
+    },
+    {
+      "name": "Audit trail for the intent",
+      "categories": [
+        "discover",
+        "consent",
+        "burn-prepared",
+        "operation-submitted",
+        "operation",
+        "consent",
+        "cancel-prepared",
+        "operation-submitted",
+        "operation"
+      ]
+    }
+  ],
+  "status": "PASS"
+}

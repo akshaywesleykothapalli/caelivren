@@ -1,0 +1,21 @@
+{
+  "phase": "F6",
+  "status": "PASS",
+  "checkedDate": "2026-12-05",
+  "applicationTests": 149,
+  "proof": "F6-http-rehearsal.json",
+  "scope": [
+    "EOA login replay/expiry/rotation",
+    "Secure HTTPS cookies and CSRF",
+    "Current roles and policy authority",
+    "Durable per-session request keys",
+    "Shared request/job rates and bounded UTF-8 bodies",
+    "Private immutable registration drafts",
+    "Public redacted candidate export"
+  ],
+  "limitations": [
+    "EOA/EIP-191 auth only; no ERC-1271 login",
+    "No external penetration test or human security review",
+    "No real wallet signature or public transaction"
+  ]
+}

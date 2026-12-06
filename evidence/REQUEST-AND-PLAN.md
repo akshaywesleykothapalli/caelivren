@@ -26,7 +26,7 @@ Current exact signing types are in spec/eip712-types.json. Future coding prompts
 
 ## Implementation continuation — 5 December 2026
 
-User instruction: “yeah start working over it, use desktop to store files, dont store in codex folders, store code and etc on desktop only”. Wallet clarification: “not sure ig we used for prior project if not needed testnet wallet setup”. The comparison/verdict directs attention to Bloxchain, ENSv2 and genuine Uniswap integration first, preserves precise plan binding and asks that simulated evidence be visibly distinguished from on-chain behavior.
+User instruction (paraphrased): continue implementation and store all code and project files in the Desktop project directory. Wallet clarification: “not sure ig we used for prior project if not needed testnet wallet setup”. The comparison/verdict directs attention to Bloxchain, ENSv2 and genuine Uniswap integration first, preserves precise plan binding and asks that simulated evidence be visibly distinguished from on-chain behavior.
 
 Work actually performed: Desktop repository/import; pinned npm tooling; canonical TypeScript types/hashes/solver; Solidity registry/executor and adversarial tests; Next app; official SDK/runtime checks; public quote/name reads; hash-parity tests; local Sepolia-fork official-account and real forked Uniswap settlement. The linked status/evidence files describe each completed check and remaining public integration work. AI generated and corrected implementation, tests and UI. User has not yet supplied proof of wallet control or performed recorded code review, deployment or narration. No public chain write occurred.
 

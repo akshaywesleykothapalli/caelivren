@@ -1,0 +1,68 @@
+{
+  "phase": "R5",
+  "mode": "clean source export of current uncommitted working tree; local checks only",
+  "checkedAt": "2026-12-06T05:34:54.857Z",
+  "node": "v22.14.0",
+  "platform": "darwin",
+  "arch": "arm64",
+  "sourceDigest": "bc55202f4019e02d94c6554cdc0e25bec9c74c61564e990aff820d4ad9eda745",
+  "fileCount": 281,
+  "exportFolder": ".tooling/repro-kHOYh5",
+  "log": ".tooling/repro-kHOYh5/verification.log",
+  "reusedNodeModules": false,
+  "generatedOutputsRemoved": true,
+  "includedSecrets": false,
+  "failure": null,
+  "checks": [
+    {
+      "name": "Clean lockfile installation",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 10991
+    },
+    {
+      "name": "Dependency advisory check",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 1132
+    },
+    {
+      "name": "Contract compilation",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 35212
+    },
+    {
+      "name": "Application tests",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 4146
+    },
+    {
+      "name": "Typecheck",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 2641
+    },
+    {
+      "name": "Contract invariants",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 902
+    },
+    {
+      "name": "Signing parity",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 2014
+    },
+    {
+      "name": "Production build",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 10622
+    }
+  ],
+  "status": "PASS",
+  "note": "This verifies the current working tree snapshot. A fresh Git checkout will contain these changes only after they are committed. No commit or push was performed."
+}

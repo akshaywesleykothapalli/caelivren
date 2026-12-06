@@ -1,0 +1,68 @@
+{
+  "phase": "F7",
+  "mode": "clean source export of current uncommitted working tree; local checks only",
+  "checkedAt": "2026-12-05T18:10:49.119Z",
+  "node": "v22.14.0",
+  "platform": "darwin",
+  "arch": "arm64",
+  "sourceDigest": "896fa4b7eea3587394b89760d1bb396bae050e296312b76543467b9f1f77f553",
+  "fileCount": 266,
+  "exportFolder": ".tooling/repro-VoPsjz",
+  "log": ".tooling/repro-VoPsjz/verification.log",
+  "reusedNodeModules": false,
+  "generatedOutputsRemoved": true,
+  "includedSecrets": false,
+  "failure": null,
+  "checks": [
+    {
+      "name": "Clean lockfile installation",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 11321
+    },
+    {
+      "name": "Dependency advisory check",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 1178
+    },
+    {
+      "name": "Contract compilation",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 37250
+    },
+    {
+      "name": "Application tests",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 4697
+    },
+    {
+      "name": "Typecheck",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 3122
+    },
+    {
+      "name": "Contract invariants",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 981
+    },
+    {
+      "name": "Signing parity",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 2436
+    },
+    {
+      "name": "Production build",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 9912
+    }
+  ],
+  "status": "PASS",
+  "note": "This verifies the current working tree snapshot. A fresh Git checkout will contain these changes only after they are committed. No commit or push was performed."
+}

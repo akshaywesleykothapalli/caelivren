@@ -1,7 +1,7 @@
 # P4 — End-to-end consent and security verification
 
 Date: 5 December 2026. Network: Ethereum Sepolia (chain 11155111) only. Test assets only; no real funds.
-Agent: Claude Code (AI). This report records machine checks and chain reads. It is not a human review.
+Checks performed with AI assistance. This report records machine checks and chain reads. It is not a human review.
 
 ## 1. End-to-end trace (R1–R10)
 

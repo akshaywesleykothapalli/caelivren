@@ -1,0 +1,68 @@
+{
+  "phase": "R5",
+  "mode": "clean source export of current uncommitted working tree; local checks only",
+  "checkedAt": "2026-12-06T05:33:43.230Z",
+  "node": "v26.7.0",
+  "platform": "darwin",
+  "arch": "arm64",
+  "sourceDigest": "a84b80460a9f20928076dd2d5b788f6b065ccf426dd4c78bbd8dd93d5553c407",
+  "fileCount": 281,
+  "exportFolder": ".tooling/repro-el1cJ6",
+  "log": ".tooling/repro-el1cJ6/verification.log",
+  "reusedNodeModules": false,
+  "generatedOutputsRemoved": true,
+  "includedSecrets": false,
+  "failure": null,
+  "checks": [
+    {
+      "name": "Clean lockfile installation",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 8730
+    },
+    {
+      "name": "Dependency advisory check",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 681
+    },
+    {
+      "name": "Contract compilation",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 30327
+    },
+    {
+      "name": "Application tests",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 4087
+    },
+    {
+      "name": "Typecheck",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 3145
+    },
+    {
+      "name": "Contract invariants",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 1580
+    },
+    {
+      "name": "Signing parity",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 2434
+    },
+    {
+      "name": "Production build",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 11447
+    }
+  ],
+  "status": "PASS",
+  "note": "This verifies the current working tree snapshot. A fresh Git checkout will contain these changes only after they are committed. No commit or push was performed."
+}

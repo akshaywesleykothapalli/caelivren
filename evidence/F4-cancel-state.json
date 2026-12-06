@@ -1,0 +1,196 @@
+{
+  "before": {
+    "chainId": 11155111,
+    "mode": "read-only Sepolia reads and eth_call; no transaction sent",
+    "block": "12276858",
+    "executor": "0x40c7d1cce7f76d5b168c90fe1b519edaf78c7af6",
+    "account": "0xd23036Ce512D177D03268aea8d35e1202B98494b",
+    "cancelIntent": {
+      "selector": "0xd55f960d",
+      "ownerSign": false,
+      "broadcasterExecute": false,
+      "ownerBitmap": null,
+      "broadcasterBitmap": null
+    },
+    "wallets": {
+      "owner": {
+        "address": "0x6A1eF9a9BEd3416FcECB75e0F7E6C210B2Ab493f",
+        "eth": "0.039686698444806065",
+        "nonce": 13,
+        "pendingNonce": 13,
+        "pending": false,
+        "code": "EIP-7702 delegation to 0x63c0c19a282a1b52b07dd5a65b58948a07dae32b"
+      },
+      "broadcaster": {
+        "address": "0x6E99Df9334aeA3988403Ee53abB2327741652dE6",
+        "eth": "0.009749184902648577",
+        "nonce": 22,
+        "pendingNonce": 22,
+        "pending": false,
+        "code": "EIP-7702 delegation to 0x63c0c19a282a1b52b07dd5a65b58948a07dae32b"
+      },
+      "treasury": {
+        "address": "0x5456b67FB48489665A82Dc6eC18ae7d94F552eD3",
+        "eth": "0",
+        "nonce": 0,
+        "pendingNonce": 0,
+        "pending": false,
+        "code": "none"
+      }
+    },
+    "checkedAt": "2026-12-05T16:01:23.222Z"
+  },
+  "mid5": {
+    "chainId": 11155111,
+    "mode": "read-only Sepolia reads and eth_call; no transaction sent",
+    "block": "12276938",
+    "executor": "0x40c7d1cce7f76d5b168c90fe1b519edaf78c7af6",
+    "account": "0xd23036Ce512D177D03268aea8d35e1202B98494b",
+    "cancelIntent": {
+      "selector": "0xd55f960d",
+      "ownerSign": false,
+      "broadcasterExecute": false,
+      "ownerBitmap": null,
+      "broadcasterBitmap": null
+    },
+    "wallets": {
+      "owner": {
+        "address": "0x6A1eF9a9BEd3416FcECB75e0F7E6C210B2Ab493f",
+        "eth": "0.039386328109803665",
+        "nonce": 14,
+        "pendingNonce": 14,
+        "pending": false,
+        "code": "EIP-7702 delegation to 0x63c0c19a282a1b52b07dd5a65b58948a07dae32b"
+      },
+      "broadcaster": {
+        "address": "0x6E99Df9334aeA3988403Ee53abB2327741652dE6",
+        "eth": "0.009738119133737381",
+        "nonce": 23,
+        "pendingNonce": 23,
+        "pending": false,
+        "code": "EIP-7702 delegation to 0x63c0c19a282a1b52b07dd5a65b58948a07dae32b"
+      },
+      "treasury": {
+        "address": "0x5456b67FB48489665A82Dc6eC18ae7d94F552eD3",
+        "eth": "0.000299527966411842",
+        "nonce": 1,
+        "pendingNonce": 1,
+        "pending": false,
+        "code": "none"
+      }
+    },
+    "intent": {
+      "intentId": "0x368f5d36ecb91caf894642296c0800478fe52723f153992579068be4e3d7f00c",
+      "status": "ACTIVE",
+      "directCancelByBroadcaster": "WrongAccount",
+      "directCancelByOwner": "WrongAccount"
+    },
+    "nonce": {
+      "policyId": "0x493240051703c4b6f0a873d72386177c55b6ecb334382a19079cc67d49bc3b56",
+      "nonce": "11764021286457495001",
+      "usedOnChain": true,
+      "burnByNonAuthority": "WrongAccount"
+    },
+    "checkedAt": "2026-12-05T16:21:20.492Z"
+  },
+  "mid6": {
+    "chainId": 11155111,
+    "mode": "read-only Sepolia reads and eth_call; no transaction sent",
+    "block": "12276952",
+    "executor": "0x40c7d1cce7f76d5b168c90fe1b519edaf78c7af6",
+    "account": "0xd23036Ce512D177D03268aea8d35e1202B98494b",
+    "cancelIntent": {
+      "selector": "0xd55f960d",
+      "ownerSign": false,
+      "broadcasterExecute": false,
+      "ownerBitmap": null,
+      "broadcasterBitmap": null
+    },
+    "wallets": {
+      "owner": {
+        "address": "0x6A1eF9a9BEd3416FcECB75e0F7E6C210B2Ab493f",
+        "eth": "0.039386328109803665",
+        "nonce": 14,
+        "pendingNonce": 14,
+        "pending": false,
+        "code": "EIP-7702 delegation to 0x63c0c19a282a1b52b07dd5a65b58948a07dae32b"
+      },
+      "broadcaster": {
+        "address": "0x6E99Df9334aeA3988403Ee53abB2327741652dE6",
+        "eth": "0.009726061165021398",
+        "nonce": 24,
+        "pendingNonce": 24,
+        "pending": false,
+        "code": "EIP-7702 delegation to 0x63c0c19a282a1b52b07dd5a65b58948a07dae32b"
+      },
+      "treasury": {
+        "address": "0x5456b67FB48489665A82Dc6eC18ae7d94F552eD3",
+        "eth": "0.000299527966411842",
+        "nonce": 1,
+        "pendingNonce": 1,
+        "pending": false,
+        "code": "none"
+      }
+    },
+    "intent": {
+      "intentId": "0x368f5d36ecb91caf894642296c0800478fe52723f153992579068be4e3d7f00c",
+      "status": "ACTIVE",
+      "directCancelByBroadcaster": "WrongAccount",
+      "directCancelByOwner": "WrongAccount"
+    },
+    "checkedAt": "2026-12-05T16:24:42.816Z"
+  },
+  "resume": {
+    "chainId": 11155111,
+    "mode": "read-only Sepolia reads and eth_call; no transaction sent",
+    "block": "12277013",
+    "executor": "0x40c7d1cce7f76d5b168c90fe1b519edaf78c7af6",
+    "account": "0xd23036Ce512D177D03268aea8d35e1202B98494b",
+    "cancelIntent": {
+      "selector": "0xd55f960d",
+      "ownerSign": false,
+      "broadcasterExecute": false,
+      "ownerBitmap": null,
+      "broadcasterBitmap": null
+    },
+    "wallets": {
+      "owner": {
+        "address": "0x6A1eF9a9BEd3416FcECB75e0F7E6C210B2Ab493f",
+        "eth": "0.039386328109803665",
+        "nonce": 14,
+        "pendingNonce": 14,
+        "pending": false,
+        "code": "EIP-7702 delegation to 0x63c0c19a282a1b52b07dd5a65b58948a07dae32b"
+      },
+      "broadcaster": {
+        "address": "0x6E99Df9334aeA3988403Ee53abB2327741652dE6",
+        "eth": "0.009726061165021398",
+        "nonce": 24,
+        "pendingNonce": 24,
+        "pending": false,
+        "code": "EIP-7702 delegation to 0x63c0c19a282a1b52b07dd5a65b58948a07dae32b"
+      },
+      "treasury": {
+        "address": "0x5456b67FB48489665A82Dc6eC18ae7d94F552eD3",
+        "eth": "0.000299527966411842",
+        "nonce": 1,
+        "pendingNonce": 1,
+        "pending": false,
+        "code": "none"
+      }
+    },
+    "intent": {
+      "intentId": "0x368f5d36ecb91caf894642296c0800478fe52723f153992579068be4e3d7f00c",
+      "status": "ACTIVE",
+      "directCancelByBroadcaster": "WrongAccount",
+      "directCancelByOwner": "WrongAccount"
+    },
+    "nonce": {
+      "policyId": "0x493240051703c4b6f0a873d72386177c55b6ecb334382a19079cc67d49bc3b56",
+      "nonce": "11764021286457495001",
+      "usedOnChain": true,
+      "burnByNonAuthority": "WrongAccount"
+    },
+    "checkedAt": "2026-12-05T16:39:03.007Z"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "phase": "F5",
+  "status": "PASS",
+  "checkedDate": "2026-12-05",
+  "checks": {
+    "applicationTests": 114,
+    "newRecoveryTests": 23,
+    "contractTests": 34,
+    "fuzzRuns": 1000,
+    "parityAssertions": 16,
+    "typecheck": "PASS",
+    "productionBuild": "PASS",
+    "forkRecovery": "evidence/F5-recovery-rehearsal.json",
+    "httpProductionFork": "evidence/F5-http-rehearsal.json",
+    "readOnlySepolia": "evidence/F5-live-recovery.json"
+  },
+  "authority": "No wallet signatures, public transactions or pushes. Local-fork transactions are not public settlement.",
+  "sources": [
+    "https://ethereum.org/developers/docs/apis/json-rpc/"
+  ],
+  "remaining": [
+    "F4 public 7b/7c wallet approval",
+    "F6 access/request security",
+    "F7 reproducibility",
+    "F8 UI polish",
+    "Release gates and independent contract/security review"
+  ]
+}

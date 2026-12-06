@@ -1,0 +1,136 @@
+{
+  "mode": "local-sepolia-fork HTTP rehearsal against `next start` (impersonated account, rotated Treasury key on fork; not public evidence)",
+  "sourceBlock": "12277390",
+  "checkedAt": "2026-12-05T18:05:43.283Z",
+  "app": "http://127.0.0.1:3011",
+  "steps": [
+    {
+      "name": "Fork-only setup: Treasury key rotated, intent registered, account funded/approved, ENS endpoint → this server",
+      "intentId": "0x1872d4fafb143e08d8d037e2c943ecac746c44c4dddcc0ff1842ffd99b91c13f",
+      "treasury": "0x695E1296d19b64f21DCE54B2508CE56308CdEaa5"
+    },
+    {
+      "name": "next start (production build) serving /api/v1 against the fork",
+      "health": 200,
+      "evidenceMode": "fork"
+    },
+    {
+      "name": "Recovery reaches its confirmation target before authenticated mutations"
+    },
+    {
+      "name": "Wallet login and mutation boundary: anonymous 401; foreign origin and missing CSRF 403; separate actor and Treasury sessions",
+      "apiActor": "0x257f4fa1f9c3549B237869Ad5d72bDE01DcC7381",
+      "treasury": "0x695E1296d19b64f21DCE54B2508CE56308CdEaa5",
+      "actorRole": "fork-only API membership; no chain execution grant"
+    },
+    {
+      "name": "Registration API prepares exact calldata; unregistered draft is participant-only and remains absent on-chain",
+      "intentId": "0xaa0d6c1df4a90092809f4df7bf0ce45b8d2242ec1e294e825ddb1f9a20a47171",
+      "status": "DRAFT"
+    },
+    {
+      "name": "POST discover: manifest from this server (via ENS), plans persisted, selected plan returned",
+      "selected": "0x71138cfe6290d2c29841300fff0d03d2f9cad582ac882f4e890090d73f7f1cce",
+      "plans": [
+        {
+          "planHash": "0x3963a69a8d25435f0561de058b2c8014539c6f590bb044afeb08e3f023ffd07e",
+          "fee": 500,
+          "atoms": 2
+        },
+        {
+          "planHash": "0x71138cfe6290d2c29841300fff0d03d2f9cad582ac882f4e890090d73f7f1cce",
+          "fee": 3000,
+          "atoms": 1
+        }
+      ],
+      "manifest": {
+        "url": "http://127.0.0.1:3011/api/supplier/manifest",
+        "digest": "0xe4b87424abc79ca173e8b8f3f9bdfe261d52d764c27848587860b95eeefc95f4",
+        "bytes": 335,
+        "fetchedAt": "2026-12-05T18:06:36.973Z",
+        "ensBlock": "12277396",
+        "manifest": {
+          "schema": "caelivren.supplier-manifest.v1",
+          "name": "caelivren-supplier.eth",
+          "supplier": "0x5988851532b4f80751A94E39C7B48814e7bC25B2",
+          "chainId": 11155111,
+          "acceptedOutputTokens": [
+            "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238"
+          ],
+          "acceptedFeeTiers": [
+            500,
+            3000
+          ],
+          "note": "Discovery hint only; settlement is bounded by the enrolled on-chain policy."
+        },
+        "universe": {
+          "outputs": [
+            "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238"
+          ],
+          "fees": [
+            500,
+            3000
+          ],
+          "excluded": []
+        }
+      }
+    },
+    {
+      "name": "Public candidate export includes diagnostics and frozen discovery evidence; signatures remain redacted",
+      "candidates": 2
+    },
+    {
+      "name": "Authority opens /consent/<planHash>: page 200, plan re-hashed locally to the link, one Treasury exception listed",
+      "atom": {
+        "kind": 1,
+        "oldValue": "100000000000000",
+        "newValue": "150000000000000"
+      }
+    },
+    {
+      "name": "Consent over HTTP: request checked before signing; stranger → 403, other plan → 409; stored 201; repeat 200; public read redacts the signature",
+      "digest": "0xe1f0841f8d5edc4545b82b4b32980b526479207d1b881e64f038ec0d21e2990d"
+    },
+    {
+      "name": "Preflight ready; settle without Idempotency-Key → 400; prepared 202 (same key → same operation); calldata decodes to settle() for exactly this plan",
+      "operationId": "dd20b0f8-e47c-4ba0-8c7d-75fc99dfa952"
+    },
+    {
+      "name": "Prepared call sent as the account (fork impersonation); tx recorded; operation CONFIRMED from IntentSettled",
+      "txHash": "0x60fc74bf05a208323d10a3b09bc5c42f1cbbb0d17b6738a5e56607bddebf85e9",
+      "detail": {
+        "blockNumber": "12277397",
+        "blockHash": "0xcd4d48a0ed8c2e01a3d5ada4fad2b6fea7cbd488a847dd3f4609d57c357b903d",
+        "gasUsed": "326230",
+        "receipt": "success",
+        "event": "IntentSettled",
+        "innerSettled": true,
+        "amountOut": "7014236",
+        "recipient": "0x5988851532b4f80751A94E39C7B48814e7bC25B2",
+        "confirmations": "1",
+        "finality": "confirmations",
+        "requiredConfirmations": 1
+      }
+    },
+    {
+      "name": "After settlement: new prepare 409; consent submission no longer stores; cancel without key 400, cancel 409; burning the consumed consent 409",
+      "prepare": "ALREADY_SETTLED",
+      "consent": 409,
+      "cancel": "ALREADY_SETTLED",
+      "burn": "ALREADY_SETTLED"
+    },
+    {
+      "name": "Lifecycle: intent SETTLED, plan CONFIRMED, operation CONFIRMED; plan shows its consent CONSUMED; audit has discover/consent/settle-prepared/operation-submitted/operation; /intents page 200",
+      "audit": [
+        "chain-event",
+        "discover",
+        "consent",
+        "settle-prepared",
+        "operation-submitted",
+        "chain-event",
+        "operation"
+      ]
+    }
+  ],
+  "status": "PASS"
+}

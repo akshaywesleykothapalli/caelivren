@@ -1,0 +1,77 @@
+{
+  "auditReportVersion": 2,
+  "vulnerabilities": {
+    "solc": {
+      "name": "solc",
+      "severity": "high",
+      "isDirect": true,
+      "via": [
+        "tmp"
+      ],
+      "effects": [],
+      "range": ">=0.8.37",
+      "nodes": [
+        "node_modules/solc"
+      ],
+      "fixAvailable": {
+        "name": "solc",
+        "version": "0.8.36",
+        "isSemVerMajor": true
+      }
+    },
+    "tmp": {
+      "name": "tmp",
+      "severity": "high",
+      "isDirect": false,
+      "via": [
+        {
+          "source": 1120729,
+          "name": "tmp",
+          "dependency": "tmp",
+          "title": "tmp: Type-confusion bypass of _assertPath allows path traversal via non-string prefix/postfix/template",
+          "url": "https://github.com/advisories/GHSA-7c78-jf6q-g5cm",
+          "severity": "high",
+          "cwe": [
+            "CWE-20",
+            "CWE-22"
+          ],
+          "cvss": {
+            "score": 8.2,
+            "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:L"
+          },
+          "range": ">=0.2.6 <0.2.7"
+        }
+      ],
+      "effects": [
+        "solc"
+      ],
+      "range": "0.2.6",
+      "nodes": [
+        "node_modules/tmp"
+      ],
+      "fixAvailable": {
+        "name": "solc",
+        "version": "0.8.36",
+        "isSemVerMajor": true
+      }
+    }
+  },
+  "metadata": {
+    "vulnerabilities": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 2,
+      "critical": 0,
+      "total": 2
+    },
+    "dependencies": {
+      "prod": 36,
+      "dev": 117,
+      "optional": 140,
+      "peer": 34,
+      "peerOptional": 0,
+      "total": 222
+    }
+  }
+}

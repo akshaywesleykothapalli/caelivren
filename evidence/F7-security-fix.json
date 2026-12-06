@@ -1,0 +1,16 @@
+{
+  "checkedDate": "2026-12-05",
+  "advisory": "https://github.com/raszi/node-tmp/security/advisories/GHSA-7c78-jf6q-g5cm",
+  "affected": "tmp 0.2.6 via solc 0.8.39",
+  "change": "Targeted solc dependency override to tmp 0.2.7",
+  "compilerUnchanged": "0.8.39",
+  "knownFindingsBefore": {
+    "high": 2,
+    "total": 2
+  },
+  "knownFindingsAfter": {
+    "high": 0,
+    "total": 0
+  },
+  "scope": "npm registry advisory snapshot; no independent code/security audit claimed"
+}

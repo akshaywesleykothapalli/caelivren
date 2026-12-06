@@ -1,0 +1,70 @@
+{
+  "checkedAt": "2026-12-05T18:16:36.393889+00:00",
+  "repository": "/Users/akshaywesley/Desktop/Caelivren",
+  "branch": "main",
+  "phases": {
+    "F4": {
+      "local": "PASS",
+      "public": "PASS",
+      "completedThrough": "7c",
+      "next": [],
+      "doNotRepeat": "7a, 7b, 7c",
+      "stateEvidence": "evidence/F4-cancel-live.json",
+      "intentDeadlineUtc": "2026-12-05T19:06:12+00:00",
+      "deadlineNote": "The deadline has elapsed. On-chain ACTIVE is distinct from API EXPIRED; cancellation remains allowed. Do not reuse expired settlement quotes or consents.",
+      "serverAcceptance": "PASS: finalized index, CANCELLED projection, canonical audit events, discover/cancel/settle refused, preflight not ready"
+    },
+    "F5": "IMPLEMENTED_AND_VERIFIED",
+    "F6": "IMPLEMENTED_AND_VERIFIED",
+    "F7": "VERIFIED_CLEAN_SOURCE_EXPORTS_ON_MACOS_ARM64",
+    "F8": "IMPLEMENTED_AND_BROWSER_CHECKED"
+  },
+  "checks": {
+    "applicationTests": 157,
+    "contractTests": 34,
+    "fuzzRuns": 1000,
+    "parityAssertions": 16,
+    "typecheck": "PASS",
+    "productionBuild": "PASS",
+    "authenticatedHttpFork": "PASS",
+    "knownNpmFindings": 0,
+    "runtimes": {
+      "v26.7.0": {
+        "status": "PASS",
+        "report": "evidence/F7-reproducibility-v26-7-0.json",
+        "sourceDigest": "6d951c5571ab1d5049d5241a37e02cb2366d9207eae9e72280554b85d5abf6e0"
+      },
+      "v22.14.0": {
+        "status": "PASS",
+        "report": "evidence/F7-reproducibility-v22-14-0.json",
+        "sourceDigest": "896fa4b7eea3587394b89760d1bb396bae050e296312b76543467b9f1f77f553"
+      }
+    },
+    "r5RuntimeReports": {
+      "v26.7.0": "evidence/R5-reproducibility-v26-7-0.json",
+      "v22.14.0": "evidence/R5-reproducibility-v22-14-0.json"
+    },
+    "r5AuthenticatedHttpFork": "PASS"
+  },
+  "authority": {
+    "publicTransactionsSent": 0,
+    "realWalletSignaturesRequested": 0,
+    "commitsCreated": 0,
+    "pushes": 0,
+    "historyRewritten": false
+  },
+  "remaining": [
+    "Review and commit local changes before public repository release",
+    "Independent contract/application security review",
+    "Full application hosting, TLS, persistent storage and off-host backup/monitoring deferred",
+    "Human review and submission deliverables"
+  ],
+  "evidenceScope": "Fork signatures and transactions are local tests; no public settlement or human review is inferred from them.",
+  "releasePhases": {
+    "R1": "PASS",
+    "R2": "INTERNAL_REVIEW_PASS_EXTERNAL_REVIEW_OPEN",
+    "R3": "LOCAL_RECOVERY_PASS_HOSTED_INFRASTRUCTURE_DEFERRED",
+    "R4": "PUBLIC_MANIFEST_AND_FINALIZED_ENS_PASS",
+    "R5": "LOCAL_RELEASE_CANDIDATE_PASS"
+  }
+}

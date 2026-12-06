@@ -4,7 +4,11 @@ Date: 5 December 2026. User direction: complete every functional requirement and
 
 Sources: docs/04 (FR-01…FR-20), docs/07 (data), docs/08 (API), docs/11 (agent), docs/23 (amendment).
 
-## Status per requirement
+## Resume status — 6 December 2026
+
+F1–F8 are implemented and verified. F4 7a, 7b and 7c are complete on Sepolia; the existing intent is CANCELLED and the finalized server projection and refusal paths passed. See F4-cancel-live.json, PHASE-ACCEPTANCE.json and ../PROGRESS.md. Do not repeat the cancellation transactions. Release readiness is now the active workstream.
+
+## Original gap assessment (historical)
 
 | FR | Requirement | Status now | Gap |
 |---|---|---|---|
