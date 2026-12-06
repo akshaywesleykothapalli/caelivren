@@ -1,0 +1,159 @@
+{
+  "hash": "0x300a2cb620beecb23fc2d237423e2a378b7f424cb79eded1bd00614c0851c55c",
+  "status": "PASS",
+  "receipt": {
+    "routing": "direct",
+    "block": "12282797",
+    "blockHash": "0x1ad6d7123a98c42da9e138cb8acf93e22bdeab401cc88b4606c66b5c86b9f4c4",
+    "gasUsed": "19344405",
+    "from": "0x6e99df9334aea3988403ee53abb2327741652de6",
+    "to": "0xed195b41a3cd6db6d5fcc0c428f8cc1a59548f99"
+  },
+  "outcomes": [
+    {
+      "txId": "3",
+      "status": 5,
+      "statusName": "COMPLETED",
+      "address": "0xed195b41a3cd6db6d5fcc0c428f8cc1a59548f99",
+      "functionHash": "0xb8fa7b40",
+      "requester": "0x6E99Df9334aeA3988403Ee53abB2327741652dE6",
+      "target": "0xed195b41a3cD6Db6D5fcC0c428f8CC1a59548F99",
+      "operationType": "0x40cc0376ca6b16a60a08eaa48e282d7600a51397dbd34880beb01aac0dfb72e3",
+      "result": "0x"
+    }
+  ],
+  "scope": {
+    "account": "0xed195b41a3cD6Db6D5fcC0c428f8CC1a59548F99",
+    "owner": "0x6A1eF9a9BEd3416FcECB75e0F7E6C210B2Ab493f",
+    "broadcaster": "0x6E99Df9334aeA3988403Ee53abB2327741652dE6",
+    "recovery": "0x1Aa33f84062d115c710bF9423fe82EbC43328752",
+    "enrolled": false,
+    "audit": {
+      "account": "0xed195b41a3cD6Db6D5fcC0c428f8CC1a59548F99",
+      "owner": "0x6A1eF9a9BEd3416FcECB75e0F7E6C210B2Ab493f",
+      "broadcaster": "0x6E99Df9334aeA3988403Ee53abB2327741652dE6",
+      "ownerRole": true,
+      "broadcasterRole": true,
+      "rows": [
+        {
+          "label": "Enroll policy",
+          "selector": "0xc15596b7",
+          "target": "0x045E4Db6b4251A36AaBbe08D3E9172d54121AaF8",
+          "revoked": true,
+          "owner": [
+            8
+          ],
+          "broadcaster": [
+            64
+          ],
+          "targets": [
+            "0x045E4Db6b4251A36AaBbe08D3E9172d54121AaF8"
+          ],
+          "exactTarget": true,
+          "roleMatch": false,
+          "pass": false
+        },
+        {
+          "label": "Register intent",
+          "selector": "0xd34058f8",
+          "target": "0x40C7D1Cce7F76D5B168c90fe1B519EdaF78c7Af6",
+          "revoked": false,
+          "owner": [
+            8
+          ],
+          "broadcaster": [
+            64
+          ],
+          "targets": [
+            "0x40C7D1Cce7F76D5B168c90fe1B519EdaF78c7Af6"
+          ],
+          "exactTarget": true,
+          "roleMatch": true,
+          "pass": true
+        },
+        {
+          "label": "Approve WETH",
+          "selector": "0x095ea7b3",
+          "target": "0xfFf9976782d46CC05630D1f6eBAb18b2324d6B14",
+          "revoked": false,
+          "owner": [
+            8
+          ],
+          "broadcaster": [
+            64
+          ],
+          "targets": [
+            "0xfFf9976782d46CC05630D1f6eBAb18b2324d6B14"
+          ],
+          "exactTarget": true,
+          "roleMatch": true,
+          "pass": true
+        },
+        {
+          "label": "Settle intent",
+          "selector": "0xab91cc5a",
+          "target": "0x40C7D1Cce7F76D5B168c90fe1B519EdaF78c7Af6",
+          "revoked": false,
+          "owner": [
+            8
+          ],
+          "broadcaster": [
+            64
+          ],
+          "targets": [
+            "0x40C7D1Cce7F76D5B168c90fe1B519EdaF78c7Af6"
+          ],
+          "exactTarget": true,
+          "roleMatch": true,
+          "pass": true
+        },
+        {
+          "label": "Cancel intent",
+          "selector": "0xd55f960d",
+          "target": "0x40C7D1Cce7F76D5B168c90fe1B519EdaF78c7Af6",
+          "revoked": false,
+          "owner": [
+            8
+          ],
+          "broadcaster": [
+            64
+          ],
+          "targets": [
+            "0x40C7D1Cce7F76D5B168c90fe1B519EdaF78c7Af6"
+          ],
+          "exactTarget": true,
+          "roleMatch": true,
+          "pass": true
+        }
+      ],
+      "pass": false
+    },
+    "verifiedBlock": "12282798"
+  },
+  "stage": "enroll",
+  "nextApproval": {
+    "request": {
+      "id": "enroll",
+      "label": "Allowed operation: enroll the account in PolicyRegistry",
+      "kind": "call",
+      "target": "0x045E4Db6b4251A36AaBbe08D3E9172d54121AaF8",
+      "executionSelector": "0xc15596b7",
+      "executionParams": "0x0000000000000000000000005456b67fb48489665a82dc6ec18ae7d94f552ed30000000000000000000000005988851532b4f80751a94e39c7b48814e7bc25b200000000000000000000000038db7522ab25f11f1529d781602fa5d26fbc38ed00000000000000000000000000000000000000000000000000005af3107a400000000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000010000000000000000000000001c7d4b196cb0c7b01d743fbc6116a902379c72380000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000bb8",
+      "operation": "0xf8496b7b2939d4e8ba3320fa6a1b5a76e725f9fdae080b157a06aa18dde8879b",
+      "handlerSelector": "0xde0df793",
+      "summary": [
+        "Treasury 0x5456b67FB48489665A82Dc6eC18ae7d94F552eD3",
+        "Supplier 0x5988851532b4f80751A94E39C7B48814e7bC25B2",
+        "Security 0x38Db7522Ab25f11f1529D781602fA5D26fbC38Ed",
+        "maxInput 100000000000000 wei WETH",
+        "accepted output 0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238 (min 1)",
+        "allowed pool fee 3000"
+      ]
+    },
+    "simulation": {
+      "status": "PASS",
+      "data": "0x",
+      "note": "Inner call only, fresh exact signed outer simulation required before submission"
+    }
+  }
+}
