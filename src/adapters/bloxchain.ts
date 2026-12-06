@@ -7,7 +7,8 @@ import { createPublicClient, encodeFunctionData, fallback, getAddress, http, kec
 import { sepolia } from 'viem/chains';
 const packageJson=(name:string)=>JSON.parse(readFileSync(resolve(process.cwd(),'node_modules',name,'package.json'),'utf8'));
 export function officialNetwork(){const catalog=JSON.parse(readFileSync(resolve(process.cwd(),'node_modules/@bloxchain/contracts/official-deployed-addresses.json'),'utf8'));const network=resolveOfficialNetwork(catalog,11155111);assertNetworkIsOfficial(network);return {catalog,network,mint:getOfficialBasicMint(network),gas:basicFactorySendGasLimit(network)};}
-export const uniswap={factory:getAddress('0x0227628f3f023bb0b980b67d528571c95c6dac1c'),quoter:getAddress('0xed1f6473345f45b75f8179591dd5ba1888cf2fb3'),router:getAddress('0x3bfa4769fb09eefc5a80d6e87c3b9c650f7ae48e'),positionManager:getAddress('0x1238536071e1c677a632429e3655c799b22cda52')};
+import {uniswap} from '../swap/deployments';
+export {uniswap} from '../swap/deployments';
 
 function stripMetadata(code:string){const hex=code.startsWith('0x')?code.slice(2):code;const bytes=Number.parseInt(hex.slice(-4),16);return Number.isFinite(bytes)&&(bytes+2)*2<hex.length?hex.slice(0,-(bytes+2)*2):hex;}
 export function accountRuntimeMatches(actual:string){

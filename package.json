@@ -24,7 +24,8 @@
     "db:restore": "tsx scripts/database-maintenance.ts restore",
     "release:preflight": "tsx scripts/release-preflight.ts",
     "verify:manifest": "tsx scripts/verify-public-manifest.ts",
-    "start:hosted": "node scripts/start-hosted.mjs"
+    "start:hosted": "node scripts/start-hosted.mjs",
+    "build:public-demo": "node scripts/build-public-demo.mjs"
   },
   "engines": {
     "node": ">=22.14.0"
@@ -36,6 +37,7 @@
     "@types/node": "26.6.11",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
+    "esbuild": "0.28.2",
     "solc": "0.8.39",
     "tsx": "4.23.15",
     "typescript": "7.0.2",

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Caelivren live Sepolia supplier discovery and consent frontier preview">
+<title>Caelivren — live consent discovery</title>
+<link rel="stylesheet" href="./styles.css">
+<script type="module" src="./app.js"></script>
+</head>
+<body>
+<header class="site-header"><a class="brand" href="./"><span class="brand-mark">✓</span> Caelivren</a><span class="network"><span class="dot"></span> Ethereum Sepolia</span></header>
+<main>
+ <section class="intro">
+  <div><p class="eyebrow">LIVE CONSENT DISCOVERY</p><h1>Pay a supplier.<br>Preserve every boundary.</h1><p>Discover a supplier through ENSv2, compare real Uniswap quotes and see the exact authority exceptions each plan needs.</p></div>
+  <div class="intro-actions"><button id="refresh">Refresh live discovery <span>↗</span></button><p>Read-only public preview. Test assets only. No wallet connection.</p></div>
+ </section>
+ <div id="state" class="status" role="status" aria-live="polite">Waiting to read Sepolia…</div>
+ <section class="panel identity">
+  <div class="section-title"><h2>Resolved identities</h2><span id="block" class="muted">—</span></div>
+  <div class="identity-grid"><div><span class="label">Governed treasury</span><h3>caelivren-treasury.eth</h3><p id="treasury" class="mono">—</p></div><div><span class="label">Supplier</span><h3>caelivren-supplier.eth</h3><p id="supplier" class="mono">—</p></div></div>
+  <div class="manifest-line"><span class="label">ENS service endpoint</span><a id="endpoint" rel="noopener noreferrer">—</a><span id="manifest" class="muted">—</span></div>
+ </section>
+ <section class="panel">
+  <div class="section-title"><h2>Prospective intent</h2><span class="tag">UNREGISTERED · PREVIEW</span></div>
+  <div class="metrics"><div><label for="amount">Preview input (WETH)</label><input id="amount" inputmode="decimal" type="text" value="0.00015" maxlength="22" aria-label="Preview input in WETH"></div><div><span>Immutable maximum</span><strong>0.0002 WETH</strong></div><div><span>Minimum output</span><strong>6 USDC</strong></div></div>
+  <div id="policy" class="muted">Current policies will be read from the registry.</div>
+ </section>
+ <section class="candidates">
+  <div class="section-title"><div><h2>Settlement alternatives</h2><p class="muted">Quotes and authority requirements derive from the same pinned block.</p></div><span id="candidate-count" class="tag">—</span></div>
+  <div id="plans" class="plan-grid" aria-live="polite"></div>
+ </section>
+ <section class="panel">
+  <div class="section-title"><h2>Recorded on-chain outcomes</h2><span class="tag">FINALIZED</span></div>
+  <p class="muted">Independent reads of the original test settlement, cancellation and account-layer rejection. These receipts are separate from the prospective preview.</p>
+  <div id="proofs" class="identity-grid">Loading proof…</div>
+ </section>
+ <footer><span>CF-1 · Bounded, deterministic, plan-specific</span><a href="./manifest.json">Supplier manifest ↗</a></footer>
+</main>
+</body>
+</html>
