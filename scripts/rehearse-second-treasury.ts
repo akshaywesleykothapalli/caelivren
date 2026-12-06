@@ -15,7 +15,7 @@ import {signingTypes} from '../src/protocol/signing-types';
 import {auditGovernance} from '../src/public-demo/governance';
 import {nextOnboardingStep} from '../src/protocol/onboarding';
 import {PUBLIC_SETUP} from '../src/setup/public-config';
-import {functionDefs,cancelDefs,revokeRequest,callRequest,guardRequest,roleRequest,enrollRequest,signRequest,submitSigned,mutateEnroll,deploy,readSetupState,confirmGoverned,receiptStatus,type SetupConfig,type Artifact} from '../src/setup/governed';
+import {functionDefs,cancelDefs,revokeRequest,callRequest,guardRequest,roleRequest,enrollRequest,signRequest,prepareDirectGovernedSubmission,submitSigned,mutateEnroll,deploy,readSetupState,confirmGoverned,receiptStatus,type SetupConfig,type Artifact} from '../src/setup/governed';
 const port=8557,rpc=`http://127.0.0.1:${port}`;const chain={...sepolia,rpcUrls:{default:{http:[rpc]}}};
 const sourceBlock=((await sepoliaClient().getBlockNumber())-8n).toString();
 const node=spawn(foundryBinary('anvil'),['--port',String(port),'--silent','--fork-url',process.env.SEPOLIA_RPC_URL||'https://ethereum-sepolia-rpc.publicnode.com','--fork-block-number',sourceBlock,'--no-storage-caching','--gas-limit','200000000','--hardfork','osaka','--mnemonic-random','--accounts','8','--timeout','20000','--retries','1'],{stdio:['ignore','ignore','pipe']});let anvilErr='';node.stderr?.on('data',d=>{anvilErr+=String(d);});
@@ -38,7 +38,7 @@ try{
  const c={registry:existing.steps.registry.address as Address,executor:existing.steps.executor.address as Address};
  const defs=[...functionDefs(cfg,c,abis),...cancelDefs(c,abis.executor)];
  const audit=async()=>{const b=(await pc.getBlock({blockTag:'latest'})).number;const a=await auditGovernance(pc,c.executor,c.registry,b,cfg);const st=await readSetupState(pc,cfg,c,abis);const next=nextOnboardingStep(!!st.enrolled,a.rows,a.ownerRole,a.broadcasterRole);console.log('audit',b.toString(),next,a.rows.map(r=>[r.label,r.owner,r.broadcaster]));return next;};
- const run=async(expected:string,req:ReturnType<typeof guardRequest>,next:string)=>{assert.equal(await audit(),expected);const signed=await signRequest(pc,ow,cfg,req);const hash=await submitSigned(pc,bw,cfg,req,signed);await confirmGoverned(pc,cfg,hash,[abis.registry,abis.executor]);assert.equal(await audit(),next);step(expected,{hash,verifiedNext:next});};
+ const run=async(expected:string,req:ReturnType<typeof guardRequest>,next:string)=>{assert.equal(await audit(),expected);const signed=await signRequest(pc,ow,cfg,req);const prepared=await prepareDirectGovernedSubmission(pc,cfg,req,signed);const hash=await bw.sendTransaction({chain,account:broadcaster,to:prepared.to,data:prepared.data,value:prepared.value,gas:prepared.gas});await confirmGoverned(pc,cfg,hash,[abis.registry,abis.executor]);assert.equal(await audit(),next);step(expected,{hash,verifiedNext:next});};
  await run('guard',guardRequest(pc,cfg,defs),'role');
  await run('role',roleRequest(pc,cfg,defs),'enroll');
  await run('enroll',enrollRequest(cfg,c,abis.registry),'revoke');

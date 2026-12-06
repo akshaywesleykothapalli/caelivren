@@ -1,45 +1,45 @@
 {
   "mode": "local-sepolia-fork rehearsal (disposable accounts; not public evidence)",
-  "sourceBlock": "12282659",
-  "checkedAt": "2026-12-06T13:59:08.690Z",
+  "sourceBlock": "12282771",
+  "checkedAt": "2026-12-06T14:24:12.374Z",
   "steps": [
     {
       "name": "guard",
-      "hash": "0xf371a04f0ff87611408bee844b0d3c2cc3b71fb49712958e0e01392067289304",
+      "hash": "0xb1636a9ea7491db925e5e6be8a5201f3f64380e76b915cff64ed68dfec1c79a9",
       "verifiedNext": "role"
     },
     {
       "name": "role",
-      "hash": "0xa5960588f81207cabae068c7a3452158a971bc008a9ce0c2fae595c50d8515b0",
+      "hash": "0x7bc6ce3d13c76253879d6d63bcddfb12b6e67f00e6a52cb7337d81cec588c1ca",
       "verifiedNext": "enroll"
     },
     {
       "name": "enroll",
-      "hash": "0x0470b530423ee2c2bdb1863ae1e648d0603894e7773a1bd5145d3ff17e60fcfc",
+      "hash": "0xfba9641e8501e27503d8e1d45405e677fe345aab2a3c38e22b991cf953cf6c64",
       "verifiedNext": "revoke"
     },
     {
       "name": "revoke",
-      "hash": "0x5bbce3263238feca14792c4ebd4f6eb4422bc6ef854f089fdb8f2592bdeac23f",
+      "hash": "0x59b903a0d5c6b5c33f1065e1a2fa2c2f196f3f8a3d52b56a8ec0fdeec034756b",
       "verifiedNext": "ready"
     },
     {
       "name": "second treasury ready",
-      "account": "0x5D04D6F3d8c5038CCA11dc21875428c28c38b6cf",
+      "account": "0xAe8515f89372DA8121d6b3616Ec63c6ac493ad8c",
       "sharedRegistry": "0x045e4db6b4251a36aabbe08d3e9172d54121aaf8",
       "sharedExecutor": "0x40c7d1cce7f76d5b168c90fe1b519edaf78c7af6"
     },
     {
       "name": "distinct occurrence 1 settled",
-      "intentId": "0x7cdff978fe88aa18854649bbaf61a37457d1bf053855213a4c64ec12114581b8",
-      "hash": "0x186d902fc6550d125882be69fab41a1576aa70a8ff1b84588f76e02f3b8bc59f",
+      "intentId": "0x80318f181e35e305cac9a87fdb08d9bab58a69e4b1b62241e1999cc107befc21",
+      "hash": "0xb513159df4b0f3fdce770748d11d01cf4a62ad4bcfe917bbc68ce2f5218fa843",
       "measuredUsdc": "7002504",
       "consents": 1
     },
     {
       "name": "distinct occurrence 2 settled",
-      "intentId": "0xa2fc973eb54ee782d9a0083be669f41ca1d0bdc5e76274d51ce9d5e3d2eec144",
-      "hash": "0x54c107e910ce5317a2f57569fe658ba9a5ef87b1c094a71d890e355f3064f6d5",
+      "intentId": "0xb5a245c6750136bec02f03942a8c68aefaae56274b6ea2d5542d38e7212566e5",
+      "hash": "0x6c02ecaf2659011f7410f4d4b45bd975a68c9cc232e370c85e30afd8ebc0db10",
       "measuredUsdc": "7002452",
       "consents": 1
     }

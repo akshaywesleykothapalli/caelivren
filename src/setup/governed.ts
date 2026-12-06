@@ -104,6 +104,29 @@ export async function submitSigned(pc:PublicClient,wallet:WalletClient,cfg:Setup
  return (await (req.kind==='guard'?guard.guardConfigBatchRequestAndApprove(signed,options):guard.requestAndApproveExecution(signed,options))).hash as Hex;
 }
 
+/**
+ * Prepare the exact direct transaction before handing it to the wallet.
+ * Both the signed outer request and the independent inner call are simulated. An outer eth_call
+ * alone cannot prove inner execution, so the mined receipt still needs assertInnerSuccess.
+ */
+export async function prepareDirectGovernedSubmission(pc:PublicClient,cfg:SetupConfig,req:MetaRequest,signed:MetaTransaction){
+ assertSignedMatches(signed,cfg,req);
+ const abi=(ABIS as unknown as Record<string,Abi>)[req.kind==='role'?'RuntimeRBAC':'GuardController'];
+ const functionName=req.kind==='role'?'roleConfigBatchRequestAndApprove':req.kind==='guard'?'guardConfigBatchRequestAndApprove':'requestAndApproveExecution';
+ const data=encodeFunctionData({abi,functionName,args:[signed as never]});
+ if(data.slice(0,10).toLowerCase()!==req.handlerSelector.toLowerCase())throw Error('Unexpected direct handler.');
+ const signedInnerGas=signed.txRecord.params.gasLimit;
+ if(signedInnerGas!==INNER_GAS_LIMIT)throw Error('Signed inner gas cap changed.');
+ const block=await pc.getBlock();
+ const innerData=(req.executionSelector+req.executionParams.slice(2)) as Hex;
+ const innerEstimate=await pc.estimateGas({account:cfg.account,to:req.target,data:innerData,blockNumber:block.number});
+ if(innerEstimate>signedInnerGas)throw Error('Independent inner estimate exceeds signed cap.');
+ await pc.call({account:cfg.account,to:req.target,data:innerData,gas:signedInnerGas,blockNumber:block.number});
+ await pc.call({account:cfg.broadcaster,to:cfg.account,data,value:0n,gas:OUTER_GAS_LIMIT,blockNumber:block.number});
+ if((await pc.getBlock({blockNumber:block.number})).hash!==block.hash)throw Error('Simulation block changed; prepare again.');
+ return {from:cfg.broadcaster,to:cfg.account,data,value:0n,gas:OUTER_GAS_LIMIT,innerEstimate,block:block.number};
+}
+
 /** Replay test (6d): resend the exact calldata of an already-mined governed submission. The meta-transaction inside is consumed, so the account must refuse it. */
 export async function replayExact(pc:PublicClient,wallet:WalletClient,cfg:SetupConfig,minedHash:Hex,gas:bigint):Promise<Hex>{
  const from=wallet.account?.address;if(!from)throw new Error('Connect a wallet account to submit.');

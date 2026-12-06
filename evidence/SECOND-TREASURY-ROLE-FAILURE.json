@@ -1,0 +1,125 @@
+{
+  "hash": "0xccb9b9f9f9f3bc882efaf40f87787c28a41afc3bdb77f482a280cff1f8c05b1f",
+  "stage": "role",
+  "canonical": true,
+  "receipt": "success",
+  "block": "12282766",
+  "gas": {
+    "limit": "19706963",
+    "used": "14778780",
+    "effectivePrice": "1059046",
+    "fee": "0.00001565140784388"
+  },
+  "routing": {
+    "target": "0xdb9b1e94b5b69df7e401ddbede43491141047db3",
+    "selector": "0xcef6d209",
+    "sender": "0x6e99df9334aea3988403ee53abb2327741652de6",
+    "accountIncluded": true,
+    "expectedHandlerIncluded": true,
+    "exactExecutionParamsIncluded": true
+  },
+  "inner": [
+    {
+      "txId": "2",
+      "status": 6,
+      "statusName": "FAILED",
+      "address": "0xed195b41a3cd6db6d5fcc0c428f8cc1a59548f99",
+      "functionHash": "0xb8fa7b40",
+      "requester": "0x6E99Df9334aeA3988403Ee53abB2327741652dE6",
+      "target": "0xed195b41a3cD6Db6D5fcC0c428f8CC1a59548F99",
+      "operationType": "0x40cc0376ca6b16a60a08eaa48e282d7600a51397dbd34880beb01aac0dfb72e3",
+      "result": "0x"
+    }
+  ],
+  "scope": {
+    "account": "0xed195b41a3cD6Db6D5fcC0c428f8CC1a59548F99",
+    "owner": "0x6A1eF9a9BEd3416FcECB75e0F7E6C210B2Ab493f",
+    "broadcaster": "0x6E99Df9334aeA3988403Ee53abB2327741652dE6",
+    "recovery": "0x1Aa33f84062d115c710bF9423fe82EbC43328752",
+    "enrolled": false,
+    "audit": {
+      "account": "0xed195b41a3cD6Db6D5fcC0c428f8CC1a59548F99",
+      "owner": "0x6A1eF9a9BEd3416FcECB75e0F7E6C210B2Ab493f",
+      "broadcaster": "0x6E99Df9334aeA3988403Ee53abB2327741652dE6",
+      "ownerRole": true,
+      "broadcasterRole": true,
+      "rows": [
+        {
+          "label": "Enroll policy",
+          "selector": "0xc15596b7",
+          "target": "0x045E4Db6b4251A36AaBbe08D3E9172d54121AaF8",
+          "revoked": true,
+          "owner": [],
+          "broadcaster": [],
+          "targets": [
+            "0x045E4Db6b4251A36AaBbe08D3E9172d54121AaF8"
+          ],
+          "exactTarget": true,
+          "roleMatch": true,
+          "pass": true
+        },
+        {
+          "label": "Register intent",
+          "selector": "0xd34058f8",
+          "target": "0x40C7D1Cce7F76D5B168c90fe1B519EdaF78c7Af6",
+          "revoked": false,
+          "owner": [],
+          "broadcaster": [],
+          "targets": [
+            "0x40C7D1Cce7F76D5B168c90fe1B519EdaF78c7Af6"
+          ],
+          "exactTarget": true,
+          "roleMatch": false,
+          "pass": false
+        },
+        {
+          "label": "Approve WETH",
+          "selector": "0x095ea7b3",
+          "target": "0xfFf9976782d46CC05630D1f6eBAb18b2324d6B14",
+          "revoked": false,
+          "owner": [],
+          "broadcaster": [],
+          "targets": [
+            "0xfFf9976782d46CC05630D1f6eBAb18b2324d6B14"
+          ],
+          "exactTarget": true,
+          "roleMatch": false,
+          "pass": false
+        },
+        {
+          "label": "Settle intent",
+          "selector": "0xab91cc5a",
+          "target": "0x40C7D1Cce7F76D5B168c90fe1B519EdaF78c7Af6",
+          "revoked": false,
+          "owner": [],
+          "broadcaster": [],
+          "targets": [
+            "0x40C7D1Cce7F76D5B168c90fe1B519EdaF78c7Af6"
+          ],
+          "exactTarget": true,
+          "roleMatch": false,
+          "pass": false
+        },
+        {
+          "label": "Cancel intent",
+          "selector": "0xd55f960d",
+          "target": "0x40C7D1Cce7F76D5B168c90fe1B519EdaF78c7Af6",
+          "revoked": false,
+          "owner": [],
+          "broadcaster": [],
+          "targets": [
+            "0x40C7D1Cce7F76D5B168c90fe1B519EdaF78c7Af6"
+          ],
+          "exactTarget": true,
+          "roleMatch": false,
+          "pass": false
+        }
+      ],
+      "pass": false
+    },
+    "verifiedBlock": "12282773"
+  },
+  "innerCall": "PASS",
+  "innerGasEstimate": "5863062",
+  "note": "Inner simulation only. A new owner signature and exact outer signed simulation required; no blind gas override or replay."
+}

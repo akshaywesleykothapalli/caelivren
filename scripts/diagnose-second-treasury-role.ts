@@ -1,0 +1,21 @@
+import {writeFile} from 'node:fs/promises';
+import {ABIS,ALL_ERROR_ABI,assertInnerSuccess,getOfficialAddress} from '@bloxchain/sdk';
+import {type Abi,type Hex,formatEther} from 'viem';
+import {sepolia} from 'viem/chains';
+import {ctx} from '../src/server/context';
+import {inspectTreasuryBase} from '../src/server/treasury-config';
+import {nextOnboardingStep} from '../src/protocol/onboarding';
+import {roleRequest,functionDefs,cancelDefs,type SetupConfig} from '../src/setup/governed';
+import {PUBLIC_SETUP as S} from '../src/setup/public-config';
+import {officialNetwork} from '../src/adapters/bloxchain';
+const account='0xed195b41a3cD6Db6D5fcC0c428f8CC1a59548F99',hash='0xccb9b9f9f9f3bc882efaf40f87787c28a41afc3bdb77f482a280cff1f8c05b1f' as Hex;
+const c=ctx(),pc=c.pc,[r,t,scope]=await Promise.all([pc.getTransactionReceipt({hash}),pc.getTransaction({hash}),inspectTreasuryBase(account)]);
+let inner;try{inner=assertInnerSuccess(r,{address:account,abi:[...Object.values(ABIS as Record<string,Abi>).flat(),...ALL_ERROR_ABI] as Abi});}catch(e){inner=(e as {outcomes?:unknown}).outcomes;}
+const {network}=officialNetwork(),cfg:SetupConfig={...S,account,chain:sepolia,guardDefinitions:getOfficialAddress(network,'GuardControllerDefinitions'),rbacDefinitions:getOfficialAddress(network,'RuntimeRBACDefinitions'),uniswapFactory:c.uniswap.factory,uniswapRouter:c.uniswap.router};
+const contracts={registry:c.registry,executor:c.executor};
+const req=roleRequest(pc,cfg,[...functionDefs(cfg,contracts,{registry:c.registryAbi,executor:c.executorAbi}),...cancelDefs(contracts,c.executorAbi)]);
+const calldata=(req.executionSelector+req.executionParams.slice(2)) as Hex;
+const [sim,estimate]=await Promise.allSettled([pc.call({account,to:account,data:calldata}),pc.estimateGas({account,to:account,data:calldata})]);
+const stage=nextOnboardingStep(scope.enrolled,scope.audit.rows,scope.audit.ownerRole,scope.audit.broadcasterRole);
+const report={hash,stage,canonical:(await pc.getBlock({blockNumber:r.blockNumber})).hash===r.blockHash,receipt:r.status,block:r.blockNumber,gas:{limit:t.gas,used:r.gasUsed,effectivePrice:r.effectiveGasPrice,fee:formatEther(r.gasUsed*r.effectiveGasPrice)},routing:{target:t.to,selector:t.input.slice(0,10),sender:t.from,accountIncluded:t.input.toLowerCase().includes(account.slice(2).toLowerCase()),expectedHandlerIncluded:t.input.toLowerCase().includes(req.handlerSelector.slice(2).toLowerCase()),exactExecutionParamsIncluded:t.input.toLowerCase().includes(req.executionParams.slice(2).toLowerCase())},inner,scope,innerCall:sim.status==='fulfilled'?'PASS':String(sim.reason),innerGasEstimate:estimate.status==='fulfilled'?estimate.value:String(estimate.reason),note:'Inner simulation only. A new owner signature and exact outer signed simulation required; no blind gas override or replay.'};
+await writeFile('evidence/SECOND-TREASURY-ROLE-FAILURE.json',JSON.stringify(report,(_k,v)=>typeof v==='bigint'?v.toString():v,2)+'\n');console.log(JSON.stringify({stage,receipt:report.receipt,gas:report.gas,routing:report.routing,inner,simulation:report.innerCall,innerGasEstimate:report.innerGasEstimate},(_k,v)=>typeof v==='bigint'?v.toString():v,2));
