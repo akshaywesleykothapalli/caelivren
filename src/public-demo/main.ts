@@ -1,3 +1,4 @@
+import {parseHandoff,parseLanguageIntent,type LanguageDraft} from '../protocol/intent-language';
 import {auditGovernance} from './governance';
 import {readManifest} from './manifest';
 import {createPublicClient,decodeEventLog,fallback,formatEther,formatUnits,http,parseAbi,parseEther,type Address,type Hex,type PublicClient} from 'viem';
@@ -21,8 +22,8 @@ const amountField=el('amount') as HTMLInputElement;
 const ask=el('ask-agent') as HTMLButtonElement;
 const goalField=el('agent-goal') as HTMLSelectElement;
 let revision=0,agentRevision=0;
-function invalidatePreview(){revision++;agentRevision++;el('plans').replaceChildren(node('p','Input changed. Refresh to calculate new alternatives.','empty'));text('candidate-count','STALE');text('block','Refresh required');text('policy','Refresh required for current policies.');text('liquidity-rows','Refresh required for a pinned pool snapshot.');text('governance-state','Refresh required for a pinned permission snapshot.');el('governance-rows').replaceChildren();text('agent-result','Input changed. Ask the agent again for this amount.');el('agent-result').className='agent-result';el('state').className='status pending';text('state','Input changed. Refresh live discovery before comparing alternatives.');}
-amountField.addEventListener('input',invalidatePreview);goalField.addEventListener('change',()=>{agentRevision++;text('agent-result','Objective changed. Ask the agent again.');el('agent-result').className='agent-result';});
+function invalidatePreview(){revision++;agentRevision++;el('handoff-wrap').hidden=true;el('plans').replaceChildren(node('p','Input changed. Refresh to calculate new alternatives.','empty'));text('candidate-count','STALE');text('block','Refresh required');text('policy','Refresh required for current policies.');text('liquidity-rows','Refresh required for a pinned pool snapshot.');text('governance-state','Refresh required for a pinned permission snapshot.');el('governance-rows').replaceChildren();text('agent-result','Input changed. Ask the agent again for this amount.');el('agent-result').className='agent-result';el('state').className='status pending';text('state','Input changed. Refresh live discovery before comparing alternatives.');}
+amountField.addEventListener('input',invalidatePreview);goalField.addEventListener('change',()=>{agentRevision++;el('handoff-wrap').hidden=true;text('agent-result','Objective changed. Ask the agent again.');el('agent-result').className='agent-result';});
 function node<K extends keyof HTMLElementTagNameMap>(tag:K,content:string,css?:string){const n=document.createElement(tag);n.textContent=content;if(css)n.className=css;return n;}
 function link(label:string,url:string){const a=node('a',label);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a;}
 
@@ -105,7 +106,7 @@ button.addEventListener('click',()=>void refresh());
 void refresh();
 
 ask.addEventListener('click',async()=>{
- const request=++agentRevision;const amount=amountField.value,goal=goalField.value;ask.disabled=true;el('agent-result').className='agent-result';text('agent-result','Resolving ENS, fetching supplier terms, reading live pools and requesting inference…');
+ const request=++agentRevision;el('handoff-wrap').hidden=true;const amount=amountField.value,goal=goalField.value;ask.disabled=true;el('agent-result').className='agent-result';text('agent-result','Resolving ENS, fetching supplier terms, reading live pools and requesting inference…');
  try{
  const r=await fetch('/api/agent',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({amount,goal}),signal:AbortSignal.timeout(90000)});
  const v=await r.json();if(request!==agentRevision)return;if(!r.ok)throw Error(v.error??'AI unavailable');
@@ -117,5 +118,20 @@ Manifest: ${v.trace.manifestDigest}
 Recommended fee: ${v.recommendation.fee/10000}% · ${v.recommendation.authorityCount} authorities
 AI rationale (advisory): ${v.recommendation.reason}
 No authorization, signature or transaction created.`);
+ const draft=parseHandoff(JSON.stringify({version:1,supplier:ENS_NAMES[1].name,amount,goal,fee:v.recommendation.fee,block:v.trace.block}));(el('handoff') as HTMLTextAreaElement).value=JSON.stringify(draft);el('handoff-wrap').hidden=false;
  }catch(e){if(request===agentRevision){el('agent-result').className='agent-result error';text('agent-result',e instanceof Error?e.message:'AI unavailable');}}finally{ask.disabled=false;}
 });
+
+const instruction=el('intent-text') as HTMLTextAreaElement,apply=el('apply-intent') as HTMLButtonElement;
+let reviewed:LanguageDraft|null=null;
+instruction.addEventListener('input',()=>{reviewed=null;apply.disabled=true;text('intent-review','Instruction changed. Review the proposal again.');});
+el('parse-intent').addEventListener('click',()=>{
+ reviewed=null;apply.disabled=true;try{const draft=parseLanguageIntent(instruction.value);reviewed=draft;apply.disabled=false;text('intent-review',`Review only · Ethereum Sepolia
+Supplier: ${draft.supplier}
+Exact input: ${draft.amount} WETH · output USDC
+Objective: ${draft.goal==='highest-output'?'Highest output':'Fewest authorities'}
+No intent registered, no signature and no transaction created.`);}catch(e){text('intent-review',e instanceof Error?e.message:'Unsupported proposal.');}
+});
+apply.addEventListener('click',()=>{if(!reviewed||amountField.disabled)return;amountField.value=reviewed.amount;goalField.value=reviewed.goal;invalidatePreview();text('intent-review','Reviewed proposal applied to preview. Refresh live discovery, then ask the AI agent. No intent registered.');});
+
+el('copy-handoff').addEventListener('click',async()=>{try{await navigator.clipboard.writeText((el('handoff') as HTMLTextAreaElement).value);text('handoff-status','Copied. Paste into local wallet workspace.');}catch{text('handoff-status','Select and copy the advisory JSON manually.');}});
