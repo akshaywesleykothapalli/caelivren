@@ -23,3 +23,11 @@ Scope: existing Caelivren testnet architecture. No new on-chain transactions, ma
 
 ## Next acceptance gates
 Fresh full public settlement from reviewed proposal requires owner, broadcaster and applicable authority wallet reviews. Second independent supplier and second governed treasury require test identities and on-chain setup. Do not use real assets or unattended signing authority. Run review-only schedules with npm run schedules:review -- --once (or omit --once for local polling); signing and execution remain manual and consent-gated. Full enterprise catalog/organization management is not complete.
+
+## Follow-up implementation and verification
+- Treasury selector validates official Sepolia factory lineage, registry enrollment, distinct test participants, exact target allowlists, owner sign-only/broadcaster execute-only and revoked enrollment permission at a pinned block. Separate browser storage scopes prevent accidental draft reuse. Read-only live check passed existing treasury at block 12282569 and rejected a non-clone wallet; see [live result](TREASURY-SELECTION-LIVE.json). No independent second treasury was created or tested.
+- Selected supplier names can be proposed locally and their HTTPS manifest, ENS recipient and enrolled authority must match before registering new bounds. Public agent handoff remains constrained to the demonstrated supplier. No second independent supplier verified.
+- Policy editor now supports simulated signer rotation with distinct test-wallet validation and explicit current-authority wallet review. No signer rotation submitted.
+- Bounded V3 optimizer accepts a selected account and supplier, checks the supplier authority, and uses the selected account's policies and nonce; no generalized exact-output/multihop claim.
+- Due reviews now support creating a distinct, idempotent invoice after verifying current ENS identity and manifest; invoice reconciliation remains separately verified by finalized settlement receipt. Tests cover duplicate and unauthorized occurrence review. No new public payment.
+- Latest check: 185 application tests, TypeScript and production build passed. No on-chain writes, remote pushes or public repository changes. Further public acceptance requires wallet-bound approvals for a fresh payment and an independently enrolled treasury/supplier. Autonomous signing remains forbidden.

@@ -30,12 +30,12 @@ export async function createBusinessWorkspace(actor:Address,input:Record<string,
 }
 export async function workspaceDetail(id:unknown,actor:Address){
  const w=await workspaceFor(id,actor);const invoices=getDb().prepare('SELECT i.*,p.tx_hash,p.received_usdc,p.verified_block FROM business_invoices i LEFT JOIN business_invoice_payments p ON p.invoice_id=i.id WHERE i.workspace_id=? ORDER BY i.created_at').all(w.id);const schedules=getDb().prepare('SELECT * FROM business_schedules WHERE workspace_id=? ORDER BY next_due').all(w.id);
- const occurrences=getDb().prepare('SELECT o.* FROM business_schedule_occurrences o JOIN business_schedules s ON s.id=o.schedule_id WHERE s.workspace_id=? ORDER BY o.due_at DESC').all(w.id);return {workspace:w,invoices,schedules,occurrences};
+ const occurrences=getDb().prepare("SELECT o.*,i.reference AS template_reference,i.supplier_name,i.amount_usdc,generated.id AS generated_invoice_id,p.tx_hash FROM business_schedule_occurrences o JOIN business_schedules s ON s.id=o.schedule_id JOIN business_invoices i ON i.id=s.invoice_id LEFT JOIN business_invoices generated ON generated.workspace_id=s.workspace_id AND generated.reference='RECUR-'||o.id LEFT JOIN business_invoice_payments p ON p.invoice_id=generated.id WHERE s.workspace_id=? ORDER BY o.due_at DESC").all(w.id);return {workspace:w,invoices,schedules,occurrences};
 }
 export async function createInvoice(actor:Address,input:Record<string,unknown>){
- const w=await workspaceFor(input.workspaceId,actor),ref=string(input.reference,100),amount=string(input.amountUsdc,20);
+ const w=await workspaceFor(input.workspaceId,actor),ref=string(input.reference,100),amount=string(input.amountUsdc,20);if(ref.startsWith('RECUR-'))throw new ApiError('INVALID_SCHEMA','RECUR- references are reserved for scheduled reviews');
  if(!/^\d{1,6}(?:\.\d{1,6})?$/.test(amount)||Number(amount)<=0)throw new ApiError('INVALID_SCHEMA','Positive exact test USDC invoice amount required');
- const supplier=await inspectSupplier(input.supplierName);const c=ctx();if(!supplier.manifest.acceptedOutputTokens.some(t=>t.toLowerCase()===c.tokenOut.toLowerCase()))throw new ApiError('HARD_CONSTRAINT','Supplier does not accept configured test USDC');
+ const supplier=await inspectSupplier(input.supplierName,w.account);const c=ctx();if(!supplier.manifest.acceptedOutputTokens.some(t=>t.toLowerCase()===c.tokenOut.toLowerCase()))throw new ApiError('HARD_CONSTRAINT','Supplier does not accept configured test USDC');
  const db=getDb();const found=db.prepare('SELECT * FROM business_invoices WHERE workspace_id=? AND reference=?').get(w.id,ref);if(found)throw new ApiError('IDEMPOTENCY_CONFLICT','Invoice reference already exists');
  const id=randomUUID();db.prepare('INSERT INTO business_invoices VALUES(?,?,?,?,?,?,?,?)').run(id,w.id,supplier.name,supplier.address.toLowerCase(),supplier.digest!,ref,amount,now());return db.prepare('SELECT * FROM business_invoices WHERE id=?').get(id);
 }
@@ -85,4 +85,18 @@ export async function prepareDueOccurrence(actor:Address,input:Record<string,unk
 export function materializeDueReviews(at=Date.now(),maximum=25){
  if(!Number.isInteger(maximum)||maximum<1||maximum>100||!Number.isSafeInteger(at))throw new Error('Invalid review batch');
  return tx(()=>{const rows=getDb().prepare("SELECT id,workspace_id FROM business_schedules WHERE status='ACTIVE' AND next_due<=? ORDER BY next_due,id LIMIT ?").all(new Date(at).toISOString(),maximum) as {id:string;workspace_id:string}[];return rows.map(row=>materializeDue(row.id,row.workspace_id,at));});
+}
+
+/** Explicit operator review converts one occurrence into its own payable invoice.
+ * Re-check identity and current terms before creating metadata. Never creates a payment or signature.
+ */
+export async function reviewOccurrenceInvoice(actor:Address,input:Record<string,unknown>){
+ const w=await workspaceFor(input.workspaceId,actor),id=string(input.occurrenceId,36);
+ const row=getDb().prepare('SELECT i.supplier_name,i.supplier_address,i.amount_usdc FROM business_schedule_occurrences o JOIN business_schedules s ON s.id=o.schedule_id JOIN business_invoices i ON i.id=s.invoice_id WHERE o.id=? AND s.workspace_id=?').get(id,w.id) as {supplier_name:string;supplier_address:string;amount_usdc:string}|undefined;
+ if(!row)throw new ApiError('NOT_FOUND','Due review not found in this workspace');
+ const supplier=await inspectSupplier(row.supplier_name,w.account),c=ctx();
+ if(supplier.address.toLowerCase()!==row.supplier_address.toLowerCase()||!supplier.manifest.acceptedOutputTokens.some(t=>t.toLowerCase()===c.tokenOut.toLowerCase()))throw new ApiError('HARD_CONSTRAINT','Supplier identity or payment terms changed. Stop and review a new invoice.');
+ return tx(()=>{const db=getDb(),reference='RECUR-'+id,existing=db.prepare('SELECT * FROM business_invoices WHERE workspace_id=? AND reference=?').get(w.id,reference);
+ if(existing)return existing;
+ const invoiceId=randomUUID();db.prepare('INSERT INTO business_invoices VALUES(?,?,?,?,?,?,?,?)').run(invoiceId,w.id,supplier.name,supplier.address.toLowerCase(),supplier.digest!,reference,row.amount_usdc,now());return db.prepare('SELECT * FROM business_invoices WHERE id=?').get(invoiceId);});
 }

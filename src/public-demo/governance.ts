@@ -13,17 +13,17 @@ export function classifyPermission(owner:number[],broadcaster:number[],targets:r
  const roleMatch=revoked?owner.length===0&&broadcaster.length===0:owner.length===1&&owner[0]===SIGN_ONLY&&broadcaster.length===1&&broadcaster[0]===EXECUTE_ONLY;
  return {exactTarget,roleMatch,pass:exactTarget&&roleMatch};
 }
-export async function auditGovernance(pc:PublicClient,executor:Address,registry:Address,blockNumber:bigint){
- const read={address:S.account,account:S.owner,abi,blockNumber} as const;
+export async function auditGovernance(pc:PublicClient,executor:Address,registry:Address,blockNumber:bigint,scope:{account:Address;owner:Address;broadcaster:Address;tokenIn:Address}=S){
+ const read={address:scope.account,account:scope.owner,abi,blockNumber} as const;
  const [owner,broadcaster,ownerRole,broadcasterRole]=await Promise.all([
  pc.readContract({...read,functionName:'getActiveRolePermissions',args:[OWNER_ROLE]}),pc.readContract({...read,functionName:'getActiveRolePermissions',args:[BROADCASTER_ROLE]}),
- pc.readContract({...read,functionName:'hasRole',args:[OWNER_ROLE,S.owner]}),pc.readContract({...read,functionName:'hasRole',args:[BROADCASTER_ROLE,S.broadcaster]})]);
- const defs=[['Enroll policy','0xc15596b7',registry,true],['Register intent','0xd34058f8',executor,false],['Approve WETH','0x095ea7b3',S.tokenIn,false],['Settle intent','0xab91cc5a',executor,false],['Cancel intent','0xd55f960d',executor,false]] as const;
+ pc.readContract({...read,functionName:'hasRole',args:[OWNER_ROLE,scope.owner]}),pc.readContract({...read,functionName:'hasRole',args:[BROADCASTER_ROLE,scope.broadcaster]})]);
+ const defs=[['Enroll policy','0xc15596b7',registry,true],['Register intent','0xd34058f8',executor,false],['Approve WETH','0x095ea7b3',scope.tokenIn,false],['Settle intent','0xab91cc5a',executor,false],['Cancel intent','0xd55f960d',executor,false]] as const;
  const rows=await Promise.all(defs.map(async ([label,selector,target,revoked])=>{
   const targets=await pc.readContract({...read,functionName:'getFunctionWhitelistTargets',args:[selector as Hex]});
   const bitmap=(p:typeof owner)=>p.filter(x=>x.functionSelector.toLowerCase()===selector).map(x=>Number(x.grantedActionsBitmap));
   const o=bitmap(owner),b=bitmap(broadcaster);
   return {label,selector,target,revoked,owner:o,broadcaster:b,targets,...classifyPermission(o,b,targets,target,revoked)};
  }));
- return {account:S.account,owner:S.owner,broadcaster:S.broadcaster,ownerRole,broadcasterRole,rows,pass:ownerRole&&broadcasterRole&&rows.every(r=>r.pass)};
+ return {account:scope.account,owner:scope.owner,broadcaster:scope.broadcaster,ownerRole,broadcasterRole,rows,pass:ownerRole&&broadcasterRole&&rows.every(r=>r.pass)};
 }

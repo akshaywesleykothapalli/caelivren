@@ -12,3 +12,8 @@ describe('untrusted advisory handoff',()=>{
  it('accepts only reviewed advisory fields',()=>expect(parseHandoff(JSON.stringify(base))).toEqual(base));
  it('rejects embedded invocation, signatures, altered supplier, fee and cap',()=>{for(const v of [{...base,signature:'0x1'},{...base,calldata:'0x1'},{...base,supplier:'another.eth'},{...base,fee:10000},{...base,amount:'0.00021'}])expect(()=>parseHandoff(JSON.stringify(v))).toThrow();});
 });
+it('allows an explicitly selected alternative supplier without expanding the public demo allowlist',()=>{
+ expect(parseLanguageIntent('Pay 0.00015 WETH to vendor.eth with highest output','vendor.eth').supplier).toBe('vendor.eth');
+ expect(()=>parseLanguageIntent('Pay 0.00015 WETH to vendor.eth with highest output','different.eth')).toThrow();
+ expect(()=>parseLanguageIntent('Pay 0.00015 WETH to vendor.eth with highest output')).toThrow();
+});
