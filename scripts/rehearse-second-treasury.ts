@@ -1,0 +1,72 @@
+import {foundryBinary} from './foundry-bin.mjs';
+/** LOCAL FORK ONLY. Rehearses src/setup/governed.ts against a disposable fork of current Ethereum Sepolia with
+ *  random throwaway Anvil accounts. Sends nothing to a public network. Fork gas is NOT predictive of Sepolia gas
+ *  (anvil 1.7.1 cannot run the Amsterdam fork; osaka is used). */
+import {spawn} from 'node:child_process';
+import {readFile,writeFile} from 'node:fs/promises';
+import assert from 'node:assert/strict';
+import {createPublicClient,createWalletClient,http,parseAbi,type Abi,type Address,type Hex,type PublicClient} from 'viem';
+import {sepolia} from 'viem/chains';
+import {BasicFactory,getOfficialAddress} from '@bloxchain/sdk';
+import {officialNetwork,sepoliaClient,uniswap} from '../src/adapters/bloxchain';
+import {buildHard,pools,readPolicies,candidates,select,intentIdFor,deltaFor,SWAP} from '../src/swap/live';
+import {domain,policyId} from '../src/protocol/hashes';
+import {signingTypes} from '../src/protocol/signing-types';
+import {auditGovernance} from '../src/public-demo/governance';
+import {nextOnboardingStep} from '../src/protocol/onboarding';
+import {PUBLIC_SETUP} from '../src/setup/public-config';
+import {functionDefs,cancelDefs,revokeRequest,callRequest,guardRequest,roleRequest,enrollRequest,signRequest,submitSigned,mutateEnroll,deploy,readSetupState,confirmGoverned,receiptStatus,type SetupConfig,type Artifact} from '../src/setup/governed';
+const port=8557,rpc=`http://127.0.0.1:${port}`;const chain={...sepolia,rpcUrls:{default:{http:[rpc]}}};
+const sourceBlock=((await sepoliaClient().getBlockNumber())-8n).toString();
+const node=spawn(foundryBinary('anvil'),['--port',String(port),'--silent','--fork-url',process.env.SEPOLIA_RPC_URL||'https://ethereum-sepolia-rpc.publicnode.com','--fork-block-number',sourceBlock,'--no-storage-caching','--gas-limit','200000000','--hardfork','osaka','--mnemonic-random','--accounts','8','--timeout','20000','--retries','1'],{stdio:['ignore','ignore','pipe']});let anvilErr='';node.stderr?.on('data',d=>{anvilErr+=String(d);});
+const pc=createPublicClient({chain,cacheTime:0,transport:http(rpc,{timeout:120000,retryCount:0})}) as PublicClient;
+const report:{mode:string;sourceBlock:string;checkedAt:string;steps:Record<string,unknown>[];status:string;error?:string}={mode:'local-sepolia-fork rehearsal (disposable accounts; not public evidence)',sourceBlock,checkedAt:new Date().toISOString(),steps:[],status:'RUNNING'};
+const art=async(f:string,n:string):Promise<Artifact>=>{const j=JSON.parse(await readFile(`out/${f}/${n}.json`,'utf8'));return {abi:j.abi as Abi,bytecode:j.bytecode.object as Hex};};
+try{
+ for(let i=0;;i++){try{await pc.getChainId();break;}catch{if(i>480||node.exitCode!==null)throw new Error('Local fork did not start: '+anvilErr.slice(0,300));await new Promise(r=>setTimeout(r,250));}}
+ const addrs=await createWalletClient({chain,transport:http(rpc)}).getAddresses();
+ const [owner,broadcaster,recovery,t,s,sec]=addrs as Address[];for(const a of addrs)assert(!(await pc.getCode({address:a})),'random dev account unexpectedly has code');
+ const w=(a:Address)=>createWalletClient({chain,account:a,transport:http(rpc,{timeout:120000,retryCount:0})});
+ const ow=w(owner),bw=w(broadcaster);const {network,mint,gas}=officialNetwork();
+ const created=await new BasicFactory(pc,ow,mint.factory,chain,gas).cloneBlox({initialOwner:owner,broadcaster,recovery,timeLockPeriodSec:86400n},{from:owner,gas});
+ const account=new BasicFactory(pc,undefined,mint.factory,chain,gas).cloneAddressFromReceipt(await pc.waitForTransactionReceipt({hash:created.hash}));assert(account);
+ const cfg:SetupConfig={chain,account,owner,broadcaster,guardDefinitions:getOfficialAddress(network,'GuardControllerDefinitions') as Address,rbacDefinitions:getOfficialAddress(network,'RuntimeRBACDefinitions') as Address,uniswapFactory:uniswap.factory,uniswapRouter:uniswap.router,tokenIn:PUBLIC_SETUP.tokenIn,tokenOut:PUBLIC_SETUP.tokenOut,signers:[t,s,sec]};
+ const step=(name:string,data:Record<string,unknown>)=>{report.steps.push({name,...data});console.log('✓',name);};
+ const regArt=await art('PolicyRegistry.sol','PolicyRegistry'),exArt=await art('ConsentExecutor.sol','ConsentExecutor');const abis={registry:regArt.abi,executor:exArt.abi};
+
+ const existing=JSON.parse(await readFile('evidence/governed-setup.json','utf8'));
+ const c={registry:existing.steps.registry.address as Address,executor:existing.steps.executor.address as Address};
+ const defs=[...functionDefs(cfg,c,abis),...cancelDefs(c,abis.executor)];
+ const audit=async()=>{const b=(await pc.getBlock({blockTag:'latest'})).number;const a=await auditGovernance(pc,c.executor,c.registry,b,cfg);const st=await readSetupState(pc,cfg,c,abis);const next=nextOnboardingStep(!!st.enrolled,a.rows,a.ownerRole,a.broadcasterRole);console.log('audit',b.toString(),next,a.rows.map(r=>[r.label,r.owner,r.broadcaster]));return next;};
+ const run=async(expected:string,req:ReturnType<typeof guardRequest>,next:string)=>{assert.equal(await audit(),expected);const signed=await signRequest(pc,ow,cfg,req);const hash=await submitSigned(pc,bw,cfg,req,signed);await confirmGoverned(pc,cfg,hash,[abis.registry,abis.executor]);assert.equal(await audit(),next);step(expected,{hash,verifiedNext:next});};
+ await run('guard',guardRequest(pc,cfg,defs),'role');
+ await run('role',roleRequest(pc,cfg,defs),'enroll');
+ await run('enroll',enrollRequest(cfg,c,abis.registry),'revoke');
+ await run('revoke',revokeRequest(pc,cfg,defs.filter(d=>d.label==='PolicyRegistry.enroll')),'ready');
+ const a=await auditGovernance(pc,c.executor,c.registry,await pc.getBlockNumber(),cfg);assert(a.pass);step('second treasury ready',{account,sharedRegistry:c.registry,sharedExecutor:c.executor});
+
+ // Pay two distinct occurrences with fresh intents and consent on the second treasury.
+ const tokenAbi=parseAbi(['function deposit() payable','function transfer(address,uint256) returns(bool)','function approve(address,uint256) returns(bool)','function balanceOf(address) view returns(uint256)']);
+ const call=async(req:ReturnType<typeof callRequest>)=>{const h=await submitSigned(pc,bw,cfg,req,await signRequest(pc,ow,cfg,req));await confirmGoverned(pc,cfg,h,[abis.registry,abis.executor]);return h;};
+ const sourceBalance=await pc.readContract({address:cfg.tokenOut,abi:tokenAbi,functionName:'balanceOf',args:[s]});
+ const ids:Hex[]=[];
+ for(let occurrence=0;occurrence<2;occurrence++){
+  const amount=SWAP.amountIn; for(const h of [await ow.writeContract({chain,account:owner,address:cfg.tokenIn,abi:tokenAbi,functionName:'deposit',value:amount}),await ow.writeContract({chain,account:owner,address:cfg.tokenIn,abi:tokenAbi,functionName:'transfer',args:[account,amount] as const})])assert.equal((await pc.waitForTransactionReceipt({hash:h})).status,'success');
+  const b=await pc.getBlock(),ps=await pools(pc,cfg.uniswapFactory,cfg.tokenIn,cfg.tokenOut,b.number),hard=buildHard(account,s,cfg.tokenIn,cfg.tokenOut,ps,b.timestamp);
+  const nonce=await pc.readContract({address:c.executor,abi:parseAbi(['function accountIntentNonce(address) view returns(uint256)']),functionName:'accountIntentNonce',args:[account]});
+  const intentId=intentIdFor(11155111,c.executor,account,nonce);assert(!ids.includes(intentId));ids.push(intentId);
+  await call(callRequest('registerIntent','Register fresh occurrence',c.executor,abis.executor,'registerIntent',[hard],[]));
+  await call(callRequest('approve','Approve exact WETH input',cfg.tokenIn,tokenAbi,'approve',[c.executor,amount],[]));
+  const qb=await pc.getBlock(),policy=await readPolicies(pc,c.registry,abis.registry,account,qb.number);
+  const result=await candidates(pc,{chainId:11155111,executor:c.executor,router:cfg.uniswapRouter,quoter:uniswap.quoter,intentId,hard,policies:policy.policies,root:policy.root,poolByFee:ps,tokenOut:cfg.tokenOut,amountIn:amount,fees:[3000],block:{number:qb.number,hash:qb.hash!,timestamp:qb.timestamp}});
+  const best=select(result.evaluated);assert(best);
+  const refs=[1,2,3].map(d=>({policyId:policyId(account,d),version:1n}));
+  const consents=[];for(const atom of best.required){const delta=deltaFor(atom,best.plan,11155111,c.executor,qb.timestamp,BigInt(occurrence+1));const signature=await w(atom.authority).signTypedData({account:atom.authority,domain:domain(11155111,c.executor),types:{ConsentDelta:signingTypes.ConsentDelta},primaryType:'ConsentDelta',message:delta});consents.push({delta,signature});}
+  const before=await pc.readContract({address:cfg.tokenOut,abi:tokenAbi,functionName:'balanceOf',args:[s]});const hash=await call(callRequest('settle','Settle exact reviewed occurrence',c.executor,abis.executor,'settle',[best.plan,refs,best.quote,consents],[]));
+  const after=await pc.readContract({address:cfg.tokenOut,abi:tokenAbi,functionName:'balanceOf',args:[s]});
+  assert(after-before>=hard.outputs[0].minAmount);assert.equal(Number(await pc.readContract({address:c.executor,abi:abis.executor,functionName:'status',args:[intentId]})),2);
+  step('distinct occurrence '+(occurrence+1)+' settled',{intentId,hash,measuredUsdc:(after-before).toString(),consents:consents.length});
+ }
+ assert((await pc.readContract({address:cfg.tokenOut,abi:tokenAbi,functionName:'balanceOf',args:[s]}))>sourceBalance);
+ report.status='PASS';
+}catch(e){report.status='FAIL';report.error=String(e);console.error(e);process.exitCode=1;}finally{node.kill();await writeFile('evidence/SECOND-TREASURY-FORK.json',JSON.stringify(report,null,2)+'\n');}

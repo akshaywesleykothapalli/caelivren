@@ -1,0 +1,48 @@
+{
+  "mode": "local-sepolia-fork rehearsal (disposable accounts; not public evidence)",
+  "sourceBlock": "12282659",
+  "checkedAt": "2026-12-06T13:59:08.690Z",
+  "steps": [
+    {
+      "name": "guard",
+      "hash": "0xf371a04f0ff87611408bee844b0d3c2cc3b71fb49712958e0e01392067289304",
+      "verifiedNext": "role"
+    },
+    {
+      "name": "role",
+      "hash": "0xa5960588f81207cabae068c7a3452158a971bc008a9ce0c2fae595c50d8515b0",
+      "verifiedNext": "enroll"
+    },
+    {
+      "name": "enroll",
+      "hash": "0x0470b530423ee2c2bdb1863ae1e648d0603894e7773a1bd5145d3ff17e60fcfc",
+      "verifiedNext": "revoke"
+    },
+    {
+      "name": "revoke",
+      "hash": "0x5bbce3263238feca14792c4ebd4f6eb4422bc6ef854f089fdb8f2592bdeac23f",
+      "verifiedNext": "ready"
+    },
+    {
+      "name": "second treasury ready",
+      "account": "0x5D04D6F3d8c5038CCA11dc21875428c28c38b6cf",
+      "sharedRegistry": "0x045e4db6b4251a36aabbe08d3e9172d54121aaf8",
+      "sharedExecutor": "0x40c7d1cce7f76d5b168c90fe1b519edaf78c7af6"
+    },
+    {
+      "name": "distinct occurrence 1 settled",
+      "intentId": "0x7cdff978fe88aa18854649bbaf61a37457d1bf053855213a4c64ec12114581b8",
+      "hash": "0x186d902fc6550d125882be69fab41a1576aa70a8ff1b84588f76e02f3b8bc59f",
+      "measuredUsdc": "7002504",
+      "consents": 1
+    },
+    {
+      "name": "distinct occurrence 2 settled",
+      "intentId": "0xa2fc973eb54ee782d9a0083be669f41ca1d0bdc5e76274d51ce9d5e3d2eec144",
+      "hash": "0x54c107e910ce5317a2f57569fe658ba9a5ef87b1c094a71d890e355f3064f6d5",
+      "measuredUsdc": "7002452",
+      "consents": 1
+    }
+  ],
+  "status": "PASS"
+}
