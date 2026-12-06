@@ -1,6 +1,7 @@
 /** Bundle public read-only demo and unchanged supplier JSON for Cloudflare Pages Direct Upload. */
 import {build} from 'esbuild';
-import {mkdirSync,readFileSync,copyFileSync} from 'node:fs';
+import {mkdirSync,readFileSync,copyFileSync,writeFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
 import {resolve,join} from 'node:path';
 import {spawnSync} from 'node:child_process';
 const read=name=>JSON.parse(readFileSync(name,'utf8'));
@@ -9,6 +10,9 @@ const config={executor:setup.steps.executor.address,registry:setup.steps.registr
 const out=resolve('.tooling/public-demo');mkdirSync(out,{recursive:true});
 await build({entryPoints:['src/public-demo/main.ts'],outfile:join(out,'app.js'),bundle:true,minify:true,platform:'browser',format:'esm',target:'es2022',define:{__DEMO_CONFIG__:JSON.stringify(config)}});
 await build({entryPoints:['src/public-demo/worker.ts'],outfile:join(out,'_worker.js'),bundle:true,minify:true,platform:'browser',format:'esm',target:'es2022',define:{__DEMO_CONFIG__:JSON.stringify(config)}});
-for(const f of ['index.html','styles.css'])copyFileSync('src/public-demo/'+f,join(out,f));copyFileSync('deliverables/supplier-manifest/manifest.json',join(out,'manifest.json'));
+copyFileSync('src/public-demo/styles.css',join(out,'styles.css'));
+const revision=name=>createHash('sha256').update(readFileSync(join(out,name))).digest('hex').slice(0,12);
+const html=readFileSync('src/public-demo/index.html','utf8').replace('./styles.css','./styles.css?v='+revision('styles.css')).replace('./app.js','./app.js?v='+revision('app.js'));writeFileSync(join(out,'index.html'),html);
+copyFileSync('deliverables/supplier-manifest/manifest.json',join(out,'manifest.json'));
 const archive=resolve('.tooling/public-demo.zip');const r=spawnSync('zip',['-j','-q',archive,...['index.html','styles.css','app.js','manifest.json','_worker.js'].map(n=>join(out,n))],{stdio:'inherit'});if(r.status!==0)throw Error('Zip creation failed.');
 console.log(archive);

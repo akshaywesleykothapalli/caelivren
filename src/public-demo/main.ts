@@ -1,6 +1,6 @@
 import {auditGovernance} from './governance';
 import {readManifest} from './manifest';
-import {createPublicClient,decodeEventLog,fallback,formatEther,formatUnits,http,keccak256,parseAbi,parseEther,toHex,type Address,type Hex,type PublicClient} from 'viem';
+import {createPublicClient,decodeEventLog,fallback,formatEther,formatUnits,http,parseAbi,parseEther,type Address,type Hex,type PublicClient} from 'viem';
 import {sepolia} from 'viem/chains';
 import {ENS_NAMES} from '../ens/config';
 import {resolveProvider} from '../ens/resolve';
@@ -17,6 +17,12 @@ const pc=createPublicClient({chain:sepolia,ccipRead:false,transport:fallback([ht
 const el=(id:string)=>document.getElementById(id)!;
 const text=(id:string,value:string)=>{el(id).textContent=value;};
 const button=el('refresh') as HTMLButtonElement;
+const amountField=el('amount') as HTMLInputElement;
+const ask=el('ask-agent') as HTMLButtonElement;
+const goalField=el('agent-goal') as HTMLSelectElement;
+let revision=0,agentRevision=0;
+function invalidatePreview(){revision++;agentRevision++;el('plans').replaceChildren(node('p','Input changed. Refresh to calculate new alternatives.','empty'));text('candidate-count','STALE');text('block','Refresh required');text('policy','Refresh required for current policies.');text('liquidity-rows','Refresh required for a pinned pool snapshot.');text('governance-state','Refresh required for a pinned permission snapshot.');el('governance-rows').replaceChildren();text('agent-result','Input changed. Ask the agent again for this amount.');el('agent-result').className='agent-result';el('state').className='status pending';text('state','Input changed. Refresh live discovery before comparing alternatives.');}
+amountField.addEventListener('input',invalidatePreview);goalField.addEventListener('change',()=>{agentRevision++;text('agent-result','Objective changed. Ask the agent again.');el('agent-result').className='agent-result';});
 function node<K extends keyof HTMLElementTagNameMap>(tag:K,content:string,css?:string){const n=document.createElement(tag);n.textContent=content;if(css)n.className=css;return n;}
 function link(label:string,url:string){const a=node('a',label);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a;}
 
@@ -41,14 +47,15 @@ async function rejectedProof(finalized:bigint){
  const card=node('div','','proof-card');card.append(node('h3','Rejected'),node('p','Owner submission without the broadcaster role reverted.'),node('p',`Block ${receipt.blockNumber}`,'muted'),link('Verified receipt ↗',`https://sepolia.etherscan.io/tx/${deployment.rejectedTx}`));return card;
 }
 async function refresh(){
- button.disabled=true;
+ const requestRevision=++revision;button.disabled=true;amountField.disabled=true;
+ const valid=()=>revision===requestRevision;
  el('state').className='status';text('state','Reading live Sepolia identities and policies…');
- el('plans').replaceChildren();text('candidate-count','—');text('block','—');text('treasury','—');text('supplier','—');text('manifest','—');text('endpoint','—');(el('endpoint') as HTMLAnchorElement).removeAttribute('href');text('policy','Waiting for current policies.');
+ el('plans').replaceChildren(node('p','Reading live alternatives…','empty'));text('candidate-count','—');text('agent-context','Resolving agent-context…');text('agent-endpoint','—');text('liquidity-rows','Loading pool state…');text('governance-state','Reading permissions…');el('governance-rows').replaceChildren();text('proofs','Verifying finalized receipts…');text('block','—');text('treasury','—');text('supplier','—');text('manifest','—');text('endpoint','—');(el('endpoint') as HTMLAnchorElement).removeAttribute('href');text('policy','Waiting for current policies.');
  try{
   if(await pc.getChainId()!==11155111)throw Error('RPC returned the wrong network.');
-  const amountField=(el('amount') as HTMLInputElement).value;
-  if(!/^\d+(?:\.\d{1,18})?$/.test(amountField))throw Error('Enter a valid WETH amount.');
-  const amountIn=parseEther(amountField);if(amountIn<=0n||amountIn>SWAP.absoluteMaxInput)throw Error('Amount must stay within the immutable 0.0002 WETH maximum.');
+  const input=amountField.value;
+  if(!/^0\.\d{1,18}$/.test(input))throw Error('Enter a valid decimal WETH amount.');
+  const amountIn=parseEther(input);if(amountIn<=0n||amountIn>SWAP.absoluteMaxInput)throw Error('Amount must stay within the immutable 0.0002 WETH maximum.');
   const block=await pc.getBlock();
   if(!block.hash||block.number===null)throw Error('No canonical pinned block.');
   const [treasury,supplier]=await Promise.all(ENS_NAMES.map(n=>resolveProvider(pc,n.name,{addr:n.addr,endpointRequired:n.endpointRequired},block.number)));
@@ -64,6 +71,7 @@ async function refresh(){
   text('policy',`Treasury max ${formatEther(live.policies.treasury.maxInput)} WETH · allowed fee tiers ${live.policies.security.allowedFees.join(', ')} · current policy epochs ${live.policies.treasury.version}/${live.policies.supplier.version}/${live.policies.security.version}`);
   const {evaluated}=await candidates(pc,{chainId:11155111,executor:deployment.executor,router:uniswap.router,quoter:uniswap.quoter,intentId:intentIdFor(11155111,deployment.executor,treasury.addr,nonce),hard,policies:live.policies,root:live.root,poolByFee:poolMap,tokenOut:S.tokenOut,amountIn,fees:manifest.fees,block:{number:block.number,hash:block.hash,timestamp:block.timestamp}});
   if((await pc.getBlock({blockNumber:block.number})).hash!==block.hash)throw Error('Chain changed while discovering candidates. Refresh.');
+  if(!valid())return;
   const selected=select(evaluated);
   el('plans').replaceChildren(...evaluated.map(c=>renderPlan(c,selected?.id===c.id)));
   text('candidate-count',evaluated.length+' LIVE CANDIDATES');
@@ -77,37 +85,37 @@ async function refresh(){
    const audit=await auditGovernance(pc,deployment.executor,deployment.registry,block.number);
    if((await pc.getBlock({blockNumber:block.number})).hash!==block.hash)throw Error('Chain changed');
    text('governance-state',audit.pass?'Verified: owner sign-only, broadcaster execute-only; enrollment revoked.':'Permission mismatch — do not treat this as authorized.');
-   el('governance-rows').replaceChildren(...audit.rows.map(r=>node('p',`${r.label} · ${r.selector} · ${r.pass?'PASS':'MISMATCH'} · owner ${r.owner.join(',')||'none'} / broadcaster ${r.broadcaster.join(',')||'none'} · target ${r.targets.join(', ')}`)));
+   el('governance-rows').replaceChildren(...audit.rows.map(r=>{const tr=node('tr','');const name=node('td',r.label);name.append(node('small',r.selector));const target=node('td','');for(const a of r.targets){const l=link(a.slice(0,8)+'…'+a.slice(-5),`https://sepolia.etherscan.io/address/${a}`);l.title=a;target.append(l,node('br',''));}tr.append(name,node('td',r.owner.length?r.owner.join(',')+(r.owner[0]===8?' · Sign only':''):'None'),node('td',r.broadcaster.length?r.broadcaster.join(',')+(r.broadcaster[0]===64?' · Execute only':''):'None'),target,node('td',r.pass?'PASS':'MISMATCH',r.pass?'pass':'fail'));return tr;}));
   }catch{text('governance-state','Live account permissions unavailable. Refresh to retry.');el('governance-rows').replaceChildren();}
   try{
    const poolAbi=parseAbi(['function liquidity() view returns (uint128)','function slot0() view returns (uint160,int24,uint16,uint16,uint16,uint8,bool)']);
    const stats=await Promise.all(Object.entries(poolMap).map(async ([fee,address])=>{const [liquidity,slot]=await Promise.all([pc.readContract({address,abi:poolAbi,functionName:'liquidity',blockNumber:block.number}),pc.readContract({address,abi:poolAbi,functionName:'slot0',blockNumber:block.number})]);return {fee,address,liquidity,tick:slot[1],unlocked:slot[6]};}));
    if((await pc.getBlock({blockNumber:block.number})).hash!==block.hash)throw Error('Chain changed');
-   el('liquidity-rows').replaceChildren(...stats.map(r=>node('p',`${Number(r.fee)/10000}% pool · ${r.address} · active liquidity ${r.liquidity} · tick ${r.tick} · ${r.unlocked?'unlocked':'locked'}`)));
+   el('liquidity-rows').replaceChildren(...stats.map(r=>{const card=node('article','','data-card');const address=link(r.address,`https://sepolia.etherscan.io/address/${r.address}`);address.className='mono';const dl=node('dl','');for(const [key,value] of [['Active liquidity',r.liquidity.toString()],['Tick',String(r.tick)],['Pool state',r.unlocked?'Unlocked':'Locked']])dl.append(node('dt',key),node('dd',value));card.append(node('h3',`${Number(r.fee)/10000}% fee pool`),address,dl);return card;}));
   }catch{text('liquidity-rows','Pool state unavailable. Refresh to retry.');}
- }catch(error){el('state').className='status error';text('state',error instanceof Error?error.message.split('\n')[0].slice(0,140)+' Try refreshing.':'Live discovery unavailable. Try refreshing.');}
+ }catch(error){el('plans').replaceChildren(node('p','No verified current preview. Correct the input or refresh.','empty'));text('agent-context','No current verified ENS context. Refresh.');text('liquidity-rows','No current verified pool data.');text('governance-state','No current verified permissions.');el('state').className='status error';text('state',error instanceof Error?error.message.split('\n')[0].slice(0,140)+' Try refreshing.':'Live discovery unavailable. Try refreshing.');}
  try{
   const finalized=await pc.getBlock({blockTag:'finalized'});
   const [settle,cancel,rejected]=await Promise.all([proofCard('settlement',deployment.settledIntent,deployment.settledTx,finalized.number!),proofCard('cancellation',deployment.cancelledIntent,deployment.cancelledTx,finalized.number!),rejectedProof(finalized.number!)]);
   el('proofs').replaceChildren(settle,cancel,rejected);
  }catch{text('proofs','Finalized proof reads temporarily unavailable. Refresh to retry.');}
- finally{button.disabled=false;}
+ finally{button.disabled=false;amountField.disabled=false;}
 }
 button.addEventListener('click',()=>void refresh());
 void refresh();
 
-const ask=el('ask-agent') as HTMLButtonElement;
 ask.addEventListener('click',async()=>{
- ask.disabled=true;text('agent-result','Resolving ENS, fetching supplier terms, reading live pools and requesting inference…');
+ const request=++agentRevision;const amount=amountField.value,goal=goalField.value;ask.disabled=true;el('agent-result').className='agent-result';text('agent-result','Resolving ENS, fetching supplier terms, reading live pools and requesting inference…');
  try{
- const r=await fetch('/api/agent',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({amount:(el('amount') as HTMLInputElement).value,goal:(el('agent-goal') as HTMLSelectElement).value}),signal:AbortSignal.timeout(90000)});
- const v=await r.json();if(!r.ok)throw Error(v.error??'AI unavailable');
+ const r=await fetch('/api/agent',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({amount,goal}),signal:AbortSignal.timeout(90000)});
+ const v=await r.json();if(request!==agentRevision)return;if(!r.ok)throw Error(v.error??'AI unavailable');
  if(v.status==='no-eligible-plan'){text('agent-result','No eligible plan at block '+v.trace.block);return;}
- text('agent-result',`${v.model} · pinned block ${v.trace.block}
+ text('agent-result',`Input: ${amount} WETH · ${goal==='fewest-authorities'?'Fewest authorities':'Highest output'}
+${v.model} · pinned block ${v.trace.block}
 ENS supplier: ${v.trace.supplier}
 Manifest: ${v.trace.manifestDigest}
 Recommended fee: ${v.recommendation.fee/10000}% · ${v.recommendation.authorityCount} authorities
 AI rationale (advisory): ${v.recommendation.reason}
 No authorization, signature or transaction created.`);
- }catch(e){text('agent-result',e instanceof Error?e.message:'AI unavailable');}finally{ask.disabled=false;}
+ }catch(e){if(request===agentRevision){el('agent-result').className='agent-result error';text('agent-result',e instanceof Error?e.message:'AI unavailable');}}finally{ask.disabled=false;}
 });
