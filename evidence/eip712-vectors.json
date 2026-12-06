@@ -1,7 +1,7 @@
 {
   "mode": "local-anvil",
   "chainId": 31337,
-  "checkedAt": "2026-12-06T10:24:01.059Z",
+  "checkedAt": "2026-12-06T13:22:35.450Z",
   "compiler": "solc-js 0.8.39 via Foundry",
   "executor": "0xcf7ed3acca5a467e9e704c703e8d87f634fb0fc9",
   "vectors": [

@@ -1,0 +1,26 @@
+{
+  "mode": "service-level read-only public Sepolia and isolated disposable metadata; actor passed to internal functions, not a user-authenticated HTTP session; synthetic invoice reconciled against an existing matching receipt",
+  "status": "PASS",
+  "steps": [
+    {
+      "name": "Real Bloxchain owner and account verification",
+      "pass": true
+    },
+    {
+      "name": "Real ENS and manifest validated; synthetic local invoice created",
+      "pass": true
+    },
+    {
+      "name": "Actual finalized historical settlement matches synthetic reconciliation test; no new payment",
+      "pass": true
+    },
+    {
+      "name": "Duplicate receipt rejected",
+      "pass": true
+    },
+    {
+      "name": "Isolated recurring due review and pause",
+      "pass": true
+    }
+  ]
+}

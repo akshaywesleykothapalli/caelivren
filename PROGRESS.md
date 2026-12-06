@@ -156,3 +156,8 @@ Deployed and verified live ENS metadata reads, MCP read-only planner/governance 
 ## Product polish — 6 Dec 2026
 
 Public workspace restructured and redeployed, mobile overflow corrected and verified, stale previews invalidated, live role and liquidity displays structured. Local mode navigation, workflow links, retry states and wallet-independent reads improved; wallet writes still role-checked. 167 app tests, 34 Solidity, 16 parity, build/typecheck/audit and disposable-fork HTTP rehearsal PASS. [Evidence](evidence/PRODUCT-POLISH.md), [repository guide](docs/25-Repository-Guide.md). Sponsor paperwork, MCP ENS wallet update and repository publication deferred.
+
+
+## Product expansion P1–P8 — 6 Dec 2026
+
+Eight working increments implemented with explicit scope limits. Public language proposal and AI handoff deployed; local workspace supports reviewed bounds, policy simulation, supplier lookup, bounded optimization, scoped invoices and review scheduling. 183 app tests, 34 contract tests, 16 parity and production build passed. [Acceptance matrix](evidence/PRODUCT-EXPANSION-ACCEPTANCE.md). Independent second supplier/treasury, new public settlement and unattended execution remain unproven/not enabled. GitHub, feedback and video excluded.

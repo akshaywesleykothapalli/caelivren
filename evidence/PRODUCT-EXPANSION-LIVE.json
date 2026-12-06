@@ -1,0 +1,145 @@
+{
+  "checkedAt": "2026-12-06T13:22:44.457Z",
+  "mode": "read-only live Sepolia",
+  "status": "PASS",
+  "supplier": {
+    "name": "caelivren-supplier.eth",
+    "address": "0x5988851532b4f80751A94E39C7B48814e7bC25B2",
+    "block": "12282503",
+    "blockHash": "0x130fea59a4872b04c64f84fbe9337c14fa3ea490a6a205f7be57debb6c3d211b",
+    "endpoint": "https://caelivren-supplier.pages.dev/manifest.json",
+    "manifest": {
+      "schema": "caelivren.supplier-manifest.v1",
+      "name": "caelivren-supplier.eth",
+      "supplier": "0x5988851532b4f80751A94E39C7B48814e7bC25B2",
+      "chainId": 11155111,
+      "acceptedOutputTokens": [
+        "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238"
+      ],
+      "acceptedFeeTiers": [
+        500,
+        3000
+      ],
+      "note": "Discovery hint only; settlement is bounded by the enrolled on-chain policy."
+    },
+    "digest": "0x73cf0ecd6ac1077547b06b248b44f66d70c905a77aaa3540b2af782d6304ed50",
+    "supplierSignerMatch": true,
+    "note": "Discovery only. Verify counterparty and registered intent; this is not authorization."
+  },
+  "optimization": {
+    "block": "12282503",
+    "complete": true,
+    "failures": [],
+    "rows": [
+      {
+        "amount": "100000000000000",
+        "fee": 500,
+        "quote": "4680050",
+        "minimum": "4633249",
+        "authorities": 1,
+        "status": "INELIGIBLE",
+        "rejections": [
+          "IMMUTABLE_OUTPUT_FLOOR"
+        ],
+        "planHash": "0x1bde5eacdef10445e300e9c3b40937edb4843fd0a8b1e8581d7042880b249e0a"
+      },
+      {
+        "amount": "100000000000000",
+        "fee": 3000,
+        "quote": "4668341",
+        "minimum": "4621657",
+        "authorities": 0,
+        "status": "INELIGIBLE",
+        "rejections": [
+          "IMMUTABLE_OUTPUT_FLOOR"
+        ],
+        "planHash": "0x278fc93d495219ee72507818730c0ecb110778cee1c482d07cc902823865d3c3"
+      },
+      {
+        "amount": "125000000000000",
+        "fee": 500,
+        "quote": "5850061",
+        "minimum": "5791560",
+        "authorities": 2,
+        "status": "INELIGIBLE",
+        "rejections": [
+          "IMMUTABLE_OUTPUT_FLOOR"
+        ],
+        "planHash": "0xcc69687ea60e4c0fe9639d61e0f3336b5efb98b5c0be3164dd9b17386bb9eb41"
+      },
+      {
+        "amount": "125000000000000",
+        "fee": 3000,
+        "quote": "5835423",
+        "minimum": "5777068",
+        "authorities": 1,
+        "status": "INELIGIBLE",
+        "rejections": [
+          "IMMUTABLE_OUTPUT_FLOOR"
+        ],
+        "planHash": "0xc88686c905881650f9fb755d0b3800b57efe6ddea288eee483c7a4fb0047e4d2"
+      },
+      {
+        "amount": "150000000000000",
+        "fee": 500,
+        "quote": "7020070",
+        "minimum": "6949869",
+        "authorities": 2,
+        "status": "DOMINATED",
+        "rejections": [],
+        "planHash": "0x8fa89aa3bc1c220cd885aba3a5cf9d0e22d4ca2484a24c26a0ff041a4646e318"
+      },
+      {
+        "amount": "150000000000000",
+        "fee": 3000,
+        "quote": "7002504",
+        "minimum": "6932478",
+        "authorities": 1,
+        "status": "NONDOMINATED",
+        "rejections": [],
+        "planHash": "0x9b2a6dff341c855cb2564131f31d069066c7f5d8ac9a38cfbcf8c82458efb4a0"
+      },
+      {
+        "amount": "175000000000000",
+        "fee": 500,
+        "quote": "8190078",
+        "minimum": "8108177",
+        "authorities": 2,
+        "status": "DOMINATED",
+        "rejections": [],
+        "planHash": "0x688ba0f5d2c254e8d4f730606fc447bed6a4a8c3a759e9e4aef7b0f231e2983d"
+      },
+      {
+        "amount": "175000000000000",
+        "fee": 3000,
+        "quote": "8169583",
+        "minimum": "8087887",
+        "authorities": 1,
+        "status": "DOMINATED",
+        "rejections": [],
+        "planHash": "0xc0c3d3b6bbc01ddc949db05ac882e9d487265f7f0961de913727dde95c8ecb49"
+      },
+      {
+        "amount": "200000000000000",
+        "fee": 500,
+        "quote": "9360086",
+        "minimum": "9266485",
+        "authorities": 2,
+        "status": "DOMINATED",
+        "rejections": [],
+        "planHash": "0xc8e76e1d080800d53982c0c58351ccff1f8688afa390cc3a2e8646ab4645f786"
+      },
+      {
+        "amount": "200000000000000",
+        "fee": 3000,
+        "quote": "9336660",
+        "minimum": "9243293",
+        "authorities": 1,
+        "status": "DOMINATED",
+        "rejections": [],
+        "planHash": "0x8a7fc5cb56d25f9e4d40a9fe8768fb371ef88a3a9111478c0a4554d96399223d"
+      }
+    ],
+    "notice": "Unregistered preview across at most five amount samples and two fee tiers. No global optimum, consent or execution."
+  }
+}

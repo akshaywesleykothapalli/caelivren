@@ -47,3 +47,5 @@ Sponsor qualification follow-up: the owner confirmed Classic track, requested th
 - Sponsor depth follow-up: assistant implemented and verified public MCP tools, ENS metadata resolution, live V3 pool reads and Bloxchain permission audit. Owner requested greater integration depth in the three chosen sponsors. No new wallet writes were made by assistant.
 
 - Product polish: owner requested stronger functionality and organized UI/repository; assistant implemented layout, navigation, read-only transport and stale-state handling, deployed public demo and verified browser and local-fork workflows. No new public transactions.
+
+- Product expansion: owner requested eight prioritized increments; assistant implemented bounded proposal parsing, advisory handoff, configurable bounds, policy editor, supplier and optimization reads, local business metadata and review-only scheduling. Tests and live read-only/isolated service verification recorded. No new public wallet action.
