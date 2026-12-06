@@ -151,3 +151,8 @@ Implemented real read-only Workers AI planning on the existing free Pages deploy
 ## Sponsor depth follow-up (6 Dec 2026)
 
 Deployed and verified live ENS metadata reads, MCP read-only planner/governance tools, pinned Uniswap pool state, and Bloxchain five-selector permission matrix. [Evidence](evidence/SPONSOR-ENHANCEMENTS.md). 167 app tests, 34 Solidity tests, 16 parity checks, build/typecheck and audit passed. Prepared and simulated ENS MCP metadata; awaiting user test-wallet approval. No repo push or video.
+
+
+## Product polish — 6 Dec 2026
+
+Public workspace restructured and redeployed, mobile overflow corrected and verified, stale previews invalidated, live role and liquidity displays structured. Local mode navigation, workflow links, retry states and wallet-independent reads improved; wallet writes still role-checked. 167 app tests, 34 Solidity, 16 parity, build/typecheck/audit and disposable-fork HTTP rehearsal PASS. [Evidence](evidence/PRODUCT-POLISH.md), [repository guide](docs/25-Repository-Guide.md). Sponsor paperwork, MCP ENS wallet update and repository publication deferred.

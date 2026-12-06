@@ -102,6 +102,10 @@ When submitting as broadcaster:
 
 The hosted page independently displays ENS agent text records, actual Uniswap pool active liquidity/tick, and the live Bloxchain selector-level permission matrix. External clients can call read-only MCP at `https://caelivren-supplier.pages.dev/mcp` (compatibility revision 2025-11-25), with `discover_and_plan` and `inspect_governance` tools. See [enhancement evidence](evidence/SPONSOR-ENHANCEMENTS.md), [MCP dispatch](src/public-demo/mcp.ts), [Bloxchain audit](src/public-demo/governance.ts), and [public worker](src/public-demo/worker.ts). No tool signs or executes transactions.
 
+## Repository navigation
+
+See [Repository guide](docs/25-Repository-Guide.md) for the architecture, responsibilities, running instructions and evidence map. See [product polish and verification](evidence/PRODUCT-POLISH.md) for the latest UX, functional and regression results.
+
 ## Code pointers
 
 - Enforcement:
