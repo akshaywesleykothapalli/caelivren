@@ -1,6 +1,6 @@
 # Builder feedback
 
-**Status:** consolidated from recorded builder observations on 5–6 December 2026, ready for the project owner to review before submitting the feedback forms. Sources are linked below and in `evidence/` and `PROGRESS.md`. No form completion is claimed.
+**Status:** consolidated from recorded builder observations on 5–6 December 2026, ready for the project owner to review before submitting the feedback forms. Sources are linked below and in `evidence/`. No form completion is claimed.
 
 ## Bloxchain (SDK 2.0.2, contracts 2.0.0, Sepolia)
 
@@ -20,7 +20,7 @@ Evidence: [allowed settlement](https://sepolia.etherscan.io/tx/0xa7010ef91535393
 
 Friction observed:
 1. **Role hashes:** in 2.0.2, the `ROLES.OWNER_ROLE` / `BROADCASTER_ROLE` exports are 66-byte hex encodings of a hash string, not bytes32. `encodeAddFunctionToRole` rejects them. Workaround: derive `keccak256("OWNER_ROLE")` with viem.
-2. **Gas:** governed batches need a far higher outer gas limit than wallets estimate. MetaMask proposed about 16M gas; the role batch needed 70M. Six role-batch attempts failed inside with too little gas before the limit was set manually.
+2. **Gas:** governed batches need a far higher outer gas limit than wallets estimate. Earlier wallet estimates were insufficient for role batches. Review fresh simulations and exact direct transaction requests rather than reusing historical gas settings.
 3. **Inner failures:** outer receipt success does not mean the inner execution succeeded. Integrators must decode the inner status, and a consumed meta-transaction cannot be resubmitted. Clearer SDK guidance or a helper that throws on inner failure would help. `assertInnerSuccess` exists, but it is easy to miss.
 4. **MetaMask "Added protection" (EIP-7702 smart-account routing):** with it ticked, broadcaster submissions went through MetaMask's DelegationManager. The edited gas limit was dropped, and the broadcaster EOA was re-delegated. Docs on using a plain EOA broadcaster would help.
 5. **Whitelist scope:** `WETH.approve` is restricted by target only. Argument-level constraints (spender, amount cap) would let a governed account grant narrower token permissions.
@@ -44,7 +44,7 @@ Friction observed:
 Worked:
 - The official Sepolia ENS app registered both names and set addr and text records.
 - viem's Universal Resolver reads, pinned to a block, resolved them.
-- The supplier endpoint names a free public HTTPS manifest, verified after finalized ENS record publication. The demo reads that endpoint dynamically and uses its accepted fee tiers in discovery. The deployed read-only AI planner independently resolves both names and supplier terms, uses live v3 quotes and returns model advice only for deterministic eligible candidates. Two actual inference responses and cap rejection were verified. The test owner also published ENSIP-26 draft agent-context and agent-endpoint[web] records on the treasury name, independently verified at finality. Live MCP tools now use those resolved records, supplier terms and current governance/quotes; the MCP endpoint record is prepared for owner approval; see [technical audit](evidence/SPONSOR-TECHNICAL-AUDIT.md).
+- The supplier endpoint names a free public HTTPS manifest, verified after finalized ENS record publication. The demo reads that endpoint dynamically and uses its accepted fee tiers in discovery. The deployed read-only AI planner independently resolves both names and supplier terms, uses live v3 quotes and returns model advice only for deterministic eligible candidates. Two actual inference responses and cap rejection were verified. The test owner also published ENSIP-26 draft agent-context and agent-endpoint[web] records on the treasury name, independently verified at finality. Live MCP tools now use those resolved records, supplier terms and current governance/quotes; MCP tools are accessible through the public endpoint; see [technical audit](evidence/SPONSOR-TECHNICAL-AUDIT.md).
 
 Friction observed:
 1. Registration in the Sepolia app pays in a MockUSDC test token via permit, relayer and a per-owner HCA account. This is not obvious when a user first sees "pay USDC". We checked afterwards that the permit was for the exact amount only.

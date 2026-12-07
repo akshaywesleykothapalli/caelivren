@@ -1,5 +1,0 @@
-
-> consentfrontier@0.1.0 test:api
-> tsx scripts/smoke-api.ts
-
-PASS: 9 API smoke assertions. No transaction sent.

@@ -1,4 +1,4 @@
-/** ENSv2 Sepolia configuration (public). Sources: docs.ens.domains/learn/deployments and the official Sepolia ENS app's contract config, read 2026-12-05. Evidence: evidence/P2-ens-plan.md. */
+/** ENSv2 Sepolia configuration (public). Sources: docs.ens.domains/learn/deployments and the official Sepolia ENS app's contract config, read 2026-12-05. Evidence: evidence/ensv2-resolution.json. */
 import type {Address} from 'viem';
 import {PUBLIC_SETUP} from '../setup/public-config';
 export const ENS_SEPOLIA={

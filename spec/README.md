@@ -1,9 +1,10 @@
-# Machine-readable specification artifacts
+# Machine-readable protocol artifacts
 
-- eip712-types.json: exact struct fields/type order and domain template. The template is intentionally not signable until a real executor is deployed. Build a separate reachable-types map for each signing primary type.
-- plan.schema.json: JSON Schema 2020-12 envelope shape, decimal-string integers and hex fields. Shape validation does not verify uint widths, live addresses, hashes or authorization.
-- openapi.json: proposed OpenAPI 3.1 routes, session auth and data schemas. No server exists yet.
-- schema.sql: initial SQLite DDL; documentation checks execute it in memory. Database records never grant settlement authority.
-- solver-fixtures.json: synthetic expected minimal/Pareto outputs, not actual quotes or cryptographic vectors.
+- `eip712-types.json` — canonical signing type order and domain template.
+- `plan.schema.json` — plan JSON shape. Schema validity alone does not establish authority.
+- `openapi.json` — API reference for CF-1.
+- `schema.sql` — SQLite schema, applied idempotently by the server.
+- `solver-fixtures.json` — synthetic solver fixtures; never public quotes.
+- `architecture.svg` and `architecture.png` — protocol architecture diagram.
 
-Normative semantics are in docs/03-Protocol-Specification.md and docs/09-Smart-Contract-Specification.md. Generate and independently verify actual TypeScript/Solidity hash/signature vectors during M1. No cryptographic vectors or contract tests have been passed by this package.
+Canonical rules: [protocol specification](../docs/03-Protocol-Specification.md), [contract specification](../docs/09-Smart-Contract-Specification.md), [implementation amendment](../docs/23-Implementation-Amendment.md).

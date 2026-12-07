@@ -36,7 +36,7 @@ export default function GovernedSetup(){
  const abis=useMemo(()=>served&&!served.error?{registry:served.artifacts.registry.abi as Abi,executor:served.artifacts.executor.abi as Abi}:null,[served]);
  const contracts=rec.registry&&rec.executor?{registry:rec.registry,executor:rec.executor}:served?.deployed??null;
  const role=!cfg||!connected?'none':connected===cfg.owner.toLowerCase()?'owner':connected===cfg.broadcaster.toLowerCase()?'broadcaster':isProtectedWallet(connected)?'protected':'other';
- // Reads go through the wallet's own RPC: the public RPC fails to simulate Sepolia's high-gas calls (evidence/P0-baseline.md).
+ // Reads go through the wallet's own RPC: the public RPC fails to simulate Sepolia's high-gas calls (see public integration evidence).
  const pc=useCallback(()=>createPublicClient({chain:sepolia,transport:eth()?custom(eth()!):http()}) as PublicClient,[]); // http() only when no wallet: used to encode requests, never to sign
  const wallet=useCallback(():WalletClient=>createWalletClient({chain:sepolia,transport:custom(eth()!),account:connected as Address}),[connected]);
 
@@ -111,7 +111,7 @@ export default function GovernedSetup(){
    <div className="check-row"><strong>6d Refused: replay of the consumed signature (exact 6c calldata)</strong><span>{tx(rec.replayTx)}</span>{!done.replay&&<button className="button compact" disabled={busyAny||role!=='broadcaster'||!rec.enrollTx||!done.enroll} onClick={()=>submitReject('6d Replay','broadcaster','replayTx',()=>replayExact(pc(),wallet(),cfg,rec.enrollTx!,REJECT_GAS))}>Submit replay (expect failure)</button>}</div>
   </Row>
   {requests&&<Row n="7" title="R1 Revoke bootstrap-only enroll; prove it is refused" who="OWNER SIGNS · BROADCASTER TX" ok={!!enrollRevoked&&!!rec.revokeRefusal?.startsWith('NoPermission')}>
-   <p>Approved by the user on 5 December 2026 (evidence/P4-revocation-plan.md). Removes <code>enroll</code> from OWNER and BROADCASTER only. registerIntent, WETH.approve and settle stay granted for the demo.</p>
+   <p>Review the current on-chain selector permissions before proceeding. Removes <code>enroll</code> from OWNER and BROADCASTER only. registerIntent, WETH.approve and settle stay granted for the demo.</p>
    <ul className="setup-summary">{requests.defs.map(d=><li key={d.selector}>{d.label} <code>{d.selector}</code>: owner {grants?(grants.owner.includes(d.selector.toLowerCase())?'granted':'not granted'):'—'} · broadcaster {grants?(grants.broadcaster.includes(d.selector.toLowerCase())?'granted':'not granted'):'—'}</li>)}</ul>
    <Summary r={requests.revoke}/>{tx(rec.revokeTx)}
    {!enrollRevoked&&<div className="setup-actions"><button className="button compact" disabled={busyAny||role!=='owner'||!done.enroll} onClick={()=>sign('revoke')}>{signed.revoke?'✓ Signed — re-sign':'Sign revocation as owner'}</button><button className="button compact primary" disabled={busyAny||role!=='broadcaster'||!signed.revoke} onClick={()=>submitOk('revoke','revokeTx')}>Submit as broadcaster</button></div>}
