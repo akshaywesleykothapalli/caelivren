@@ -1,11 +1,19 @@
-import type { CSSProperties } from 'react';
+'use client';
+import {useEffect,useState,type CSSProperties} from 'react';
 
 const sprites = ['petal', 'leaf', 'petal', 'blossom', 'petal'] as const;
 
 /** A deterministic, decorative, compositor-only animation. It never captures pointer input. */
 export default function FloralFall() {
+  const [waterVisible,setWaterVisible]=useState(false);
+  useEffect(()=>{
+    const footer=document.querySelector('.sakura-landing .landscape-footer');
+    if(!footer||!('IntersectionObserver' in window))return;
+    const observer=new IntersectionObserver(([entry])=>setWaterVisible(entry.isIntersecting&&entry.intersectionRatio>.35),{threshold:[0,.35,.7]});
+    observer.observe(footer);return()=>observer.disconnect();
+  },[]);
   return (
-    <div className="floral-fall" aria-hidden="true">
+    <div className={`floral-fall ${waterVisible?'water-visible':''}`} aria-hidden="true">
       {Array.from({ length: 28 }, (_, i) => {
         const kind = sprites[i % sprites.length];
         const lane = (i * 37 + 8) % 100;
