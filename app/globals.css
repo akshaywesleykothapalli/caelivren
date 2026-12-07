@@ -158,3 +158,24 @@ h1,h2,h3,.site-nav,.topbar,.workspace-welcome h2,.overview-metrics strong,.landi
 /* User-supplied black fusion wordmark: keep the original vector geometry. */
 .brand-wordmark{display:block;width:148px;max-width:100%;height:auto;object-fit:contain}.editorial-brand,.header-wordmark{display:inline-flex;align-items:center;flex-shrink:0}.footer-base .brand-wordmark{width:132px}.signin-card>.editorial-brand .brand-wordmark{width:162px}.workspace-shell .header-wordmark .brand-wordmark{width:137px}.site-nav .editorial-brand .brand-wordmark{width:147px}
 @media(max-width:550px){.site-nav .editorial-brand .brand-wordmark{width:116px}.workspace-shell .header-wordmark .brand-wordmark{width:105px}.footer-base .brand-wordmark{width:120px}}
+
+/* Spring illustration and airborne sakura. A low-density, depth-varied composition. */
+.sakura-landing{position:relative;isolation:isolate;overflow-x:clip}
+.sakura-landing .landscape-hero{position:relative;isolation:isolate;overflow:hidden;background-image:linear-gradient(90deg,rgba(248,251,255,.93) 0%,rgba(247,250,255,.80) 24%,rgba(245,249,255,.36) 49%,transparent 74%),url('/images/hero-sakura.jpg');background-position:center center;background-size:cover}
+.sakura-landing .landscape-hero-content{position:relative;z-index:3}
+.sakura-hero-branch{position:absolute;z-index:1;top:-2%;right:-2%;width:min(51vw,810px);aspect-ratio:1774/887;background:url('/images/sakura-branch.png') center/contain no-repeat;pointer-events:none;opacity:.84;transform-origin:100% 0;animation:sakura-canopy 14s ease-in-out infinite alternate}
+.sakura-hero-glow{position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(ellipse at 86% 12%,#ffe0ed36 0%,#ffc9dd16 22%,transparent 47%),radial-gradient(ellipse at 72% 26%,#fff4e82a,transparent 32%);animation:sakura-light 10s ease-in-out infinite alternate}
+@keyframes sakura-canopy{from{transform:rotate(-.5deg) translate(0,0)}to{transform:rotate(1.2deg) translate(-4px,4px)}}
+@keyframes sakura-light{from{opacity:.55}to{opacity:1}}
+.floral-fall{position:fixed;inset:0;z-index:15;overflow:hidden;pointer-events:none;contain:layout paint size;isolation:isolate}
+.floral-particle{position:absolute;top:0;left:var(--lane);width:var(--size);height:var(--size);opacity:0;animation:floral-fall var(--fall-time) linear var(--fall-delay) infinite;will-change:transform,opacity}
+.floral-drift{display:block;width:100%;height:100%;animation:floral-sway calc(var(--turn-time) * 1.45) ease-in-out var(--fall-delay) infinite alternate;will-change:transform}
+.floral-particle img{display:block;width:100%;height:100%;object-fit:contain;animation:floral-turn var(--turn-time) linear var(--fall-delay) infinite;will-change:transform;filter:drop-shadow(0 1px 2px #d87aa946)}
+.floral-leaf img{filter:drop-shadow(0 1px 2px #628c4b40)}
+.floral-blossom img{filter:drop-shadow(0 0 5px #f4a9cb6b)}
+@keyframes floral-fall{0%{transform:translate3d(calc(var(--travel) * -5vw),-50px,0);opacity:0}6%{opacity:var(--tint-opacity)}89%{opacity:var(--tint-opacity)}100%{transform:translate3d(calc(var(--travel) * 10vw),calc(100dvh + 55px),0);opacity:0}}
+@keyframes floral-sway{0%{transform:translate3d(var(--sway-back),0,0)}50%{transform:translate3d(var(--sway),0,0)}100%{transform:translate3d(var(--sway-back),0,0)}}
+@keyframes floral-turn{0%{transform:rotate(0deg) rotateY(12deg) rotateX(18deg)}25%{transform:rotate(calc(var(--spin) * 90deg)) rotateY(65deg) rotateX(-25deg)}50%{transform:rotate(calc(var(--spin) * 180deg)) rotateY(8deg) rotateX(15deg)}75%{transform:rotate(calc(var(--spin) * 270deg)) rotateY(-65deg) rotateX(30deg)}100%{transform:rotate(calc(var(--spin) * 360deg)) rotateY(12deg) rotateX(18deg)}}
+@media(max-width:850px){.sakura-landing .landscape-hero{background-position:61% center}.sakura-hero-branch{width:62vw;right:-6%;opacity:.65}.floral-particle:nth-child(n+20){display:none}}
+@media(max-width:550px){.sakura-landing .landscape-hero{background-image:linear-gradient(90deg,#f8fbffe9 0%,#f8fbffb9 55%,#f6f9ff40 100%),url('/images/hero-sakura.jpg');background-position:62% center}.sakura-hero-branch{width:70vw;right:-10%;top:-.5%;opacity:.65}.floral-particle:nth-child(n+13){display:none}.floral-particle{--tint-opacity:.58!important}}
+@media(prefers-reduced-motion:reduce){.floral-fall{display:none}.sakura-hero-branch,.sakura-hero-glow{animation:none}}

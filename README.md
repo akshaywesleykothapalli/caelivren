@@ -3,7 +3,7 @@
   <h3>Move money. Stay in control.</h3>
   <p>Consent-aware supplier payments with verifiable identities, live market quotes, and governed on-chain execution.</p>
   <p><a href="https://caelivren-supplier.pages.dev/"><strong>Live read-only demo</strong></a> · <a href="#run-locally">Run locally</a> · <a href="#verified-on-sepolia">Transaction evidence</a> · <a href="LICENSE">MIT License</a></p>
-  <img src="public/images/hero-coast.jpg" alt="Cælivren illustrated coastal landscape" width="100%" />
+  <img src="public/images/hero-sakura.jpg" alt="Cælivren illustrated spring landscape" width="100%" />
 </div>
 
 ## Overview
